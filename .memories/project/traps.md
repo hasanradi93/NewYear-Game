@@ -32,6 +32,8 @@
 ## Pictures
 
 - Blender: `bpy.context.view_layer.update()` before asking where something is.
-- A mouse of `mice_mouse.py` keeps its head in a second group. Collect all new objects, as `clip_finale.py` does.
+- A mouse of `models/mice/mouse.py` keeps its head in a second group. Collect all new objects, as `scenes/clip/finale.py` does.
+- Moving a flat picture by its depth map (`marketing/2027/clip/painting/backdrop.ts`): the depth map must be saved without loss and read
+  without smoothing, otherwise all outlines fray. Zoom into hats and ears before you publish a clip.
 - `ffmpeg` in a script needs `-nostdin`, or it waits for the keyboard forever.
 - Rendering runs one scene at a time (`tools/modeling/render.sh` queues them). A stuck queue: delete `tools/modeling/out/.render-lock`.

@@ -63,6 +63,6 @@ Then try it with your own thumb on an old Android phone and an iPhone, opened fr
 2. Push to `main`. Now `/` opens 2028, `/2027/` still works, and the small year links at the bottom show both.
 3. Open the links in [PUBLISHED-LINKS](../../testing/README.md#published-website) once, and look at the preview in WhatsApp.
 4. Make the clip: copy `marketing/2027` to `marketing/2028` (see [its guide](../../marketing/2027/README.md)).
-5. Write it down in `CHANGELOG.md`, `ROADMAP.md` and `.handoff/STATUS.md`.
+5. Write it down in `CHANGELOG.md`, `ROADMAP.md` and `.handoff/2028/STATUS.md`.
 
 A good calendar: ideas in October, games in November, testing in the second week of December, clip on 27 December.
