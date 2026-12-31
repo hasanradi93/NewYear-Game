@@ -9,7 +9,7 @@ const { open, press, startGame } = await import('../tools/browser.mjs');
 const view = await open(`2027/${slug}/?qa=1&seed=5#to=Sara&from=Ali`, 'phone', { live: true, permissions: ['clipboard-read', 'clipboard-write'] });
 const { page } = view;
 const answers = [];
-page.on('response', (response) => response.url().includes('firestore.googleapis.com') && answers.push(response.status()));
+page.on('response', (response) => new URL(response.url()).hostname === 'firestore.googleapis.com' && answers.push(response.status()));
 
 try {
   await startGame(page);
