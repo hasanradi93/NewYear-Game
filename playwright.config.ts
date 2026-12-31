@@ -1,10 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** Tests run against the finished build on this computer, or against a published website with NYG_SITE=https://... */
+/**
+ * Tests run against the finished build on this computer, or against a published website with NYG_SITE=https://...
+ * NYG_YEAR=2028 builds and tests that year, also when it is not published yet.
+ */
 const site = process.env.NYG_SITE || 'http://127.0.0.1:5271/NewYear-Game/';
 const onServer = Boolean(process.env.CI);
 /** At home the Chrome that is already installed is used. GitHub also has the engines of Safari and Firefox. */
-const chrome = onServer ? {} : { channel: 'chrome', launchOptions: { args: ['--use-angle=d3d11', '--mute-audio'] } };
+const graphics = process.platform === 'win32' ? ['--use-angle=d3d11'] : [];
+const chrome = onServer ? {} : { channel: 'chrome', launchOptions: { args: [...graphics, '--mute-audio'] } };
 
 export default defineConfig({
   testDir: 'testing/e2e',

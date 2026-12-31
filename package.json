@@ -10,6 +10,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "setup": "node tools/setup/prepare-computer.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

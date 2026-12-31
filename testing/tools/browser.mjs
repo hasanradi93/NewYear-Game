@@ -18,6 +18,9 @@ export const devices = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 };
 
+/** Real graphics on Windows. Other systems choose the right way by themselves. */
+const GRAPHICS = process.platform === 'win32' ? ['--use-angle=d3d11'] : [];
+
 const SLOTS = 3;
 const STALE_MS = 150_000;
 
@@ -44,7 +47,7 @@ async function takeSlot() {
  */
 export async function open(path = `${year}/`, device = 'phone', { live = false, before, ...context } = {}) {
   const freeSlot = await takeSlot();
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+  const browser = await chromium.launch({ channel: 'chrome', args: [...GRAPHICS, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
   const session = await browser.newContext({ ...devices[device], ...context });
   const page = await session.newPage();
   page.setDefaultTimeout(9000);

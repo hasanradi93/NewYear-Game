@@ -2,10 +2,13 @@
 
 | What | Command | Where |
 | --- | --- | --- |
-| File length, secrets, types, unit tests | `npm run check` | next to the code: `*.test.ts` |
+| File length, right folder, secrets, links, types, unit tests | `npm run check` | next to the code: `*.test.ts` |
+| Is a year complete: wishes, previews, songs, players? | part of `npm run check`; before publishing `NYG_YEAR=2028 npm test` | `tools/quality/editions.test.ts`, `tools/audio/songs.test.ts` |
 | Database rules | `npm run test:rules` (needs Java) | `backend/tests/` |
 | Browser tests against the finished build | `npm run test:e2e` | `testing/e2e/` |
 | Dashboard with 700 invented visits | `npm run test:office` (needs Java) | `testing/office/` |
+| Pictures of every game on five screens, to look at | `node testing/looks/games.mjs` | `testing/looks/` |
+| Speed: slow phone, slow line, late music, order of the files | `node testing/performance/measure.mjs`, `blame.mjs`, `music-start.mjs`, `waterfall.mjs` | `testing/performance/` |
 | The published website | `NYG_SITE=https://hasanradi93.github.io/NewYear-Game/ npx playwright test pages` | |
 | One real visit, and whether it arrives in the database | `node testing/live/visit.mjs`, `node testing/live/records.mjs` | `testing/live/` |
 
@@ -15,7 +18,17 @@ on an iPhone. At home the tests use the Chrome that is already installed.
 ## Which year?
 
 Tests and scripts look at the current edition ([edition.ts](tools/edition.ts) reads its games). They contain no names of games, so nothing
-has to change for a new year. An older edition: `NYG_YEAR=2027 npm run test:e2e`. The links of all published years are always tested.
+has to change for a new year.
+
+| I want to test | How |
+| --- | --- |
+| The current year | nothing to do |
+| **A year that is not published yet** | `NYG_YEAR=2028` before the command. The build then contains 2028, `/` stays the current year |
+| An older year | `NYG_YEAR=2027 npm run test:e2e -- games`. GitHub does this for all older years after every push |
+| All links of all published years | always tested |
+| On GitHub, without publishing | **Actions → Browser tests → Run workflow**: choose the branch, and a year if you like |
+
+In PowerShell, write `$env:NYG_YEAR = '2028'` in a line of its own first.
 
 ## Automatic players
 

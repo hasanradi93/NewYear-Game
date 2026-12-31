@@ -36,7 +36,8 @@ for (const [index, game] of games.entries()) {
     await expect(page.locator('.stamp--found')).toHaveCount(1);
     await expect.poll(() => latest(visit, 'plays', 'state')).toBe('completed');
     expect(Number(latest(visit, 'plays', 'ms'))).toBeGreaterThan(8000);
-    expect(latest(visit, 'plays', 'wish')).toMatch(/^[a-z]+-\d$/);
+    // The same rule as in the database, which refuses every other id.
+    expect(latest(visit, 'plays', 'wish')).toMatch(/^[a-z0-9-]{1,40}$/);
   });
 
   test(`${game.title} pauses for help and goes on`, async ({ page }) => {

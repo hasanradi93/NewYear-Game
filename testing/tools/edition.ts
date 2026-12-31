@@ -1,8 +1,11 @@
-import { currentYear } from '../../shared/configuration/editions.ts';
+import { currentYear, publishedEditions } from '../../shared/configuration/editions.ts';
 import type { EditionFacts, GameFacts } from '../../shared/experience/edition.ts';
 
-/** Tests and tools look at the current edition. NYG_YEAR=2027 lets them look at an older one. */
-export const year = Number(process.env.NYG_YEAR ?? currentYear);
+/** Tests and tools look at the current edition. NYG_YEAR=2028 lets them look at another one, also before it is published. */
+export const year = Number(process.env.NYG_YEAR || currentYear);
+
+/** All years whose links must work: everything that is published, and the year that is tested. */
+export const years: readonly number[] = [...new Set([...publishedEditions.map((edition) => edition.year), year])];
 
 export const readManifest = async (of: number): Promise<EditionFacts> =>
   ((await import(`../../years/${of}/configuration/manifest.ts`)) as { manifest: EditionFacts }).manifest;

@@ -19,6 +19,7 @@ const in3d = games.filter((game) => game.needs3d);
 test.beforeEach(({ page }) => page.addInitScript(forget3d));
 
 test('without 3D graphics a link to a 3D game brings another surprise', async ({ page, visit }) => {
+  test.skip(in3d.length === 0, 'this year has no game that needs 3D graphics');
   const wanted = in3d[0]!;
   await page.goto(`${year}/${wanted.slug}/?qa=1&quality=low`);
   await openLetter(page);

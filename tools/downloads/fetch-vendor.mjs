@@ -1,7 +1,7 @@
 // Downloads the modelling tools again. They are big, so they are not part of the repository.
 //   node tools/downloads/fetch-vendor.mjs          Blender 4.5 for Windows (about 380 MB to download, 1.2 GB on disk)
 //   node tools/downloads/fetch-vendor.mjs --packs  also the free CC0 model packs
-// On macOS or Linux, install Blender 4.5 yourself and put its folder in tools/vendor/blender/blender-4.5/.
+// On macOS or Linux, install Blender 4.5 yourself (https://www.blender.org). tools/modeling/render.sh finds it.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream, existsSync, mkdirSync, rmSync } from 'node:fs';
@@ -45,7 +45,8 @@ async function unpack(name, { url, sha256 }) {
   console.log(`${name}: ready`);
 }
 
-await unpack('blender', BLENDER);
+if (process.platform === 'win32') await unpack('blender', BLENDER);
+else console.log('blender: please install version 4.5 from https://www.blender.org, the render script finds it');
 
 if (process.argv.includes('--packs')) {
   await unpack('kenney-holiday-kit', { url: 'https://opengameart.org/sites/default/files/kenney_holiday-kit.zip' });

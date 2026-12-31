@@ -53,8 +53,8 @@ def gift(at=(0, 0, 0), size=(0.5, 0.5, 0.42), paper='berry', ribbon='cream', rot
     return s.group('gift', [p for p in parts if p], at, rot, scale)
 
 
-def year(body='2027', at=(0, 0, 0), size=3.0, depth=0.55, material=None, snow_depth=0.16, rot=0.0):
-    """The year as big golden numbers with snow resting on them."""
+def year(body, at=(0, 0, 0), size=3.0, depth=0.55, material=None, snow_depth=0.16, rot=0.0):
+    """The year, for example '2028', as big golden numbers with snow resting on them."""
     letters = s.text('year', body, size, depth, (0, 0, 0), material or m.metal('gold', 0.3), font=FONT, bevel=size * 0.022)
     bpy.context.view_layer.update()
     parts = [letters, snow.cover(letters, snow_depth, size * 0.018, slope=0.55, smooth=10)]

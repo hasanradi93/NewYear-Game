@@ -13,5 +13,10 @@ until mkdir "$lock" 2>/dev/null; do
   if [ "$tries" -gt 540 ]; then echo "Render queue is stuck: remove $lock"; exit 1; fi
 done
 trap 'rmdir "$lock"' EXIT
-blender="$(ls -d tools/vendor/blender/blender-*/blender.exe | head -1)"
+# Blender for Windows, Linux or macOS, or one that is installed on this computer.
+blender="$(command -v blender || true)"
+for place in tools/vendor/blender/blender-*/blender.exe tools/vendor/blender/blender-*/blender /Applications/Blender.app/Contents/MacOS/Blender; do
+  if [ -x "$place" ]; then blender="$place"; break; fi
+done
+if [ -z "$blender" ]; then echo "Blender is missing: node tools/downloads/fetch-vendor.mjs"; exit 1; fi
 "$blender" -b --factory-startup -P tools/modeling/run.py -- "$@" 2>&1 | grep -E 'DONE|Error|error|Traceback|File "|line [0-9]|Warning: .*denois|Time: .*Saving' || true

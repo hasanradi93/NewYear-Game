@@ -21,6 +21,6 @@
       "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["shared", "admin", "tools/vite", "testing", "backend/tests", "vite.config.ts", "playwright.config.ts", "vitest.config.ts", "years"],
+  "include": ["shared", "admin", "tools", "testing", "backend/tests", "vite.config.ts", "playwright.config.ts", "vitest.config.ts", "years"],
   "exclude": ["node_modules", "dist", "tools/vendor", "testing/tmp"]
 }

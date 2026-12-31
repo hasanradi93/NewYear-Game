@@ -1,10 +1,10 @@
 import { siteUrl } from '../../shared/configuration/brand';
-import { currentYear, publishedEditions } from '../../shared/configuration/editions';
-import { readManifest } from '../tools/edition';
+import { currentYear } from '../../shared/configuration/editions';
+import { readManifest, years } from '../tools/edition';
 import { expect, games, LIGHT, test, year } from './support';
 
 /** Every link that was ever shared: the front door, all published years and all their games. */
-const editions = await Promise.all(publishedEditions.map((edition) => readManifest(edition.year)));
+const editions = await Promise.all(years.map(readManifest));
 const links = [
   { path: '', title: `Happy New Year ${currentYear}`, preview: `${currentYear}/edition` },
   ...editions.flatMap((edition) => [

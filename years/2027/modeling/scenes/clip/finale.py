@@ -107,7 +107,7 @@ def build():
     stage.gradient_sky([(0.0, '#8a6fb4'), (0.05, '#4b4f9f'), (0.12, '#22398a'), (0.35, '#122764'), (1.0, '#0b1742')], 0.4, stars=3)
     snow.ground('land', (46, 38), 210, land, at=(0, 4, 0))
     village()
-    props.year(at=on_land(0, STAGE_Y, -0.14), size=3.6, depth=0.72, snow_depth=0.17)
+    props.year('2027', at=on_land(0, STAGE_Y, -0.14), size=3.6, depth=0.72, snow_depth=0.17)
     for x in (-2.1, -0.7, 0.7, 2.1):
         stage.lamp((x, STAGE_Y - 1.25, land(x, STAGE_Y - 1.25) + 0.4), '#ffb45e', 52, 0.35)
     heroes()

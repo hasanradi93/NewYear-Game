@@ -44,7 +44,7 @@ def build():
         z = land(x, y) - 0.05
         buildings.house(at=(x, y, z), rot=rot, scale=scale, wall=wall, roof=roof, door=door)
         stage.lamp((x + math.sin(rot) * 1.2, y - math.cos(rot) * 1.25, z + 0.7), '#ff9d4a', 20, 0.25)
-    props.year(at=(0, 8.3, land(0, 8.3) - 0.14), size=3.15, depth=0.6)
+    props.year('2027', at=(0, 8.3, land(0, 8.3) - 0.14), size=3.15, depth=0.6)
     stage.lamp((-1.6, 6.6, land(0, 6.6) + 0.5), '#ffb45e', 110, 0.4)
     stage.lamp((1.6, 6.6, land(0, 6.6) + 0.5), '#ffb45e', 110, 0.4)
     nature.decorated_tree(at=(-0.75, 2.5, land(-0.75, 2.5)), height=2.35)
