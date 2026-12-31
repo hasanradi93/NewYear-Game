@@ -1,5 +1,6 @@
 /** Everything a player can do with a finished card. */
-const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|TikTok|MicroMessenger|Line\//i;
+/** The last entry is how Android marks the browser inside any other app. */
+const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|TikTok|MicroMessenger|Line\/|; wv\)/i;
 
 /** Browsers inside other apps usually cannot download files, but they can press and hold a picture. */
 export const isInAppBrowser = (agent = navigator.userAgent): boolean => IN_APP.test(agent);
@@ -63,15 +64,15 @@ export const shareCard = (blob: Blob, name: string, text: string): Promise<Share
 
 export const shareLink = (text: string, url: string): Promise<ShareResult> => share({ text, url });
 
-export type SaveResult = 'saved' | 'hold' | 'cancelled';
+/** `hold`: this browser cannot save files, so the player presses and holds the picture. */
+export type SaveResult = 'download' | 'shared' | 'hold' | 'cancelled';
 
 /** Save the card to the device in the way that works best there. */
 export async function saveCard(blob: Blob, name: string): Promise<SaveResult> {
   if (isInAppBrowser()) return 'hold';
   if (isAppleMobile() && canShareFiles(blob)) {
     const result = await share({ files: [asFile(blob, name)] });
-    if (result === 'failed') return 'hold';
-    return result === 'shared' ? 'saved' : 'cancelled';
+    return result === 'failed' ? 'hold' : result;
   }
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -81,7 +82,7 @@ export async function saveCard(blob: Blob, name: string): Promise<SaveResult> {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  return 'saved';
+  return 'download';
 }
 
 export type Channel = 'whatsapp' | 'telegram' | 'facebook' | 'x' | 'email';

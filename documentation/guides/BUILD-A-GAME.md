@@ -17,9 +17,13 @@ Only `index.ts` lies loose in the folder of a game. Everything else has a subfol
 1. **Understandable in three seconds** without reading. One gesture. Forgiving targets (at least 48 px).
 2. **No way to lose.** Mistakes are funny and cost a moment, never progress.
 3. **45 to 90 seconds** for a new player, and a clear end: `hud.setProgress(done, total)` lights the bulbs.
-4. **Help arrives by itself**: nothing happens for about 10 seconds → something in the world wiggles or glows.
-5. **An ending worth waiting for**: 2 to 3 seconds of celebration inside the game, then `complete()` once.
-6. **Portrait phones first**, then landscape, tablet and desktop. Nothing important in the top 64 px or bottom 90 px.
+4. **Help arrives by itself**: nothing happens for 6 to 10 seconds → something in the world wiggles or glows. When there is more to see
+   beside the screen, show it: move the view once, or use `hud.hint('Slide to look around', 5, 'look')` with the moving hand.
+5. **An ending worth waiting for**: 2 to 3 seconds of celebration inside the game, then `complete()` once. The last picture stays about
+   four seconds more, under the fireworks of the platform, so keep it moving after `complete()`. A game with fireworks of its own gets
+   `ownFireworks: true` in the manifest.
+6. **Portrait phones first**, then landscape, tablet and desktop. Nothing important in the top 64 px or bottom 90 px. On a
+   phone on its side the hint stands in the lower left corner instead.
 7. Works with touch, mouse **and keyboard** (`trackKeyboard`).
 8. Respects `reducedMotion` and `quality` (fewer particles, simpler effects on `low`).
 9. `pause()` stops the loop and sounds, `resume()` continues, `destroy()` leaves nothing behind.

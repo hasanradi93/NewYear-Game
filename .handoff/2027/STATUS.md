@@ -1,6 +1,6 @@
 # Status of the 2027 edition
 
-31 December 2026, while the last games are being finished. The plan with check marks is in [ROADMAP.md](../../ROADMAP.md).
+31 December 2026, all five games are online and all three reviews are done. The plan with check marks is in [ROADMAP.md](../../ROADMAP.md).
 
 ## What is online
 
@@ -13,12 +13,12 @@
 
 ## Open
 
-- [ ] Five games: final version, automatic player with five different starts, key art, preview picture
-- [ ] Copied code between games moves to `shared/`
-- [ ] Reviews: function, look and feel, security; reports go to `testing/reports/2027/`
+- [ ] The owner signs in to the dashboard once with the real account, and checks that the user list in the Firebase console shows nobody else
+- [ ] A try with a real iPhone and a real Android phone, opened inside WhatsApp and Instagram, with sound
 - [ ] Speed measurements on the published version
-- [ ] Clip: final picture, scenes from the real games, MP4, GIF, PNG
-- [ ] The owner signs in to the dashboard once with the real account
+- [ ] Remove `tools/publishing/first-list.json` after the first publish with `assets/older-files.json`
+
+Done: five games, music, clip, three independent reviews with all fixes ([reports](../../testing/reports/2027/README.md)).
 
 ## Continue on another computer
 

@@ -1,10 +1,10 @@
 import type { GameHud } from '../game-engine/contract';
 import { el, svg } from '../utilities/dom';
 import { roundButton } from './button';
+import { gesturePicture } from './gesture';
 
 export interface Hud extends GameHud {
   readonly root: HTMLElement;
-  setMuted(muted: boolean): void;
   destroy(): void;
 }
 
@@ -36,11 +36,10 @@ function lightString(total: number): { root: SVGElement; bulbs: SVGElement[] } {
   return { root, bulbs };
 }
 
-export function createHud(options: { muted: boolean; onMute(): void; onHelp(): void }): Hud {
+export function createHud(onHelp: () => void): Hud {
   const lights = el('div', { class: 'hud__lights', role: 'img', 'aria-label': 'Progress' });
-  const sound = roundButton(options.muted ? 'soundOff' : 'soundOn', 'Sound', options.onMute);
   const hint = el('p', { class: 'hud__hint', role: 'status', hidden: true });
-  const root = el('div', { class: 'hud' }, el('div', { class: 'hud__bar' }, roundButton('help', 'Help', options.onHelp), lights, sound), hint);
+  const root = el('div', { class: 'hud' }, el('div', { class: 'hud__bar' }, roundButton('help', 'Help', onHelp), lights, el('span', { class: 'hud__corner' })), hint);
 
   let bulbs: SVGElement[] = [];
   let timer = 0;
@@ -56,22 +55,18 @@ export function createHud(options: { muted: boolean; onMute(): void; onHelp(): v
       bulbs.forEach((bulb, index) => bulb.classList.toggle('lights__bulb--on', index < done));
       lights.setAttribute('aria-label', `Progress: ${done} of ${total}`);
     },
-    hint(text, seconds = 4) {
+    hint(text, seconds = 4, gesture) {
       window.clearTimeout(timer);
       hint.hidden = !text;
       if (!text) return;
-      hint.textContent = text;
+      hint.classList.toggle('hud__hint--hand', gesture !== undefined);
+      hint.replaceChildren(...(gesture ? [gesturePicture(gesture)] : []), text);
       hint.classList.remove('hud__hint--in');
       void hint.offsetWidth;
       hint.classList.add('hud__hint--in');
       timer = window.setTimeout(() => {
         hint.hidden = true;
       }, seconds * 1000);
-    },
-    setMuted(muted) {
-      const next = roundButton(muted ? 'soundOff' : 'soundOn', 'Sound', options.onMute);
-      sound.replaceChildren(...next.childNodes);
-      sound.setAttribute('aria-pressed', String(muted));
     },
     destroy() {
       window.clearTimeout(timer);

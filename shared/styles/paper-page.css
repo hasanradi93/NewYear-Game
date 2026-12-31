@@ -71,7 +71,7 @@ body {
   accent-color: var(--berry);
 }
 
-.letter__footer {
+.letter .letter__footer {
   display: flex;
   justify-content: space-between;
   align-items: end;

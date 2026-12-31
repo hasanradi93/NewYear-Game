@@ -14,11 +14,11 @@ Last change: 31 December 2026. Details of the current state: [.handoff/2027/STAT
 
 ## 2. The 2027 edition
 
-- [~] Home Before Midnight
-- [~] Wake the Snowman
-- [~] Who Hid the New Year?
-- [~] The Secret Winter Box
-- [~] The Song of the Stars
+- [x] Home Before Midnight
+- [x] Wake the Snowman
+- [x] Who Hid the New Year?
+- [x] The Secret Winter Box
+- [x] The Song of the Stars
 - [x] 25 wishes
 - [x] Music for the letter and every game, sound effects
 - [x] Surprise link that brings new games first, and one link for every game
@@ -36,9 +36,9 @@ Last change: 31 December 2026. Details of the current state: [.handoff/2027/STAT
 
 - [x] Unit tests, database rule tests, browser tests in Chrome, Firefox and Safari's engine
 - [x] Automatic accessibility checks
-- [ ] Independent review: does everything work?
-- [ ] Independent review: look and feel
-- [ ] Independent review: security
+- [x] Independent review: does everything work? All findings fixed
+- [x] Independent review: look and feel. All findings fixed, some matters of taste left open
+- [x] Independent review: security. All findings fixed, one waits for the first sign-in of the owner
 - [ ] Speed measurements
 - [ ] Try it with a real iPhone and a real Android phone, inside WhatsApp and Instagram
 
@@ -46,7 +46,8 @@ Last change: 31 December 2026. Details of the current state: [.handoff/2027/STAT
 
 - [x] Public repository, automatic checks and publishing with every push
 - [x] <https://hasanradi93.github.io/NewYear-Game/>
-- [ ] Clip as video, animated picture and still picture
+- [x] Clip as video, animated picture and still picture
+- [x] A new version never takes files away from people who are playing
 - [ ] Address `razov.tech` (only after the owner has it)
 
 ## 6. After New Year's Eve

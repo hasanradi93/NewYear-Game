@@ -1,4 +1,5 @@
 import { brand } from '../configuration/brand';
+import { TAU } from '../utilities/math';
 import { createRandom } from '../utilities/random';
 import { balancedLines } from './card-text';
 import type { Names } from './links';
@@ -7,8 +8,9 @@ export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
 
 export interface CardContent {
-  readonly art: HTMLImageElement;
-  readonly seal: HTMLImageElement;
+  /** Null when the picture did not arrive: the card then shows a night full of stars. */
+  readonly art: HTMLImageElement | null;
+  readonly seal: HTMLImageElement | null;
   readonly wish: string;
   readonly names: Names;
   readonly year: number;
@@ -65,11 +67,18 @@ function paintPaper(ctx: Ctx): void {
   }
 }
 
-function paintArt(ctx: Ctx, art: HTMLImageElement): void {
+function paintStars(ctx: Ctx): void {
+  const random = createRandom(7);
+  for (let i = 0; i < 90; i += 1) {
+    ctx.fillStyle = `rgba(255, 214, 122, ${random.range(0.3, 1)})`;
+    ctx.beginPath();
+    ctx.arc(random.range(MARGIN, CARD_WIDTH - MARGIN), MARGIN + random.range(0, ART_HEIGHT), random.range(1.5, 6), 0, TAU);
+    ctx.fill();
+  }
+}
+
+function paintArt(ctx: Ctx, art: HTMLImageElement | null): void {
   const width = CARD_WIDTH - MARGIN * 2;
-  const scale = Math.max(width / art.naturalWidth, ART_HEIGHT / art.naturalHeight);
-  const w = art.naturalWidth * scale;
-  const h = art.naturalHeight * scale;
   const frame = rounded(MARGIN, MARGIN, width, ART_HEIGHT, 26);
   ctx.save();
   ctx.shadowColor = 'rgba(60, 40, 10, 0.32)';
@@ -79,7 +88,12 @@ function paintArt(ctx: Ctx, art: HTMLImageElement): void {
   ctx.restore();
   ctx.save();
   ctx.clip(frame);
-  ctx.drawImage(art, MARGIN + (width - w) / 2, MARGIN + (ART_HEIGHT - h) * 0.45, w, h);
+  if (art) {
+    const scale = Math.max(width / art.naturalWidth, ART_HEIGHT / art.naturalHeight);
+    const w = art.naturalWidth * scale;
+    const h = art.naturalHeight * scale;
+    ctx.drawImage(art, MARGIN + (width - w) / 2, MARGIN + (ART_HEIGHT - h) * 0.45, w, h);
+  } else paintStars(ctx);
   ctx.restore();
 }
 
@@ -140,17 +154,18 @@ function paintLetter(ctx: Ctx, content: CardContent, top: number, bottom: number
   if (!closing) return;
   ctx.font = "500 46px 'Sansita Swashed'";
   ctx.fillStyle = '#1f6b55';
-  ctx.fillText(closing, CARD_WIDTH / 2, y + 22, CARD_WIDTH - 340);
+  ctx.fillText(closing, CARD_WIDTH / 2, y + 22, CARD_WIDTH - 400);
 }
 
-function paintSignature(ctx: Ctx, seal: HTMLImageElement): void {
+function paintSignature(ctx: Ctx, seal: HTMLImageElement | null): void {
   const y = CARD_HEIGHT - 66;
   ctx.textAlign = 'left';
   ctx.fillStyle = SOFT;
-  ctx.font = "800 29px 'Alegreya Sans'";
-  ctx.fillText(brand.signature, MARGIN + 8, y - 30);
-  ctx.font = "500 25px 'Alegreya Sans'";
-  ctx.fillText(brand.studio, MARGIN + 8, y + 4);
+  ctx.font = "800 38px 'Alegreya Sans'";
+  ctx.fillText(brand.signature, MARGIN + 8, y - 32);
+  ctx.font = "500 30px 'Alegreya Sans'";
+  ctx.fillText(brand.studio, MARGIN + 8, y + 6);
+  if (!seal) return;
   ctx.save();
   ctx.shadowColor = 'rgba(70, 10, 20, 0.35)';
   ctx.shadowBlur = 14;
@@ -162,7 +177,7 @@ function paintSignature(ctx: Ctx, seal: HTMLImageElement): void {
 /** Draw the finished greeting card. The picture on screen and the saved picture are the same. */
 export async function paintCard(content: CardContent): Promise<HTMLCanvasElement> {
   await Promise.allSettled(
-    ["700 60px 'Sansita Swashed'", "500 58px 'Alegreya'", "800 29px 'Alegreya Sans'", "500 25px 'Alegreya Sans'"].map((font) => document.fonts.load(font)),
+    ["700 60px 'Sansita Swashed'", "500 58px 'Alegreya'", "800 38px 'Alegreya Sans'", "500 30px 'Alegreya Sans'"].map((font) => document.fonts.load(font)),
   );
   const canvas = document.createElement('canvas');
   canvas.width = CARD_WIDTH;

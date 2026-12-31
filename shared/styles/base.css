@@ -100,6 +100,21 @@ a {
   opacity: 1;
 }
 
+/* Darkens the last picture of a game while the card arrives. The fireworks burst above it. */
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(120% 70% at 50% 30%, rgb(20 36 90 / 0.45), rgb(11 20 49 / 0.9));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.shade--on {
+  opacity: 1;
+}
+
 .stage {
   display: block;
 }
@@ -119,6 +134,12 @@ a {
   padding: calc(1rem + var(--safe-top)) calc(1.1rem + var(--safe-right)) calc(1rem + var(--safe-bottom)) calc(1.1rem + var(--safe-left));
 }
 
+/* The old scene goes while the next one comes. */
+.view--leaving {
+  pointer-events: none;
+  animation: fade-out 0.45s ease both;
+}
+
 .studio {
   position: absolute;
   right: calc(0.8rem + var(--safe-right));
@@ -127,9 +148,9 @@ a {
   color: var(--paper);
   font-size: 0.8125rem;
   letter-spacing: 0.01em;
+  font-weight: 700;
   text-decoration: none;
-  opacity: 0.78;
-  text-shadow: 0 1px 6px rgb(11 20 49 / 0.7);
+  text-shadow: 0 0 2px rgb(11 20 49 / 0.95), 0 0 5px rgb(11 20 49 / 0.85), 0 1px 10px rgb(11 20 49 / 0.7);
   pointer-events: none;
 }
 
@@ -141,6 +162,12 @@ a {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

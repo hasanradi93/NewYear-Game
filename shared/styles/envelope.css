@@ -83,6 +83,12 @@
   white-space: nowrap;
 }
 
+.envelope__to--long {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .envelope__from {
   color: var(--ink-soft);
   font: 500 1rem/1.2 var(--text);
@@ -157,6 +163,12 @@
 
 .envelope--empty .envelope__letter {
   transform: translateY(-78%) scale(1.03);
+}
+
+@media (min-width: 620px) and (min-height: 900px) {
+  .envelope {
+    width: min(27rem, 38vh);
+  }
 }
 
 @keyframes envelope-arrive {

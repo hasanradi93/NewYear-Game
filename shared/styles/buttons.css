@@ -19,17 +19,18 @@
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.button--paper {
-  --face: linear-gradient(180deg, #fffdf6, #f8ebd0);
-  --side: var(--paper-edge);
-  color: var(--ink);
-}
-
 .button--small {
+  --face: linear-gradient(180deg, #d63a4c, var(--berry));
   min-height: 2.9rem;
   padding: 0.5rem 1.15rem 0.55rem;
   border-radius: 1rem;
   font-size: 1.075rem;
+}
+
+.button--paper {
+  --face: linear-gradient(180deg, #fffdf6, #f8ebd0);
+  --side: var(--paper-edge);
+  color: var(--ink);
 }
 
 .button:active,
@@ -41,6 +42,14 @@
 .button:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+.button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.button[aria-disabled='true'] .icon {
+  animation: icon-wait 1.1s ease-in-out infinite alternate;
 }
 
 .button__snow {
@@ -56,6 +65,13 @@
 
 .button--pressed .button__snow {
   animation: snow-jump 0.5s var(--spring);
+}
+
+@keyframes icon-wait {
+  to {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
 }
 
 @keyframes snow-jump {
@@ -99,8 +115,17 @@
   box-shadow: 0 1px 0 var(--paper-edge), 0 4px 10px rgb(7 12 34 / 0.35);
 }
 
+/* Always in the same corner, from the letter to the card. */
+.sound-switch {
+  position: absolute;
+  top: calc(0.8rem + var(--safe-top));
+  right: calc(0.9rem + var(--safe-right));
+  z-index: 5;
+}
+
 .text-button {
-  min-height: 2.75rem;
+  min-width: 3rem;
+  min-height: 3rem;
   padding: 0.4rem 0.8rem;
   border: 0;
   background: none;

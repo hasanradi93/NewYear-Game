@@ -16,12 +16,16 @@ export interface GameFacts {
   readonly gesture: Gesture;
   /** The game cannot run at all without 3D graphics. Such a game is never the surprise on a device without them. */
   readonly needs3d?: boolean;
+  /** The game ends with fireworks of its own. Those of the platform then begin a little later. */
+  readonly ownFireworks?: boolean;
 }
 
 export interface EditionFacts {
   readonly year: number;
   readonly name: string;
   readonly headline: string;
+  /** The same in fewer words, for a letter that begins with a name and for link previews. */
+  readonly shortHeadline: string;
   readonly description: string;
   readonly games: readonly GameFacts[];
 }

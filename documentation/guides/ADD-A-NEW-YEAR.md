@@ -6,10 +6,11 @@ Example: 2028. The 2027 edition stays online at `/2027/` and its statistics stay
 
 1. Make a folder `years/2028/` with the same parts as `years/2027/`: `index.html`, `main.ts`, `configuration/`, `games/`,
    `wishes/`, `music/`, `assets/`, `tests/`. Copy `index.html` and `main.ts` as they are; they contain nothing about a special year.
-2. Write `years/2028/configuration/manifest.ts`: name of the edition, headline, description and 3 to 5 games. For each game a
+2. Write `years/2028/configuration/manifest.ts`: name of the edition, headline (long and short), description and 3 to 5 games. For each game a
    `slug` (used in the link, never change it later), title, teaser, one-sentence explanation and gesture.
 3. Write `years/2028/configuration/edition.ts`: connect each game with its picture, song, wishes and code.
 4. Write 5 wishes per game in `years/2028/wishes/`. At most about 130 characters each, so they look good on the card.
+   A wish also goes to friends who did not play, so it never speaks about the game. A changed text gets a new `id`.
 
 5. Write the songs in `years/2028/music/scores/`, notes as text, and run `npm run songs` (with `npm run dev` open in another
    window). It plays every new or changed song once and saves it in `years/2028/music/recordings/`. A test complains when notes and

@@ -11,6 +11,14 @@
 - Windows keeps child processes of `npx` and `firebase` alive. `backend/tests/stop-local-database.mjs` stops the local database.
 - `npm run test:rules` and `npm run office:local` use the same ports (8085, 9099). Run one at a time.
 
+## Publishing
+
+- Every publish replaces the whole website. Files have new names each time, so a page from before the publish asks for files that are gone.
+  `tools/publishing/keep-older-files.ts` keeps them for three days with the help of `assets/older-files.json`. If that list is ever lost,
+  the next publish keeps nothing, so choose a quiet hour for it.
+- Chrome loads a script again after a failed try. Other browsers may remember the failure until the page is reloaded. That is why
+  "Try again" reloads the page when the second try fails too.
+
 ## Sound
 
 - A `ConvolverNode` (echo) stops a small phone for about a tenth of a second when it is created. There is one for all effects and notes

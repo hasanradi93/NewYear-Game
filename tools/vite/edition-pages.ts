@@ -23,7 +23,7 @@ export const readEditions = (years: readonly number[]): Promise<EditionFacts[]> 
 function personalise(html: string, edition: EditionFacts, slug: string | null, path: string): string {
   const game = edition.games.find((entry) => entry.slug === slug);
   const meta = renderMeta({
-    title: game ? `${game.title} · Happy New Year ${edition.year}` : `Happy New Year ${edition.year} · ${edition.headline}`,
+    title: game ? `${game.title} · Happy New Year ${edition.year}` : `Happy New Year ${edition.year} · ${edition.shortHeadline}`,
     description: game ? game.teaser : edition.description,
     path,
     image: `previews/${edition.year}/${game ? game.slug : 'edition'}.jpg`,

@@ -18,6 +18,10 @@ type Shape = 'ball' | 'ring' | 'heart' | 'star';
 
 const COLOURS = ['255, 214, 122', '255, 116, 102', '127, 214, 176', '143, 188, 255', '255, 171, 214'];
 const SHAPES: Shape[] = ['ball', 'ring', 'ball', 'heart', 'ball', 'star'];
+/** Rockets that burst at once when a show begins, so nobody waits for the first light. */
+const EARLY = [[0.3, 0.2], [0.72, 0.27], [0.5, 0.14]] as const;
+/** Way of an early rocket, in CSS pixels. */
+const EARLY_WAY = 110;
 const DENSITY: Record<QualityTier, number> = { high: 84, medium: 60, low: 38 };
 
 /** Direction and speed of one spark, so bursts can draw hearts and stars in the sky. */
@@ -35,8 +39,8 @@ function outline(shape: Shape, t: number): [number, number] {
 }
 
 export interface Fireworks {
-  /** Launch one rocket. x and y are 0..1 across the screen. */
-  launch(x?: number, y?: number): void;
+  /** Launch one rocket. x and y are 0..1 across the screen. An early one starts close to its goal and bursts after half a second. */
+  launch(x?: number, y?: number, early?: boolean): void;
   /** Keep launching for some seconds. */
   show(seconds: number): void;
   destroy(): void;
@@ -49,12 +53,15 @@ export function createFireworks(host: HTMLElement, quality: QualityTier, sound: 
   let sparks: Spark[] = [];
   let showing = 0;
   let nextLaunch = 0;
+  let early = 0;
 
-  const launch = (x = 0.16 + Math.random() * 0.68, y = 0.12 + Math.random() * 0.26): void => {
+  const launch = (x = 0.16 + Math.random() * 0.68, y = 0.12 + Math.random() * 0.26, soon = false): void => {
     const { width, height } = stage.view;
     const targetY = y * height;
-    rockets.push({ x: x * width, y: height + 10, targetY, vy: -Math.sqrt(2 * 520 * (height - targetY)), colour: COLOURS[Math.floor(Math.random() * COLOURS.length)]! });
+    const way = soon ? EARLY_WAY : height + 10 - targetY;
+    rockets.push({ x: x * width, y: targetY + way, targetY, vy: -Math.sqrt(2 * 520 * way), colour: COLOURS[Math.floor(Math.random() * COLOURS.length)]! });
     sound.launch(x * 1.6 - 0.8);
+    loop.start();
   };
 
   const burst = (x: number, y: number, colour: string): void => {
@@ -75,8 +82,11 @@ export function createFireworks(host: HTMLElement, quality: QualityTier, sound: 
       showing -= dt;
       nextLaunch -= dt;
       if (nextLaunch <= 0) {
-        launch();
-        nextLaunch = 0.32 + Math.random() * 0.5;
+        const place = EARLY[early];
+        if (place) launch(place[0], place[1], true);
+        else launch();
+        nextLaunch = place ? 0.28 : 0.32 + Math.random() * 0.5;
+        early += 1;
       }
     }
     stage.begin();
@@ -113,14 +123,17 @@ export function createFireworks(host: HTMLElement, quality: QualityTier, sound: 
       ctx.stroke();
       return true;
     });
+    // An empty sky costs no battery.
+    if (showing <= 0 && rockets.length + sparks.length === 0) loop.stop();
   });
-  loop.start();
 
   return {
     launch,
     show(seconds) {
       showing = seconds;
       nextLaunch = 0;
+      early = 0;
+      loop.start();
     },
     destroy() {
       loop.stop();

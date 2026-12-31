@@ -10,6 +10,9 @@ export type PlaySource = 'random' | 'direct' | 'another' | 'replay';
 export type PlayState = 'chosen' | 'started' | 'completed' | 'skipped';
 export type Reaction = 'love' | 'smile' | 'laugh' | 'touched' | 'party';
 
+/** `enough`: this visit has sent as many messages as one visit may. */
+export type Delivery = 'sent' | 'failed' | 'enough';
+
 interface Play {
   id: string;
   created: boolean;
@@ -30,7 +33,7 @@ export interface Tracker {
   /** Record something the player did, such as "copy-wish" or "share-whatsapp". */
   act(name: string): void;
   react(reaction: Reaction): Promise<boolean>;
-  comment(message: string, name: string): Promise<boolean>;
+  comment(message: string, name: string): Promise<Delivery>;
 }
 
 const MAX_PLAYS = 30;
@@ -172,15 +175,16 @@ export function createTracker(year: number): Tracker {
     async comment(message, name) {
       const text = cleanMessage(message);
       const play = current();
-      if (!text || !backendReady || comments >= MAX_COMMENTS) return false;
+      if (comments >= MAX_COMMENTS) return 'enough';
+      if (!text || !backendReady) return 'failed';
       if (active) flush();
       await queue;
       const fields = { v: 1, visitor: visitor.id, game: play?.fields.game ?? '', name: cleanName(name), text, status: 'new' };
-      if (!(await deliver(fields))) return false;
+      if (!(await deliver(fields))) return 'failed';
       comments += 1;
       note('comment');
       plan(LATER_SEND);
-      return true;
+      return 'sent';
     },
   };
 }

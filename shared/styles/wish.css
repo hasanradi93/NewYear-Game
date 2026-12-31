@@ -3,7 +3,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-bottom: calc(0.6rem + var(--safe-bottom));
-  background: radial-gradient(120% 70% at 50% 30%, rgb(20 36 90 / 0.35), rgb(11 20 49 / 0.88));
   scrollbar-width: none;
   animation: fade-in 0.5s ease both;
 }
@@ -12,9 +11,15 @@
   display: none;
 }
 
+.wish.view--leaving {
+  animation-name: wish-leave;
+}
+
 .wish__title {
+  min-height: 2.6rem;
+  padding-inline: 3rem;
   outline: none;
-  font-size: 1.85rem;
+  font-size: clamp(1.4rem, 6.2vw, 1.85rem);
   text-align: center;
   text-shadow: 0 2px 12px rgb(11 20 49 / 0.8);
 }
@@ -74,43 +79,6 @@
   justify-content: center;
 }
 
-.album {
-  display: grid;
-  gap: 0.6rem;
-  justify-items: center;
-  text-align: center;
-}
-
-.album__stamps {
-  display: flex;
-  gap: 0.65rem;
-}
-
-/* Small postage stamps: a solid middle plus an edge with punched holes. */
-.stamp {
-  --middle: linear-gradient(#000 0 0) center / calc(100% - 7px) calc(100% - 7px) no-repeat;
-  --edge: radial-gradient(circle 2.3px, transparent 94%, #000) -4.53px -4.53px / 9.07px 9.07px;
-  width: 3.4rem;
-  height: 3.4rem;
-  padding: 5px;
-  border: 0;
-  background: rgb(255 248 234 / 0.2);
-  color: var(--paper);
-  font: 700 1.5rem/1 var(--display);
-  -webkit-mask: var(--middle), var(--edge);
-  mask: var(--middle), var(--edge);
-}
-
-.stamp--found {
-  background: var(--paper);
-}
-
-.stamp img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .wish__footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -120,7 +88,6 @@
 }
 
 .wish__signature {
-  grid-column: 1 / -1;
   font-family: var(--display);
   font-size: 1.1875rem;
   text-align: center;
@@ -128,11 +95,14 @@
 
 .wish__studio {
   font-size: 0.8125rem;
+  font-weight: 700;
   text-align: right;
-  opacity: 0.8;
 }
 
 .viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -159,31 +129,50 @@
   border-radius: 0.4rem;
 }
 
-/* A phone on its side: the card on the left, everything to press on the right. */
-@media (orientation: landscape) and (max-height: 560px) {
+/* Tablets have room for a larger card. */
+@media (min-width: 620px) and (min-height: 900px) {
+  .wish__card {
+    width: min(100%, 30rem, 56vh);
+  }
+
+  .wish__footer {
+    margin-top: auto;
+  }
+}
+
+/* A phone on its side or a computer: the card on the left, everything to press on the right. */
+@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (min-width: 900px) {
   .wish {
     display: grid;
-    grid-template-columns: min(38vw, 70vh) minmax(0, 23rem);
-    align-content: start;
+    grid-template-columns: min(38vw, 70vh, 32rem) minmax(0, 23rem);
+    align-content: safe center;
     justify-content: center;
-    column-gap: 2rem;
+    column-gap: clamp(2rem, 5vw, 4.5rem);
   }
 
   .wish__title {
     grid-column: 2;
     grid-row: 1;
+    padding-inline: 0;
   }
 
   .wish__card {
     position: sticky;
     top: 0;
-    grid-row: 1 / span 6;
+    grid-row: 1 / span 7;
     align-self: start;
     width: 100%;
   }
 
   .wish > :not(.wish__card) {
     grid-column: 2;
+  }
+}
+
+@keyframes wish-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-9vh);
   }
 }
 

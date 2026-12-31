@@ -46,9 +46,10 @@ export function createLoveSheet(tracker: Tracker): Sheet {
     onPress: async () => {
       if (!message.value.trim()) return message.focus();
       send.disabled = true;
-      const ok = trap.value !== '' || (await tracker.comment(message.value, name.value));
+      const answer = trap.value !== '' ? 'sent' : await tracker.comment(message.value, name.value);
       send.disabled = false;
-      if (!ok) return toast('Your message was not sent. Please try again.');
+      if (answer === 'failed') return toast('Your message was not sent. Please try again.');
+      if (answer === 'enough') return toast('That is all for today. Thank you for so many kind words!');
       message.value = '';
       // The thank-you note lives inside an open sheet and would vanish with it, so the sheet closes first.
       sheet.close();

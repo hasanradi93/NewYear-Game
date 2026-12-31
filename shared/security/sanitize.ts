@@ -2,7 +2,7 @@
 export const NAME_LIMIT = 24;
 export const MESSAGE_LIMIT = 400;
 
-const NOT_ALLOWED_IN_NAMES = /[^\p{L}\p{M}\p{N}\p{Extended_Pictographic}\u200d\ufe0f .,'’&-]/gu;
+const NOT_ALLOWED_IN_NAMES = /[^\p{L}\p{M}\p{N}\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f .,'’&()-]/gu;
 const INVISIBLE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g;
 
 const limit = (text: string, max: number): string => [...text].slice(0, max).join('').trim();

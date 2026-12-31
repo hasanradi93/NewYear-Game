@@ -7,7 +7,8 @@
 | `art/` | Turns big renders into light web pictures and packs sprites |
 | `audio/` | Records the written songs: `npm run songs` |
 | `data/` | Builds the list that connects time zones with countries |
-| `quality/` | `check-file-length` and `check-secrets`, used by `npm run check` |
+| `quality/` | `check-file-length`, `check-secrets` and `check-links`, used by `npm run check` |
+| `publishing/` | Keeps the files of earlier versions online for people who are playing. Runs on GitHub after the build |
 | `vendor/` | Blender and free model packs. Not in the repository: `node tools/downloads/fetch-vendor.mjs --packs` |
 
 ## Make a picture again

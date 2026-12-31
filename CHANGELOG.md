@@ -14,5 +14,7 @@ The first edition.
 - **Post office (dashboard):** Google sign-in for one owner, filters, charts, games, visitors, messages, year comparison, exports,
   clean-up of old visits, diary of every action.
 - **Privacy:** no accounts, no cookies, no addresses, a switch to stop counting, a privacy page.
+- **When something goes wrong:** a lost connection keeps the ticket with "Try again", a missing picture never holds back the wish, and a new
+  version leaves the files of the old one online for three days.
 - **Clip** for stories as video, animated picture and still picture.
 - **For the next years:** every edition in its own folder `years/<year>/`, with a guide.

@@ -46,7 +46,7 @@ export function button(options: ButtonOptions): HTMLButtonElement {
     { type: 'button', class: classes.filter(Boolean).join(' ') },
     snowCap(),
     options.icon ? icon(options.icon) : null,
-    el('span', {}, options.label),
+    el('span', { class: 'button__label' }, options.label),
   );
   node.addEventListener('click', () => {
     node.classList.add('button--pressed');
@@ -55,6 +55,11 @@ export function button(options: ButtonOptions): HTMLButtonElement {
     options.onPress();
   });
   return node;
+}
+
+export function setLabel(button: HTMLButtonElement, label: string): void {
+  const words = button.querySelector('.button__label');
+  if (words) words.textContent = label;
 }
 
 export function roundButton(name: IconName, label: string, onPress: () => void): HTMLButtonElement {

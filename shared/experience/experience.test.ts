@@ -67,14 +67,14 @@ describe('choosing a wish', () => {
 
 describe('names in links', () => {
   it('keeps names in any language and survives a round trip', () => {
-    for (const name of ['Sara', 'حسن', 'Zoë', 'José María', "D'Angelo", 'Mama ❤️']) {
+    for (const name of ['Sara', 'حسن', 'Zoë', 'José María', "D'Angelo", 'Mama ❤️', 'Teta (Salma)', 'Rami 👋🏽', 'Lina 🇱🇧']) {
       const link = gameLink(2027, 'magical-wish', { to: name, from: 'Ali' });
       expect(readNames(new URL(link).hash)).toEqual({ to: name, from: 'Ali' });
     }
   });
 
   it('removes markup, links and hidden characters', () => {
-    expect(cleanName('<img src=x onerror=alert(1)>')).not.toMatch(/[<>=()]/);
+    expect(cleanName('<img src=x onerror=alert(1)>')).not.toMatch(/[<>=]/);
     expect(cleanName('evil.com')).toBe('evil com');
     expect(cleanName('Sa\u202era\u0000')).toBe('Sara');
     expect([...cleanName('x'.repeat(200))]).toHaveLength(24);

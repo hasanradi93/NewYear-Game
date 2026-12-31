@@ -23,9 +23,13 @@ function stripes(): SVGElement[] {
   return [edge, svg('g', { 'clip-path': 'url(#envelope-edge)' }, ...marks)];
 }
 
+/** Longer names are written smaller, on two lines when needed. */
+const LONG_NAME = 13;
+
 export interface Envelope {
   readonly root: HTMLElement;
-  readonly seal: HTMLButtonElement;
+  /** The sheet of paper inside. */
+  readonly paper: HTMLElement;
   /** Break the seal, lift the flap and let the letter slide out. */
   open(calm: boolean): Promise<void>;
 }
@@ -42,17 +46,19 @@ export function createEnvelope(names: Names, sealArt: string, onPress: () => voi
     half('right'),
   );
 
+  const paper = el('div', { class: 'envelope__letter', 'aria-hidden': 'true' });
+  const name = names.to || 'you';
   const root = el(
     'div',
     { class: 'envelope' },
     shape('back'),
-    el('div', { class: 'envelope__letter', 'aria-hidden': 'true' }),
+    paper,
     shape('sides'),
     shape('pocket', stripes()),
     el(
       'p',
       { class: 'envelope__names' },
-      el('span', { class: 'envelope__to' }, `For ${names.to || 'you'}`),
+      el('span', { class: name.length > LONG_NAME ? 'envelope__to envelope__to--long' : 'envelope__to' }, `For ${name}`),
       names.from ? el('span', { class: 'envelope__from' }, `from ${names.from}`) : null,
     ),
     shape('flap'),
@@ -61,7 +67,7 @@ export function createEnvelope(names: Names, sealArt: string, onPress: () => voi
 
   return {
     root,
-    seal,
+    paper,
     async open(calm) {
       seal.disabled = true;
       root.classList.add('envelope--broken');

@@ -3,8 +3,8 @@
 | Review | State |
 | --- | --- |
 | [Security](security-review.md) | done, one high, four medium and eight low findings, fixes listed in the report |
-| Function, on phone, tablet and computer | starts when all five games are finished |
-| Look and feel | starts when all five games are finished |
+| [Function](functional-review.md), on phone, tablet and computer | done, four high, three medium and nine low findings, all fixed |
+| [Look and feel](design-review.md) | done, two high, six medium and thirteen low findings, all fixed; some matters of taste stay open |
 | Speed | first measurements done, see below |
 
 ## Speed, first measurements (31 December 2026)

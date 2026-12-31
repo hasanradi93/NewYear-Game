@@ -3,6 +3,7 @@ import { finePrint } from './fine-print';
 import type { EditionGame } from '../experience/edition';
 import { el } from '../utilities/dom';
 import { button, textButton } from './button';
+import { closeDialog, openDialog } from './dialog';
 import { icon } from './icons';
 
 export interface WishViewOptions {
@@ -21,8 +22,10 @@ export interface WishViewOptions {
 
 export interface WishView {
   readonly root: HTMLElement;
-  /** Show a new picture of the card, for example after names were added. */
-  setCard(url: string): void;
+  /** The place of the card. */
+  readonly picture: HTMLImageElement;
+  /** Show the card full screen, where it can be saved by hand. */
+  enlarge(): void;
 }
 
 /** One stamp for every game in the album. Finished games show their picture. */
@@ -49,19 +52,21 @@ function stamps(options: WishViewOptions): HTMLElement {
 export function createWishView(options: WishViewOptions): WishView {
   const author = brand.author.split(' ')[0] ?? brand.author;
   const picture = el('img', { class: 'wish__picture', alt: `New Year card: ${options.wish}`, width: 1080, height: 1350 });
-  const viewer = (): void => {
+  const byHand = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ? 'Right-click the card to save it, or take a screenshot.'
+    : 'Press and hold the card to save it, or take a screenshot.';
+  const enlarge = (): void => {
     const box = el(
       'dialog',
-      { class: 'viewer', 'aria-label': 'Your card', onclick: () => box.close() },
+      { class: 'viewer', 'aria-label': 'Your card', onclick: () => closeDialog(box) },
       el('img', { src: picture.src, alt: picture.alt }),
-      el('p', {}, 'Press and hold the card to save it, or take a screenshot.'),
+      el('p', {}, byHand),
     );
     box.addEventListener('close', () => box.remove());
-    document.body.append(box);
-    box.showModal?.();
+    openDialog(box);
   };
 
-  const card = el('button', { type: 'button', class: 'wish__card', 'aria-label': 'See the card full screen', onclick: viewer }, picture);
+  const card = el('button', { type: 'button', class: 'wish__card', 'aria-label': 'See the card full screen', onclick: enlarge }, picture);
   const action = (name: 'save' | 'copy', label: string, onPress: () => void): HTMLElement =>
     el('button', { type: 'button', class: 'wish__tool', onclick: onPress }, icon(name), label);
 
@@ -70,6 +75,7 @@ export function createWishView(options: WishViewOptions): WishView {
     { class: 'view wish' },
     el('h2', { class: 'wish__title', tabindex: '-1' }, 'Your wish has arrived'),
     card,
+    el('p', { class: 'wish__signature' }, brand.signature),
     el('p', { class: 'unseen', role: 'status' }, options.wish),
     el(
       'div',
@@ -85,12 +91,7 @@ export function createWishView(options: WishViewOptions): WishView {
       ),
     ),
     stamps(options),
-    el('footer', { class: 'wish__footer' }, el('p', { class: 'wish__signature' }, brand.signature), finePrint(), el('p', { class: 'wish__studio' }, brand.studio)),
+    el('footer', { class: 'wish__footer' }, finePrint(), el('p', { class: 'wish__studio' }, brand.studio)),
   );
-  return {
-    root,
-    setCard(url) {
-      picture.src = url;
-    },
-  };
+  return { root, picture, enlarge };
 }

@@ -18,11 +18,24 @@
   pointer-events: auto;
 }
 
+.hud__corner {
+  flex: none;
+  width: 3rem;
+}
+
+/* The game has ended: nothing left to press or to count. */
+.hud--over {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s 0.5s;
+}
+
 .hud__lights {
   flex: 0 1 17rem;
   display: flex;
   justify-content: center;
   padding-top: 0.15rem;
+  background: radial-gradient(closest-side, rgb(11 20 49 / 0.5), rgb(11 20 49 / 0));
 }
 
 .lights {
@@ -68,18 +81,51 @@
   font-size: 1.1875rem;
   line-height: 1.25;
   text-align: center;
+  text-wrap: balance;
   box-shadow: 0 4px 0 var(--paper-edge), 0 14px 26px rgb(7 12 34 / 0.38);
-  transform: translateX(-50%);
+  --shift: -50%;
+  transform: translateX(var(--shift));
+}
+
+.hud__hint--hand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.3rem 0.4rem;
+  text-align: left;
+}
+
+.hud__hint .gesture {
+  flex: none;
+  width: 5.4rem;
+  height: 3.4rem;
 }
 
 .hud__hint--in {
   animation: hint-in 0.45s var(--spring) both;
 }
 
+/* A phone on its side has no room to spare below, but plenty beside the game. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .hud__hint {
+    --shift: 0;
+    left: calc(0.9rem + var(--safe-left));
+    max-width: min(23vw, 13rem);
+    padding: 0.6rem 0.9rem;
+    font-size: 1.0625rem;
+  }
+
+  .hud__hint--hand {
+    flex-direction: column;
+    gap: 0;
+    text-align: center;
+  }
+}
+
 @keyframes hint-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 1.4rem) scale(0.9);
+    transform: translate(var(--shift), 1.4rem) scale(0.9);
   }
 }
 

@@ -1,5 +1,6 @@
 import { el } from '../utilities/dom';
 import { roundButton } from './button';
+import { closeDialog, openDialog } from './dialog';
 
 export interface Sheet {
   readonly root: HTMLDialogElement;
@@ -9,10 +10,7 @@ export interface Sheet {
 
 /** A folded note that slides up from the bottom. Focus stays inside, and Escape or a tap outside closes it. */
 export function createSheet(title: string, content: Node[], onClose: () => void = () => undefined): Sheet {
-  const close = (): void => {
-    if (root.open && typeof root.close === 'function') root.close();
-    else finish();
-  };
+  const close = (): void => closeDialog(root);
   const finish = (): void => {
     if (!root.isConnected) return;
     root.remove();
@@ -29,11 +27,7 @@ export function createSheet(title: string, content: Node[], onClose: () => void 
   });
   return {
     root,
-    open() {
-      document.body.append(root);
-      if (typeof root.showModal === 'function') root.showModal();
-      else root.setAttribute('open', '');
-    },
+    open: () => openDialog(root),
     close,
   };
 }

@@ -20,7 +20,7 @@ anonymous statistics go straight to a free Firebase database, which checks every
 | --- | --- | --- |
 | `shared/experience/` | The journey from letter to card, for every year | everything below, never a special year |
 | `shared/game-engine/` | What games need: loop, canvas, 3D stage, touch, keyboard, pictures. `contract.ts` is the agreement between a game and the platform | nothing else |
-| `shared/audio/` | Plays songs and sounds that are written as code | nothing else |
+| `shared/audio/` | Plays the recorded songs and makes the sounds from code | nothing else |
 | `shared/analytics/` | Anonymous visits and plays | the database address |
 | `shared/sharing/` | Paints the card, builds links, opens WhatsApp and others | the website address |
 | `shared/components/`, `styles/` | Letter, ticket, buttons, notes | design colours in `tokens.css` |
@@ -42,7 +42,19 @@ open directly, a refresh works, and every game has its own preview in WhatsApp.
 Each page also receives its own security policy ([content-policy.ts](tools/vite/content-policy.ts)), because GitHub Pages
 cannot send security headers.
 
-Every push to `main` runs [publish.yml](.github/workflows/publish.yml): checks, database tests, build, publish.
+Every push to `main` runs [publish.yml](.github/workflows/publish.yml): checks, database tests, build, publish. GitHub Pages replaces the
+whole website at once. So that nobody loses a game in the middle, [keep-older-files.ts](tools/publishing/keep-older-files.ts) copies the
+files of earlier versions from the live website into the new one and drops them after three days.
+
+## When something goes wrong
+
+| What | What the player sees |
+| --- | --- |
+| The connection is lost before the game is loaded | The ticket stays, with "Try again" |
+| The device cannot play this game | Another surprise. If no game works, the wish comes without a game |
+| The picture of the card does not arrive within four seconds | The card with a painted night sky |
+| The page itself does not start within twelve seconds | "Try again" under the loading text, made by the style sheet alone |
+| The database is away or full | Nothing. The game goes on without statistics |
 
 ## Loading
 
@@ -56,7 +68,7 @@ music are prepared in the background. Each game is a separate file; three.js is 
 | One folder `years/<year>/` per edition | The project root stays small, also after ten years, and nothing of an old year is touched when a new one is added |
 | No framework | The letter opens fast from a chat, and there is less to update every year |
 | Real pages instead of one page with routes | Direct links, refreshes and link previews work on GitHub Pages without tricks |
-| All music and sounds are code | Nothing to license, a few KB instead of several MB, and songs can follow the game |
+| All music and sounds are written as code | Nothing to license, and easy to change. `npm run songs` saves the songs as small MP3 files, because a phone needs too long to make them itself |
 | Pictures are rendered from Python scenes in Blender | One consistent toy world, no stock pictures, every picture can be made again |
 | Firebase (Spark plan) | Free, managed, Google sign-in included, and the rules run on the server. The plan has no card behind it, so it can never cost money |
 | Players write with plain web requests, without the Firebase library | Saves about 100 KB for every visitor |

@@ -7,7 +7,9 @@ export interface Names {
   readonly from: string;
 }
 
-export const nobody: Names = { to: '', from: '' };
+const nobody: Names = { to: '', from: '' };
+
+export const isNamed = (names: Names): boolean => names.to !== '' || names.from !== '';
 
 export function readNames(hash: string): Names {
   const values = new URLSearchParams(hash.replace(/^#/, ''));

@@ -3,18 +3,23 @@ import type { AudioEngine } from '../audio/audio-engine';
 import { createLoveSheet } from '../components/love-sheet';
 import { createShareSheet } from '../components/share-sheet';
 import { toast } from '../components/toast';
-import { createWishView, type WishView } from '../components/wish-view';
+import { createWishView } from '../components/wish-view';
 import { loadImage } from '../game-engine/images';
 import { copyText, saveCard } from '../sharing/actions';
 import { cardToBlob, paintCard } from '../sharing/card-painter';
-import { editionLink, type Names } from '../sharing/links';
+import { editionLink, isNamed, type Names } from '../sharing/links';
+import { createBlobPicture } from '../utilities/blob-picture';
+import { withTimeout } from '../utilities/timing';
 import type { Edition, EditionGame, Wish } from './edition';
 
 export interface GreetingOptions {
   edition: Edition;
   game: EditionGame;
   wish: Wish;
-  names: Names;
+  /** The names in the letter that this player opened. */
+  received: Names;
+  /** The names for the letter that this player sends. */
+  sending: Names;
   seal: string;
   discovered: readonly string[];
   tracker: Tracker;
@@ -25,30 +30,33 @@ export interface GreetingOptions {
   onPick(slug: string): void;
 }
 
-export interface Greeting extends WishView {
+export interface Greeting {
+  readonly root: HTMLElement;
   destroy(): void;
 }
 
+/** The wish is what counts. A picture that does not arrive in time is left out, in ms. */
+const PATIENCE = 4000;
+const inTime = (url: string): Promise<HTMLImageElement | null> => withTimeout(loadImage(url).catch(() => null), PATIENCE, null);
+
 /** The greeting card and everything a player can do with it. */
 export async function createGreeting(options: GreetingOptions): Promise<Greeting> {
-  const { edition, game, wish, tracker, audio } = options;
-  let names = options.names;
-  const [art, seal] = await Promise.all([loadImage(game.art), loadImage(options.seal)]);
+  const { edition, game, wish, received, tracker, audio } = options;
+  let sending = options.sending;
+  const [art, seal] = await Promise.all([inTime(game.art), inTime(options.seal)]);
 
-  const paint = async (): Promise<Blob> =>
-    cardToBlob(await paintCard({ art, seal, wish: wish.text, names, year: edition.year, accent: game.accent }));
-  let card = paint();
-  let url = '';
-  const show = async (): Promise<void> => {
-    const latest = card;
-    const next = URL.createObjectURL(await latest);
-    if (latest !== card) return URL.revokeObjectURL(next);
-    view.setCard(next);
-    if (url) URL.revokeObjectURL(url);
-    url = next;
+  const painted = new Map<string, Promise<Blob>>();
+  const card = (names: Names): Promise<Blob> => {
+    const key = `${names.to}\n${names.from}`;
+    const known = painted.get(key);
+    if (known) return known;
+    const next = paintCard({ art, seal, wish: wish.text, names, year: edition.year, accent: game.accent }).then(cardToBlob);
+    painted.set(key, next);
+    return next;
   };
+  /** A letter with names stays the letter of this player. Without names the card shows what is being written. */
+  const own = (): Promise<Blob> => card(isNamed(received) ? received : sending);
 
-  const fileName = `new-year-${edition.year}-wish.jpg`;
   const view = createWishView({
     wish: wish.text,
     games: edition.games,
@@ -59,24 +67,22 @@ export async function createGreeting(options: GreetingOptions): Promise<Greeting
       createShareSheet({
         year: edition.year,
         slug: game.slug,
-        wish: wish.text,
-        names,
-        card: () => card,
+        names: sending,
+        card,
         onNames(typed) {
-          names = typed;
+          sending = typed;
           options.onNames(typed);
-          card = paint();
-          void show();
+          if (!isNamed(received)) void picture.show(own());
         },
         onAction: (name) => tracker.act(name),
       }).open();
     },
     async onSave() {
-      const result = await saveCard(await card, fileName);
+      const result = await saveCard(await own(), `new-year-${edition.year}-wish.jpg`);
       if (result === 'cancelled') return;
       tracker.act('save-card');
-      if (result === 'saved') return toast('Your card is saved');
-      view.root.querySelector<HTMLButtonElement>('.wish__card')?.click();
+      if (result === 'hold') return view.enlarge();
+      toast(result === 'download' ? 'Your card is on its way to your downloads' : 'Your card is ready');
     },
     async onCopy() {
       const text = `${wish.text}\n\nHappy New Year ${edition.year} ✨\n${editionLink(edition.year)}`;
@@ -89,13 +95,14 @@ export async function createGreeting(options: GreetingOptions): Promise<Greeting
     onPick: options.onPick,
     onLove: () => createLoveSheet(tracker).open(),
   });
-  await show();
+  const picture = createBlobPicture(view.picture);
+  await picture.show(own());
 
   return {
-    ...view,
+    root: view.root,
     destroy() {
       view.root.remove();
-      if (url) URL.revokeObjectURL(url);
+      picture.destroy();
     },
   };
 }

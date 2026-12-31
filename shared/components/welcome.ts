@@ -29,12 +29,14 @@ export function createWelcome(edition: Edition, names: Names, sealArt: string, o
   };
   tick();
   const timer = window.setInterval(tick, 1000);
-  const sentence = edition.headline.replace('New Year', 'New\u00a0Year');
-  const headline = names.to ? sentence.charAt(0).toLowerCase() + sentence.slice(1) : sentence;
+  const { headline, shortHeadline } = edition;
+  const title = names.to
+    ? el('h1', { class: 'welcome__title--named' }, el('span', { class: 'welcome__name' }, `${names.to},`), shortHeadline.charAt(0).toLowerCase() + shortHeadline.slice(1))
+    : el('h1', {}, headline.replace('New Year', 'New\u00a0Year'));
   const root = el(
     'section',
     { class: 'view welcome' },
-    el('div', { class: 'welcome__words' }, el('h1', {}, names.to ? el('span', { class: 'welcome__name' }, `${names.to},`) : null, headline), clock),
+    el('div', { class: 'welcome__words' }, title, clock),
     el('div', { class: 'welcome__letter' }, envelope.root, el('p', { class: 'welcome__prompt', 'aria-hidden': 'true' }, 'Tap the seal to open')),
     finePrint(),
   );

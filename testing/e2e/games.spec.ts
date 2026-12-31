@@ -35,7 +35,7 @@ for (const [index, game] of games.entries()) {
     await expect(page.locator('.stamp--found')).toHaveCount(1);
     await expect.poll(() => latest(visit, 'plays', 'state')).toBe('completed');
     expect(Number(latest(visit, 'plays', 'ms'))).toBeGreaterThan(8000);
-    expect(latest(visit, 'plays', 'wish')).toMatch(/^[a-z]+-[1-5]$/);
+    expect(latest(visit, 'plays', 'wish')).toMatch(/^[a-z]+-\d$/);
   });
 
   test(`${game.title} pauses for help and goes on`, async ({ page }) => {
@@ -51,7 +51,7 @@ for (const [index, game] of games.entries()) {
     await page.getByRole('button', { name: 'Keep playing' }).click();
     await expect(page.locator('.app')).toHaveAttribute('data-stage', 'playing');
     await page.getByRole('button', { name: 'Sound' }).click();
-    await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'false');
   });
 }
 

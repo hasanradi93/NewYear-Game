@@ -11,6 +11,9 @@ const forget3d = (): void => {
   });
 };
 
+/** The old ticket fades away while the new one arrives. */
+const TICKET = '.view:not(.view--leaving) .ticket';
+
 const in3d = games.filter((game) => 'needs3d' in game);
 
 test.beforeEach(({ page }) => page.addInitScript(forget3d));
@@ -19,10 +22,10 @@ test('without 3D graphics a link to a 3D game brings another surprise', async ({
   const wanted = in3d[0]!;
   await page.goto(`2027/${wanted.slug}/?qa=1&quality=low`);
   await openLetter(page);
-  await expect(page.locator('.ticket')).toContainText(wanted.title);
+  await expect(page.locator(TICKET)).toContainText(wanted.title);
   await pressPlay(page);
   await expect(page.getByText('this is another surprise')).toBeVisible();
-  await expect(page.locator('.ticket')).not.toContainText(wanted.title);
+  await expect(page.locator(TICKET)).not.toContainText(wanted.title);
   await pressPlay(page);
   await expect(page.locator('.app')).toHaveAttribute('data-stage', 'playing');
   await page.getByRole('button', { name: 'Help' }).click();
