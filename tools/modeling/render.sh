@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render one scene at a time so the graphics card is never overloaded.
-# Usage: tools/modeling/render.sh <scene> [key=value ...]
+# Usage: tools/modeling/render.sh <folder/scene> [key=value ...]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 lock="tools/modeling/out/.render-lock"

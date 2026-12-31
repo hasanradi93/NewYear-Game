@@ -54,11 +54,11 @@ Import only from `@shared/...` and your own folder. The song and the wishes of t
 
 Blender is in `tools/vendor` (see [tools/README.md](../../tools/README.md)). Scenes are Python files, so every picture can be made again.
 
-- **Render a scene**: add `tools/modeling/scenes/<name>.py` with `run(out, **options)`, then
-  `bash tools/modeling/render.sh <name> width=1200 height=900 samples=48`. Pictures land in `tools/modeling/out/`.
+- **Render a scene**: add `tools/modeling/scenes/<game>/<name>.py` with `run(out, **options)`, then
+  `bash tools/modeling/render.sh <game>/<name> width=1200 height=900 samples=48`. Pictures land in `tools/modeling/out/`.
   The script queues itself: only one render runs at a time.
 - **Building blocks**: `kit/shapes.py`, `kit/materials.py`, `kit/snow.py`, `kit/stage.py`, and finished things in `models/`.
-  New reusable things go to `models/<slug>_*.py`.
+  The things of one game have a folder there, like `models/road/`; what every game can use is in `models/village/`.
 - **2D pictures with transparent background**: `kit/sprites.py` renders each object alone with the same light and scale,
   then `node tools/art/pack-sprites.mjs <recipe.json>` packs them into one `.webp` and a `.json` for `loadAtlas`.
 - **3D models**: `kit/export.py` joins, simplifies, paints soft shadows into the points and saves a `.glb`,

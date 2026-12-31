@@ -1,4 +1,4 @@
-"""Entry point: blender -b --factory-startup -P tools/modeling/run.py -- <scene> [key=value ...]"""
+"""Entry point: blender -b --factory-startup -P tools/modeling/run.py -- <folder/scene> [key=value ...]"""
 import importlib
 import os
 import sys
@@ -13,7 +13,7 @@ def main():
     options = dict(item.split('=', 1) for item in arguments[1:])
     out = options.pop('out', os.path.join(HERE, 'out'))
     os.makedirs(out, exist_ok=True)
-    module = importlib.import_module(f'scenes.{arguments[0]}')
+    module = importlib.import_module('scenes.' + arguments[0].replace('/', '.'))
     module.run(out, **options)
     print('DONE', arguments[0])
 
