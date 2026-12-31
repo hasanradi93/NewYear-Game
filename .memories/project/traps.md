@@ -4,7 +4,10 @@
 
 - Tests, tools and pictures look at `currentYear`. Working on another year? Say it every time: `NYG_YEAR=2028`. In PowerShell: `$env:NYG_YEAR = '2028'`,
   and it stays until the window is closed.
-- Never set `published: true` only to see a year. `npm run dev` shows hidden years too, and one push later everybody would see it.
+- Never set `published: true` only to see a year. `npm run dev` shows hidden years too, and one push later everybody would see it. The only exception:
+  friends test the finished year in December ([calendar](../../.planning/next-year/calendar.md#real-phones-before-it-is-published)).
+- **Every game of 2027 shows the number 2027 somewhere**: in the snow, in the sky, on the gate, in the box, on the tower. Such a game cannot simply come
+  back in another year ([what to do](../../documentation/guides/ADD-A-NEW-YEAR.md#to-bring-back-a-favourite)).
 - A game with a new `slug` needs its name in the database: run `backend/provision/provision.mjs` again. Otherwise its plays are refused, silently.
 - A new gesture needs its movement in `shared/styles/gesture.css`. The type check does not notice when it is missing: the hand simply stands still.
 - An own look (`styles/look.css`) must be loaded **after** the common style sheet in `index.html`.
@@ -12,6 +15,7 @@
 ## Building and testing
 
 - `NYG_STEADY=1 npm run dev` stops automatic reloads. Without it, saving a file reloads the page in the middle of a browser test.
+- `npm run dev` was stopped, but the port is still busy: in Git Bash on Windows the server can live on. Close it in the Task Manager (Node.js).
 - After changing a `manifest.ts`, restart `npm run dev`. The page builder reads it once at the start.
 - A page that is hidden or in the background gets no animation frames. A browser test must keep its page in front.
 - While Blender renders, the graphics card is busy and pages can take 10 to 40 seconds. Measure speed only when nothing renders.

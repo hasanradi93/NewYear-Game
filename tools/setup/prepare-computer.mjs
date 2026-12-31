@@ -27,6 +27,8 @@ function ask(command) {
   const { status, stdout, stderr } = spawnSync(command, { shell: true, encoding: 'utf8', timeout: 60_000 });
   return status === 0 ? `${stdout}${stderr}`.trim() : null;
 }
+/** Being signed in is not enough. It must be the account that owns the website. */
+const OWNER = new URL(brand.hosting.pages.origin).host.split('.')[0];
 const number = (text) => /\d+(\.\d+)*/.exec(text ?? '')?.[0] ?? '';
 
 // ---- The web key -------------------------------------------------------------------------------------------------------------------
@@ -108,10 +110,10 @@ const PROGRAMS = [
   ['Node', process.versions.node, 'runs everything', ''],
   ['git', number(ask('git --version')), 'saves and publishes', install('winget install Git.Git', 'xcode-select --install')],
   ['Packages', existsSync('node_modules/vite'), 'the parts of the website', 'npm ci'],
-  ['GitHub sign-in', ask('gh auth status') !== null, 'publishing, looking at the automatic tests', `${install('winget install GitHub.cli', 'brew install gh')}, then: gh auth login`],
+  ['GitHub sign-in', ask('gh api user --jq .login') === OWNER, `publishing, looking at the automatic tests, with the account ${OWNER}`, `${install('winget install GitHub.cli', 'brew install gh')}, then: gh auth login`],
   ['Google Chrome', chrome(), 'browser tests, songs, clip', 'https://www.google.com/chrome'],
   ['Firebase tool', firebase === 'firebase' && number(ask('firebase --version')), 'database rules, new year, emergency switch', 'npm install -g firebase-tools'],
-  ['Firebase sign-in', /@/.test(ask(`${firebase} login:list`) ?? ''), 'the same, with the owner\'s Google account', 'firebase login'],
+  ['Firebase sign-in', (ask(`${firebase} projects:list`) ?? '').includes(backend.projectId), 'the same, with the owner\'s Google account', 'firebase login'],
   ['Java 21 or newer', java(), 'tests of the database rules and of the dashboard', install('winget install EclipseAdoptium.Temurin.25.JDK', 'brew install temurin')],
   ['ffmpeg', number(ask('ffmpeg -version')), 'songs and the clip', install('winget install Gyan.FFmpeg', 'brew install ffmpeg')],
   ['Blender', blender(), 'new pictures and 3D models only', process.platform === 'win32' ? 'node tools/downloads/fetch-vendor.mjs' : 'https://www.blender.org, version 4.5'],

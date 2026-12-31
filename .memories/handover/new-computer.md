@@ -12,6 +12,9 @@ Windows, Mac or Linux. The steps were tried on 31 December 2026 with a fresh cop
 
 Close the window and open it again, so that the new commands are known.
 
+**Windows only, once:** PowerShell refuses `npm` on a new computer ("running scripts is disabled on this system"). This allows it for your account:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
 ## 2. The project
 
 ```bash
@@ -23,12 +26,15 @@ npm run setup                                              # what is missing? It
 npm run dev                                                # http://127.0.0.1:5270/NewYear-Game/
 ```
 
+Downloads: about 100 MB for the project, most of it the finished stories, and 400 MB of packages. A few minutes, on a slow line 25. `npm ci` says
+nothing until it is finished.
+
 `npm run setup` can be run as often as you like. It
 
 - brings back `.env.local` with the web key of Firebase. The key is taken from our own website, where every visitor of the dashboard gets it, or from
   the Firebase tool. It is never shown;
 - sets the address in your commits to the no-reply address of GitHub, so your private address never becomes public;
-- lists what is missing, what it is for, and how to get it.
+- lists what is missing, what it is for, and how to get it, also when the wrong account is signed in.
 
 ## 3. The rest, when you need it
 

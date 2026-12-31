@@ -6,18 +6,18 @@ dashboard and the tests are already there.
 
 | When | What | How long | Finished when |
 | --- | --- | --- | --- |
-| First week of January | Look at the numbers and messages, store the year summary | 1 evening | The table below is filled in |
-| Spring | New libraries, old automatic requests on GitHub | 1 evening | All tests are green |
-| June | Is everything still online? | 10 minutes | Website, dashboard and one test visit work |
-| First half of October | New libraries again, then ideas: one new world, 3 to 5 games, look, music | 2 or 3 evenings | `years/2028/notes/plans/README.md` exists |
-| Second half of October | The year's folder, words, wishes, one first game | 2 evenings | `npm run dev` shows 2028 |
-| November | The other games, one per week | 1 evening each, plus an evening for polish | Every game is played to the wish on five screens |
-| 1 to 7 December | Reviews: security (only if `backend/` or `admin/` changed), function, look | 2 evenings | All findings are repaired |
-| 8 to 20 December | **Real phones**: an old Android, an iPhone, inside WhatsApp and Instagram, with sound | 1 evening, 3 friends | A child and a grandparent have played without help |
-| 21 to 27 December | Clip and stories | 2 evenings | Video, moving picture, still picture |
-| 28 December | Rehearsal on GitHub with the hidden year | 1 hour | Browser tests with year 2028 are green |
-| 29 or 30 December | **Publish**: `/` opens 2028 | 1 hour | [Checklist below](#the-day-of-publishing) |
-| 31 December | Share. Change nothing | – | You are with your family |
+| **2027:** first week of January | Look at the numbers and messages, store the year summary | 1 evening | The table below is filled in |
+| Spring 2027 | New libraries, old automatic requests on GitHub | 1 evening | All tests are green |
+| June 2027 | Is everything still online? | 10 minutes | Website, dashboard and one test visit work |
+| First half of October 2027 | New libraries again, then ideas: one new world, 3 to 5 games, look, music | 2 or 3 evenings | `years/2028/notes/plans/README.md` exists |
+| Second half of October 2027 | The year's folder, words, wishes, one first game | 2 evenings | `npm run dev` shows 2028 |
+| November 2027 | The other games, one per week | 1 evening each, plus an evening for polish | Every game is played to the wish on five screens |
+| 1 to 7 December 2027 | Reviews: security (only if `backend/` or `admin/` changed), function, look | 2 evenings | All findings are repaired |
+| 8 to 20 December 2027 | **Real phones**: an old Android, an iPhone, inside WhatsApp and Instagram, with sound | 1 evening, 3 friends | A child and a grandparent have played without help |
+| 21 to 27 December 2027 | Clip and stories | 2 evenings | Video, moving picture, still picture |
+| 28 December 2027 | Rehearsal on GitHub with the hidden year | 1 hour | Browser tests with year 2028 are green |
+| 29 or 30 December 2027 | **Publish**: `/` opens 2028 | 1 hour | [Checklist below](#the-day-of-publishing) |
+| 31 December 2027 | Share. Change nothing | – | You are with your family |
 
 ## January: learn from the visitors
 
@@ -57,8 +57,8 @@ Two ways, both still untried:
 
 ## Before 2028 is published
 
-- [ ] `npm run check` and `NYG_YEAR=2028 npm test` are clean
-- [ ] `node backend/provision/provision.mjs --admin you@example.com --skip-sign-in` has added the edition 2028 to the database
+- [ ] `npm run check` and `NYG_YEAR=2028 npm test` are clean (in PowerShell first `$env:NYG_YEAR = '2028'`, in a line of its own)
+- [ ] `node backend/provision/provision.mjs --skip-sign-in` has added the edition 2028 to the database
 - [ ] GitHub → Actions → Browser tests → Run workflow, year 2028: green in all browsers
 - [ ] Every game played by a person, with sound, on a real phone
 - [ ] All links and all previews looked at inside WhatsApp (send them to yourself)

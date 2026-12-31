@@ -51,6 +51,7 @@ Not good for this project: the microphone, tilting the phone, or the camera. Bro
 
 ## What the platform could do better
 
+- A game does not know the year in which it is played. An optional `year` in `GameContext` would let favourites come back with the right number.
 - The tile "Came back" in the dashboard counts visits over all years. In 2028, people who played in 2027 count as coming back. That is
   interesting, but the word should say so.
 - The welcome text leaves the middle of the picture free for the golden year. A world without golden numbers needs its own `look.css` for that.

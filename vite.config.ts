@@ -24,7 +24,9 @@ export default defineConfig(async ({ command }): Promise<UserConfig> => {
       },
     },
     plugins: [editionPages(editions), editionPreviews(editions)],
+    // The same address on every computer. Without it some listen only on "localhost". `-- --host` opens it for a phone in the same Wi-Fi.
     server: {
+      host: '127.0.0.1',
       port: 5270,
       strictPort: true,
       // NYG_STEADY=1 stops automatic page reloads, so an edit never interrupts a running browser test.
@@ -34,7 +36,7 @@ export default defineConfig(async ({ command }): Promise<UserConfig> => {
     optimizeDeps: {
       include: ['three', 'three/examples/jsm/loaders/GLTFLoader.js', 'three/examples/jsm/utils/BufferGeometryUtils.js', 'three/examples/jsm/utils/SkeletonUtils.js'],
     },
-    preview: { port: 5271, strictPort: true },
+    preview: { host: '127.0.0.1', port: 5271, strictPort: true },
     build: {
       target: ['es2020', 'chrome87', 'safari14', 'firefox85'],
       assetsInlineLimit: 2048,

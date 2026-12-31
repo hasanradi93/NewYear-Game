@@ -10,8 +10,8 @@ The old Claude had also kept no private notes about it on the computer (checked 
    [CLAUDE.md](../../CLAUDE.md) by itself. Other assistants find the same through [AGENTS.md](../../AGENTS.md).
 3. **You** sign in to GitHub (`gh auth login`) and Firebase (`firebase login`) on that computer. Claude uses these programs with your sign-in.
    **Never give Claude a password, a code from your phone or a key**, also when it asks.
-4. **Paste the [very first message](../../.planning/next-year/prompts.md#the-very-first-message-on-a-new-computer-or-with-a-new-account).** It changes nothing. It
-   only lets Claude read and explain.
+4. **Paste the [very first message](../../.planning/next-year/prompts.md#the-very-first-message-on-a-new-computer-or-with-a-new-account).** Claude then
+   prepares the computer, reads the four documents that matter at the start, and explains the project. It changes nothing of the project itself.
 
 ## Did it understand? Five questions
 

@@ -38,7 +38,8 @@ Last change: 31 December 2026. Details of the current state: [STATUS.md](years/2
 - [x] Automatic accessibility checks
 - [x] Independent review: does everything work? All findings fixed
 - [x] Independent review: look and feel. All findings fixed, some matters of taste left open
-- [x] Independent review: security. All findings fixed, one waits for the first sign-in of the owner
+- [x] Independent review: security. All findings fixed
+- [ ] The owner looks once at the user list in the Firebase console: nobody else may be there
 - [x] Speed measurements on the published website, with a slowed-down processor and connection
 - [ ] Try it with a real iPhone and a real Android phone, inside WhatsApp and Instagram
 

@@ -66,6 +66,7 @@ and to five Google services, and stores the editions and the owner. It uses the 
 | Task | How |
 | --- | --- |
 | Change the rules | Edit, `npm run test:rules` (needs Java), then `firebase deploy --only firestore` |
+| A new year, or a new game in a year | `node backend/provision/provision.mjs --skip-sign-in` adds it to the list of games that the database accepts |
 | Another owner account | `node backend/provision/provision.mjs --admin new@example.com --skip-sign-in`, then delete the old record in `admins` in the [console](https://console.firebase.google.com/project/newyear-game-razov/firestore) |
 | Someone floods the statistics | Dashboard → Data and safety → **Pause counting** |
 | Delete the test visits before a year starts (only with the owner's yes, it cannot be undone) | `node backend/provision/clear-visits.mjs 2028 2027-12-30T18:00` counts, with `--delete` it deletes |

@@ -16,7 +16,7 @@ What was tried and what was found: [trial of 2028](../../.planning/history/trial
 | `backend/` | yes | One database. It has a separate drawer for every year (`editions/2027`, `editions/2028`) and the same rules for all | nothing, only run the script |
 | `privacy/`, `404.html` | yes | One promise about privacy for everybody. Both pages wear the picture of the current year by themselves | nothing |
 | `public/` | yes | The icon in the browser tab: the wax seal with a star, no year on it | nothing |
-| `testing/` | yes | The tests read the games from the folder of the year, no test names a game | nothing |
+| `testing/` | yes | The tests read the games from the folder of the year, no test names a game | only the list of links in its README |
 | `tools/` | yes | Page builder, song recorder, picture tools, 3D kit (houses, trees, snow, lamps), checks, setup of a new computer | nothing |
 | `documentation/` | yes | How it is built, how to add a year, the style | new ideas, if there are any |
 | `.memories/`, `.planning/` | yes | What we learned and planned over all years | new lessons |
@@ -28,9 +28,10 @@ ten years would mean ten dashboards. With one common copy, 2027 gets every repai
 ## The only lines outside `years/` that change for a new year
 
 1. `shared/configuration/editions.ts`: one line for the year, and later `currentYear`.
-2. `package.json`: the version, for example `2028.0.0` (`npm version 2028.0.0 --no-git-tag-version`).
+2. `package.json` and `package-lock.json`: the version, for example `2028.0.0` (one command changes both: `npm version 2028.0.0 --no-git-tag-version`).
 3. The lists of links in [README.md](../../README.md) and [testing/README.md](../../testing/README.md).
-4. [ROADMAP.md](../../ROADMAP.md), [CHANGELOG.md](../../CHANGELOG.md), and the link to the newest STATUS in [CLAUDE.md](../../CLAUDE.md).
+4. [ROADMAP.md](../../ROADMAP.md), [CHANGELOG.md](../../CHANGELOG.md), and the link to the newest STATUS in [CLAUDE.md](../../CLAUDE.md) and in
+   [the memory](../../.memories/README.md).
 
 ## When a year wants something that the common parts cannot do
 
@@ -45,15 +46,24 @@ Never edit `shared/styles/` for one year, because 2027 would change too. Make `y
 ```
 
 ```css
-/* The names of all colours are in shared/styles/tokens.css. */
+/* The names of all colours are in shared/styles/tokens.css. Night and berry each have three: change all of them, or a button goes from red to green. */
 :root {
   --night-900: #08201f;
+  --night-800: #0d3b38;
+  --night-600: #1f6f66;
   --berry: #0f7a6d;
+  --berry-light: #23a08f;
+  --berry-dark: #0a4f47;
 }
 ```
 
 Only the pages of 2028 load it. The colour of the browser bar is the line `theme-color` in the same `index.html`. The text on the letter
 leaves the middle of the welcome picture free, because in 2027 the golden year stands there. Keep it there or move the text in `look.css`.
+
+`look.css` does not reach these places. They keep red and blue, unless you give the year [a choice there](#something-else-such-as-another-seal-or-another-card):
+
+- the wish card, because it is painted as a picture that people save and send (`shared/sharing/card-painter.ts`),
+- the privacy page and the page for lost letters. They take the new welcome picture by themselves, but not the colours.
 
 ### A new gesture
 

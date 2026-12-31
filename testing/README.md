@@ -12,7 +12,8 @@
 | The published website | `NYG_SITE=https://hasanradi93.github.io/NewYear-Game/ npx playwright test pages` | |
 | One real visit, and whether it arrives in the database | `node testing/live/visit.mjs`, `node testing/live/records.mjs` | `testing/live/` |
 
-Every push runs all of them on GitHub, in Chrome (phone and computer), Firefox, and WebKit, the engine of Safari and of every browser
+Every push to `main` runs the checks, the database rules, the browser tests and the dashboard on GitHub, not the pictures, the speed and the visits of the
+last lines. The browsers are Chrome (phone and computer), Firefox, and WebKit, the engine of Safari and of every browser
 on an iPhone. At home the tests use the Chrome that is already installed.
 
 ## Which year?
@@ -37,8 +38,9 @@ the next useful spot is, and then plays with real touches or a real mouse. So a 
 
 ## Test visits and the statistics
 
-Browser tests never write to the real database: `testing/e2e/support.ts` answers the requests itself and checks what was sent.
-Visits with `?qa=1` get a visitor number that starts with `qa`. The dashboard hides them until you tick **Include automatic test
+Browser tests do not fill the real database: `testing/e2e/support.ts` answers the requests itself and checks what was sent. Only the last record of a
+page that is just closing can slip through in Firefox and WebKit, about 30 per run, always marked as a test.
+Visits with `?qa=1`, and all browsers that are driven by a program, get a visitor number that starts with `qa`. The dashboard hides them until you tick **Include automatic test
 visits**.
 
 ## Published website

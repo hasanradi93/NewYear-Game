@@ -1,7 +1,8 @@
 // Prepares the backend for the platform. Safe to run again: it only adds what is missing.
 //
-//   firebase login                                             (once, with the owner's account)
-//   node backend/provision/provision.mjs --admin you@example.com
+//   firebase login                                                  (once, with the owner's account)
+//   node backend/provision/provision.mjs --skip-sign-in             a new year, or a new game: nothing else changes
+//   node backend/provision/provision.mjs --admin you@example.com    the first time, or another administrator (add --skip-sign-in)
 //
 // It switches on Google sign-in, allows only our website to use it, and stores the editions and the administrator.
 // The administrator's address is stored in the database only, never in this public repository.
@@ -16,7 +17,9 @@ const project = JSON.parse(readFileSync('.firebaserc', 'utf8')).projects.default
 const { brand } = await import(pathToFileURL('shared/configuration/brand.ts').href);
 const flag = process.argv.indexOf('--admin');
 const admin = flag > 0 ? process.argv[flag + 1]?.toLowerCase() : null;
-if (!admin || !/^[^@\s/]+@[^@\s/]+\.[a-z]+$/.test(admin)) throw new Error('Usage: node backend/provision/provision.mjs --admin you@example.com');
+const signIn = !process.argv.includes('--skip-sign-in');
+const usable = admin ? /^[^@\s/]+@[^@\s/]+\.[a-z]+$/.test(admin) : flag < 0 && !signIn;
+if (!usable) throw new Error('Usage: node backend/provision/provision.mjs --skip-sign-in, or with --admin you@example.com');
 
 /** Google asks for a support address on its sign-in screen, so this file is temporary and stays outside the repository. */
 function enableGoogleSignIn() {
@@ -37,7 +40,7 @@ function enableGoogleSignIn() {
 
 const database = await connect(project);
 
-if (!process.argv.includes('--skip-sign-in')) enableGoogleSignIn();
+if (signIn) enableGoogleSignIn();
 
 const website = new URL(brand.hosting.pages.origin).host;
 const custom = brand.hosting.customDomain.active ? [new URL(brand.hosting.customDomain.origin).host] : [];
@@ -58,5 +61,7 @@ for (const year of readdirSync('years').filter((name) => /^20\d\d$/.test(name)))
   console.log(`Edition ${year}: ${games.length} games${isNew ? ', collecting is on' : ''}`);
 }
 
-await database.save(`admins/${admin}`, { role: 'owner' });
-console.log('Administrator stored. Everyone else is refused by the database rules.');
+if (admin) {
+  await database.save(`admins/${admin}`, { role: 'owner' });
+  console.log('Administrator stored. Everyone else is refused by the database rules.');
+}

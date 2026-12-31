@@ -25,7 +25,7 @@ or the page builder had to be changed for the new year. Outside `years/2028/` on
 ![The letter, ticket, game and card of the trial year 2028, the privacy page, the page for 2029, and the unchanged letter of 2027](pictures/trial-of-2028.webp)
 
 From left to right: the letter of 2028 with its own colours (the welcome picture is only a recoloured one of 2027), ticket, the tiny game, the card with "Happy
-New Year 2028", the privacy page and the page for `/2029/`, both in the new colours by themselves, and the letter of 2027, exactly as before.
+New Year 2028", the privacy page and the page for `/2029/`, both with the new picture by themselves (their frames stay red and blue), and the letter of 2027, exactly as before.
 
 ## What was proven
 
@@ -38,7 +38,7 @@ New Year 2028", the privacy page and the page for `/2029/`, both in the new colo
 | Do privacy page and lost-letter page change by themselves? | Yes, both wear the picture of 2028, and `/2029/` says "The 2029 letter is still being written" |
 | Does the dashboard know the new year? | Yes, it stands in the list of years without any change |
 | Does the database script find it? | Yes, it reads both manifests. It was **not** run against the real database |
-| Can a favourite come back? | Yes. The Song of the Stars was played in 2028 from its old folder, with new wishes |
+| Can a favourite come back? | Almost. The Song of the Stars was played in 2028 from its old folder, with new wishes, but it still writes "2027" into the sky ([what to do](../../documentation/guides/ADD-A-NEW-YEAR.md#to-bring-back-a-favourite)) |
 | Can a year stay hidden until it is ready? | Yes. With `published: false` the normal build has no `/2028/`; with `NYG_YEAR=2028` the tests build and play it, and `/` stays 2027 |
 | Automatic checks | Length, right folder, secrets, links, unit tests: clean. Types: one mistake in the changed page builder setting was found only after the trial, see [mistakes](2027-mistakes.md#testing). Browser tests with 2028 as the current year: 22 of 22 on a phone |
 | Did the repairs change anything for the players of 2027? | No. The website built with the changed settings was compared with the published state: all 93 files are identical |
@@ -67,6 +67,16 @@ New Year 2028", the privacy page and the page for `/2029/`, both in the new colo
 - Real phones.
 - The clip of a new year. Its guide is in [marketing](../../years/2027/marketing/README.md).
 - How the libraries look in autumn 2027. Update them early, in October, and let all tests run ([calendar](../next-year/calendar.md)).
+
+## A new Claude reads the handover
+
+On the same evening, 20:49 to 21:26, a second test: a helper without any explanation got only the public repository and the
+[first message](../next-year/prompts.md#the-very-first-message-on-a-new-computer-or-with-a-new-account). It cloned, installed and started the project, explained it to the owner
+correctly, and answered seven questions (a green 2028, an old game again, a hidden year, a white page at 23:10, a new Google account, the keys, folders to move) from the
+documents alone. "Which folders would you move into the year?" Its answer: none.
+
+It also found 16 gaps, all repaired on the same evening. The biggest: `npm run dev` answered only at `localhost` and not at the address in the documents, PowerShell
+refuses `npm` on a new Windows, favourites still show "2027", and nobody had written down what to do when only one friend sees a white page.
 
 ## Do it again
 

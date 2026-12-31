@@ -39,7 +39,7 @@ Everything is made by files and one script, so it can be made again: [firestore.
 
 ## The owner gets another Google account
 
-Do it **while the old account still works**:
+Do it **while the old account still works** (already lost? [Emergency, part 4](emergency.md#4-the-owner-cannot-open-the-dashboard)):
 
 1. Firebase console → Project settings → Users and permissions → add the new address as **Owner**. Accept the invitation in the new mailbox.
 2. `firebase logout`, `firebase login` with the new account.

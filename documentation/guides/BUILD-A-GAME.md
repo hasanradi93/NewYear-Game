@@ -35,6 +35,8 @@ Only `index.ts` lies loose in the folder of a game. Everything else has a subfol
 12. A game that cannot run without WebGL gets `needs3d: true` in `years/<year>/configuration/manifest.ts`. Devices without 3D
     graphics are then never surprised with it.
 13. No text drawn inside the game except shapes that are part of the world (numbers, signs).
+14. **Never paint a fixed year.** If the year appears, prepare all ten digits, so that the game can come back in another year. The games of 2027 did not,
+    and each of them ends up with a "2027".
 
 ## Size and speed
 

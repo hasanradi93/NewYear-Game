@@ -9,22 +9,34 @@ Open <https://hasanradi93.github.io/NewYear-Game/> on a phone **without** Wi-Fi.
 | What you see | Go to |
 | --- | --- |
 | The page does not open at all, also other GitHub pages do not | Look at <https://www.githubstatus.com>. Wait. Nothing can be done from here |
+| It works for you, but **one friend** sees a white page or cannot play | [Only one friend](#only-one-friend-has-the-problem). Change nothing |
 | It was good an hour ago, and we published something since then | [Go back](#2-go-back-to-the-last-good-version) |
 | The games work, but the dashboard is empty or says "too many requests" | The free day is used up. It goes on at 10:00 in the morning (Beirut). Nobody notices except you |
 | The numbers in the dashboard explode, or ugly messages arrive | [Flood](#3-somebody-floods-the-database) |
 | You cannot open the dashboard any more | [Sign-in](#4-the-owner-cannot-open-the-dashboard) |
 | GitHub sends e-mails about failed runs | [Publishing failed](#5-publishing-failed). The website itself still shows the old version |
 
+### Only one friend has the problem
+
+This is the most likely message of the evening, and it is almost never the website. Send this:
+
+> Please press the three dots and choose "Open in browser" (Chrome or Safari). If it stays white, close the page and open the link again with mobile
+> data instead of Wi-Fi. Still white? Send me a picture of the screen and tell me which phone you have.
+
+Two friends with the same kind of phone and the same picture: then it is worth looking for the cause. Until then nothing is published.
+
 ## 2. Go back to the last good version
 
 ```bash
 git pull
 git log --oneline -10                    # find the last good commit
-git revert --no-edit <good>..HEAD        # takes back everything after it, as new commits
-git push                                 # GitHub checks and publishes, a few minutes
+git restore --source=<good> --staged --worktree .      # every file as it was then
+git commit -m "Back to <good>"                          # a new commit, nothing is lost
+git push                                                # GitHub checks and publishes, a few minutes
 ```
 
-Never use `git push --force`: the main branch refuses it, and history must stay.
+Never use `git push --force`: the main branch refuses it, and history must stay. Notes and documents go back too. Bring them again later with
+`git restore --source=<commit from before> CHANGELOG.md .memories .planning years/2027/notes`.
 
 Without a computer (not tried yet): GitHub app or website → **Actions → Check and publish** → open the last run that was good → **Re-run all jobs**. It
 builds and publishes that old version again. Repair the code later on a computer, otherwise the next push brings the mistake back.
@@ -45,7 +57,7 @@ It can never cost money: the free plan has no bank card and simply stops. More: 
 | Wrong Google account in the browser | Sign out, choose the right one |
 | The window for the sign-in is blocked | Allow pop-ups for the page. Not inside WhatsApp or Instagram: use Chrome or Safari |
 | The record of the administrator is gone, or another account should be used | `firebase login`, then `node backend/provision/provision.mjs --admin you@example.com --skip-sign-in` |
-| The Google account is lost | [accounts.md](accounts.md). Without it the project at Firebase cannot be reached. The games go on |
+| The Google account is lost | First [Google's way back](https://accounts.google.com/signin/recovery). Really gone? Then nobody can reach the old statistics any more, but the games go on. A new database for the next year takes an hour: [set up again](../../documentation/technical/BACKEND.md#set-up-again-or-for-another-project) |
 
 ## 5. Publishing failed
 

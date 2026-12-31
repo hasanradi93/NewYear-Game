@@ -41,13 +41,22 @@ New computer or new Claude? First [the handover](../../.memories/handover/README
 Follow [BUILD-A-GAME.md](BUILD-A-GAME.md). New games should feel new: another gesture, another mood.
 [A new gesture](COMMON-OR-YEAR.md#a-new-gesture) needs three small additions in `shared/`.
 
-**To bring back a favourite of 2027**, link to its folder instead of copying it:
+### To bring back a favourite
 
+**First the trap: every game of 2027 shows the number 2027 somewhere** (snow, stars, box, tower, the gate and the number plate of the car), and a game
+does not know in which year it is played. Give it the year first: an optional `year` in `GameContext`
+([contract.ts](../../shared/game-engine/contract.ts)), and pictures for the new digits. For 2027 nothing may change.
+
+Then link to its folder instead of copying it:
+
+- its entry in `manifest.ts`, with the same `slug`,
 - in `edition.ts`: `load: () => import('../../2027/games/magical-wish')`, and its picture and song in the same way,
 - a preview `previews/magical-wish.jpg` and new wishes with new ids,
 - a test player with one line: `export { play } from '../../../2027/tests/players/magical-wish.mjs';`
 
-New look for the year? Render a new welcome picture (`years/2027/modeling/scenes/letter/welcome.py` is the one of 2027) and write the idea into
+### A new look
+
+Render a new welcome picture (`years/2027/modeling/scenes/letter/welcome.py` is the one of 2027) and write the idea into
 `years/2028/notes/plans/README.md`. The style that stays the same every year is in [ART-DIRECTION.md](../design/ART-DIRECTION.md).
 
 ## 3. Tell the platform
@@ -63,7 +72,7 @@ yourself: `npm run dev`, then <http://127.0.0.1:5270/NewYear-Game/2028/>. (The s
 
 ```bash
 firebase login
-node backend/provision/provision.mjs --admin you@example.com --skip-sign-in
+node backend/provision/provision.mjs --skip-sign-in
 ```
 
 The script reads all manifests and adds the edition `2028` with its list of games. The database accepts only games on this list, so run it again
