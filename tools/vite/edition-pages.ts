@@ -34,7 +34,7 @@ function personalise(html: string, edition: EditionFacts, slug: string | null, p
 
 /**
  * Every edition has one source page. This plugin serves and builds
- *   /            the current edition
+ *   /            the current edition. For chats and search engines its lasting address is the one with the year
  *   /2027/       the edition
  *   /2027/game/  one real page per game, so links, refreshes and previews work on GitHub Pages
  */
@@ -74,7 +74,7 @@ export function editionPages(editions: readonly EditionFacts[]): Plugin {
         for (const [path, { edition, slug }] of pages) {
           const built = bundle[sourcePage(edition.year)];
           if (built?.type !== 'asset') throw new Error(`Missing page for ${edition.year}`);
-          this.emitFile({ type: 'asset', fileName: `${path}index.html`, source: personalise(String(built.source), edition, slug, path) });
+          this.emitFile({ type: 'asset', fileName: `${path}index.html`, source: personalise(String(built.source), edition, slug, path || `${edition.year}/`) });
         }
         // Only the copies are published. The source page would answer at /years/<year>/, an address nobody should share.
         for (const { year } of editions) delete bundle[sourcePage(year)];

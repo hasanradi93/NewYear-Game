@@ -13,10 +13,12 @@
 
 ## Open
 
-- [ ] The owner signs in to the dashboard once with the real account, and checks that the user list in the Firebase console shows nobody else
+- [ ] The owner checks once that the user list in the Firebase console shows nobody else
+- [ ] After New Year: merge the branch `years-own-everything` into `main`. It holds the tidied folders and the year in the address of the
+  front door. The live website of New Year's Eve was not touched for it
 - [ ] A try with a real iPhone and a real Android phone, opened inside WhatsApp and Instagram, with sound
 
-Done: five games, music, clip, three independent reviews with all fixes, speed measured on the published website ([reports](../reviews/README.md)).
+Done: the owner played the game and opened the dashboard (31 December). Five games, music, clip, three independent reviews with all fixes, speed measured on the published website ([reports](../reviews/README.md)).
 
 ## Continue on another computer
 

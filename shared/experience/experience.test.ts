@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanMessage, cleanName } from '../security/sanitize';
-import { editionLink, gameLink, readNames } from '../sharing/links';
+import { siteBasePath } from '../configuration/brand';
+import { editionLink, gameLink, lastingPath, readNames } from '../sharing/links';
 import { createRandom } from '../utilities/random';
 import { chooseGame, chooseWish } from './chooser';
 import type { GameFacts, Wish } from './edition';
@@ -78,6 +79,12 @@ describe('names in links', () => {
     expect(cleanName('evil.com')).toBe('evil com');
     expect(cleanName('Sa\u202era\u0000')).toBe('Sara');
     expect([...cleanName('x'.repeat(200))]).toHaveLength(24);
+  });
+
+  it('gives the front door the year, and leaves every other address alone', () => {
+    expect(lastingPath(siteBasePath, 2027)).toBe(`${siteBasePath}2027/`);
+    expect(lastingPath(`${siteBasePath}index.html`, 2028)).toBe(`${siteBasePath}2028/`);
+    for (const path of ['2027/', '2027/magical-wish/']) expect(lastingPath(siteBasePath + path, 2027)).toBe(siteBasePath + path);
   });
 
   it('leaves the link clean when nobody is named', () => {

@@ -21,7 +21,10 @@ for (const { path, title, preview } of links) {
     await expect(page).toHaveTitle(new RegExp(title.replace('?', '\\?')));
 
     const meta = (name: string) => page.locator(`meta[property="${name}"]`).getAttribute('content');
-    expect(await meta('og:url')).toBe(siteUrl + path);
+    // The front door names the year too, so a copied link still opens the same letter years later.
+    const lasting = path || `${currentYear}/`;
+    expect(new URL(page.url()).pathname).toBe(new URL(siteUrl + lasting).pathname);
+    expect(await meta('og:url')).toBe(siteUrl + lasting);
     const picture = (await meta('og:image')) ?? '';
     expect(picture).toBe(`${siteUrl}previews/${preview}.jpg`);
     const file = await request.get(picture.replace(siteUrl, ''));
@@ -60,6 +63,14 @@ test('names in the link make the letter personal and stay on the device', async 
   await page.waitForTimeout(4500);
   expect(visit.sent.length).toBeGreaterThan(0);
   expect(JSON.stringify(visit.sent)).not.toMatch(/Sara|Ali\b/);
+});
+
+test('names survive when the front door adds the year to the address', async ({ page }) => {
+  await page.goto('?qa=1#to=Sara&from=Ali');
+  await expect(page.locator('.welcome')).toContainText('Sara');
+  expect(page.url()).toMatch(new RegExp(`/${currentYear}/\\?qa=1#to=Sara&from=Ali$`));
+  await page.reload();
+  await expect(page.locator('.welcome')).toContainText('Sara');
 });
 
 test('code in a name is shown as plain text', async ({ page }) => {

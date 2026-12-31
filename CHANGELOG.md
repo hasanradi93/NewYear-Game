@@ -17,4 +17,5 @@ The first edition.
 - **When something goes wrong:** a lost connection keeps the ticket with "Try again", a missing picture never holds back the wish, and a new
   version leaves the files of the old one online for three days.
 - **Clip** for stories as video, animated picture and still picture.
-- **For the next years:** every edition in its own folder `years/<year>/`, with a guide.
+- **For the next years:** every edition with everything that belongs to it in its own folder `years/<year>/`, with a guide. The front door
+  adds the year to its address, so a copied link opens the same letter years later.

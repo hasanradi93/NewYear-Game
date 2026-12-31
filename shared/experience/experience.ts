@@ -9,7 +9,7 @@ import { toast } from '../components/toast';
 import { createWelcome } from '../components/welcome';
 import { brand } from '../configuration/brand';
 import { loadImage } from '../game-engine/images';
-import { readNames, type Names } from '../sharing/links';
+import { lastingPath, readNames, type Names } from '../sharing/links';
 import { detectQuality, prefersReducedMotion } from '../utilities/device';
 import { el } from '../utilities/dom';
 import { createRandom } from '../utilities/random';
@@ -35,7 +35,9 @@ export function startExperience(edition: Edition): void {
   const tracker = createTracker(edition.year);
   const slugs = edition.games.map((game) => game.slug);
   const surprises = createSurprises(edition.games, progress, random);
-  const received = readNames(window.location.hash);
+  const { pathname, search, hash } = window.location;
+  window.history.replaceState(null, '', `${lastingPath(pathname, edition.year)}${search}${hash}`);
+  const received = readNames(hash);
   /** Whoever got this letter is the one who sends the next. */
   let sending: Names = { to: '', from: received.to };
   let snow: Snowfall | null = createSnowfall(app, quality, calm);

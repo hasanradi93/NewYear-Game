@@ -6,7 +6,7 @@ Last change: 31 December 2026. Details of the current state: [STATUS.md](years/2
 
 ## 1. Foundation
 
-- [x] One repository, folder structure, one folder per year in `years/`
+- [x] One repository, folder structure, one folder per year in `years/` with everything of that year
 - [x] Rules checked by the computer: 200 lines per file, no secrets, strict types
 - [x] Art direction: The Winter Post
 - [x] Shared parts: letter, ticket, help, pause, fireworks, card, sharing, sound, statistics
@@ -29,7 +29,7 @@ Last change: 31 December 2026. Details of the current state: [STATUS.md](years/2
 - [x] Anonymous visits, plays, reactions, private messages
 - [x] Google sign-in for one owner
 - [x] Filters, charts, games, visitors, messages, year comparison, exports, clean-up, diary
-- [~] First sign-in with the real account of the owner (only the owner can do this)
+- [x] The owner opened the dashboard with the real account
 - [ ] Optional: Firebase App Check, for even better protection against robots
 
 ## 4. Quality
@@ -48,6 +48,7 @@ Last change: 31 December 2026. Details of the current state: [STATUS.md](years/2
 - [x] <https://hasanradi93.github.io/NewYear-Game/>
 - [x] Clip as video, animated picture and still picture
 - [x] A new version never takes files away from people who are playing
+- [~] The front door adds the year to its address, so copied links last (on the branch `years-own-everything`, online after New Year)
 - [ ] Address `razov.tech` (only after the owner has it)
 
 ## 6. After New Year's Eve
