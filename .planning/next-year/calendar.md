@@ -71,7 +71,8 @@ Two ways, both still untried:
 3. Open `/`, `/2028/`, `/2027/`, every game once, `/privacy/`, `/admin/` on a phone.
 4. `node testing/live/visit.mjs`, then `node testing/live/records.mjs`: the visit has arrived in the database.
 5. The owner plays once. Then the test visits can go, so that the dashboard starts with zero. This cannot be undone, so the owner says yes first:
-   `node backend/provision/clear-visits.mjs 2028 2027-12-30T18:00` counts, and only with `--delete` it deletes.
+   `node backend/provision/clear-visits.mjs 2028 2027-12-30T18:00` counts, and only with `--delete` it deletes. Then press **Sign out**
+   in the dashboard once, because it remembers the old visits in the browser.
 6. Send the link to one friend first. An hour later to everybody.
 
 ## 31 December

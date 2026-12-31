@@ -68,7 +68,8 @@
 - The browser tests answer all records themselves, but Firefox and the engine of the iPhone send the last one while the page closes
   (`keepalive`), and Playwright cannot catch that. About 30 marked records per run reach the real database.
 - Deleting test visits: `backend/provision/clear-visits.mjs` knows the phones and computers that were there before the start, so the owner
-  can test later too. First without `--delete`, then ask the owner.
+  can test later too. First without `--delete`, then ask the owner. Afterwards the owner presses **Sign out** in the dashboard once, because it
+  remembers visits in the browser and only asks for newer ones.
 
 ## Pictures
 

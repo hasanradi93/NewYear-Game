@@ -34,7 +34,7 @@ for (const [index, kind] of kinds.entries()) {
 }
 if (deleting) {
   await database.save(`audit/clean-up-${Date.now()}`, { who: 'clear-visits.mjs', what: 'clean-up', detail: `${total} test records of ${year}, from before ${before.toISOString()} or by the same testers`, at: new Date() });
-  console.log(`${total} records deleted.`);
+  console.log(`${total} records deleted. The dashboard still remembers them in the owner's browser: press "Sign out" there once.`);
 } else {
   console.log(`${total} records would be deleted. Add --delete to do it.`);
 }
