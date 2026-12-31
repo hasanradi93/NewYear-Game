@@ -1,0 +1,14 @@
+{
+  "name": "Happy New Year",
+  "short_name": "New Year",
+  "description": "A little game. A little magic. A special wish for you.",
+  "start_url": "/NewYear-Game/",
+  "scope": "/NewYear-Game/",
+  "display": "standalone",
+  "background_color": "#0b1431",
+  "theme_color": "#14245a",
+  "icons": [
+    { "src": "/NewYear-Game/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/NewYear-Game/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

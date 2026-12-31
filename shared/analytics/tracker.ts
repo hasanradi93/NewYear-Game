@@ -1,0 +1,161 @@
+import { backendReady } from '../configuration/backend';
+import { cleanMessage, cleanName } from '../security/sanitize';
+import { estimateCountry } from './country';
+import { describeEnvironment } from './environment';
+import { commit, type Fields, type Write } from './firestore-rest';
+import { countingAllowed, randomId, recogniseVisitor } from './identity';
+
+export type PlaySource = 'random' | 'direct' | 'another' | 'replay';
+export type PlayState = 'chosen' | 'started' | 'completed' | 'skipped';
+export type Reaction = 'love' | 'smile' | 'laugh' | 'touched' | 'party';
+
+interface Play {
+  id: string;
+  created: boolean;
+  dirty: boolean;
+  since: number;
+  startedAt: number;
+  fields: { game: string; how: PlaySource; state: PlayState; ms: number; wish: string; reaction: string; log: string };
+}
+
+export interface Tracker {
+  /** False when no database is connected, so the screens can hide what needs it. */
+  readonly connected: boolean;
+  choose(game: string, how: PlaySource): void;
+  start(): void;
+  finish(state: 'completed' | 'skipped', wish: string): void;
+  /** Record something the player did, such as "copy-wish" or "share-whatsapp". */
+  act(name: string): void;
+  react(reaction: Reaction): Promise<boolean>;
+  comment(message: string, name: string): Promise<boolean>;
+}
+
+const MAX_PLAYS = 30;
+const MAX_COMMENTS = 5;
+const MAX_LOG = 900;
+const FIRST_SEND = 3500;
+const LATER_SEND = 2500;
+
+export function createTracker(year: number): Tracker {
+  const active = backendReady && countingAllowed();
+  const session = randomId();
+  const visitor = active ? recogniseVisitor() : { id: `guest${randomId(15)}`, visit: 1 };
+  const path = (kind: string, id: string): string => `editions/${year}/${kind}/${id}`;
+  const plays: Play[] = [];
+  let sessionFields: Fields | null = null;
+  let sessionSent = false;
+  let comments = 0;
+  let timer = 0;
+  let failures = 0;
+  let queue: Promise<unknown> = Promise.resolve();
+
+  const current = (): Play | undefined => plays[plays.length - 1];
+
+  const sessionWrite = (): Write[] =>
+    sessionSent || !sessionFields ? [] : [{ path: path('sessions', session), fields: sessionFields, stamps: ['at'], create: true }];
+
+  const playWrite = (play: Play): Write => {
+    const { game, how, ...changing } = play.fields;
+    return play.created
+      ? { path: path('plays', play.id), fields: changing, stamps: ['endAt'], create: false }
+      : { path: path('plays', play.id), fields: { v: 1, session, visitor: visitor.id, game, how, ...changing }, stamps: ['at', 'endAt'], create: true };
+  };
+
+  const send = async (leaving: boolean): Promise<void> => {
+    const changed = plays.filter((play) => play.dirty);
+    const writes = [...sessionWrite(), ...changed.map(playWrite)];
+    if (writes.length === 0 || failures > 3) return;
+    for (const play of changed) play.dirty = false;
+    const status = await commit(writes, leaving);
+    if (status === 200) {
+      sessionSent = true;
+      for (const play of changed) play.created = true;
+      failures = 0;
+      return;
+    }
+    failures += status === 0 ? 1 : 2;
+    for (const play of changed) play.dirty = true;
+    if (!leaving) plan(LATER_SEND * 2);
+  };
+
+  const flush = (leaving = false): void => {
+    window.clearTimeout(timer);
+    if (active) queue = queue.then(() => send(leaving));
+  };
+  const plan = (delay: number): void => {
+    window.clearTimeout(timer);
+    if (active) timer = window.setTimeout(() => flush(), delay);
+  };
+
+  const note = (name: string): void => {
+    const play = current();
+    if (!play || play.fields.log.length > MAX_LOG) return;
+    const entry = `${name}:${Math.round(performance.now() - play.since)}`;
+    play.fields.log = play.fields.log ? `${play.fields.log} ${entry}` : entry;
+    play.dirty = true;
+  };
+
+  if (active) {
+    const base = { v: 1, visitor: visitor.id, visit: visitor.visit, ...describeEnvironment(), country: 'ZZ' };
+    sessionFields = base;
+    estimateCountry().then((country) => { sessionFields = { ...base, country }; }).catch(() => undefined);
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush(true));
+    window.addEventListener('pagehide', () => flush(true));
+  }
+
+  return {
+    connected: backendReady,
+    choose(game, how) {
+      if (plays.length >= MAX_PLAYS) return;
+      const fields = { game, how, state: 'chosen' as const, ms: 0, wish: '', reaction: '', log: '' };
+      plays.push({ id: `${session}_${plays.length}`, created: false, dirty: true, since: performance.now(), startedAt: 0, fields });
+      note('chosen');
+      plan(FIRST_SEND);
+    },
+    start() {
+      const play = current();
+      if (!play) return;
+      play.startedAt = performance.now();
+      play.fields.state = 'started';
+      note('started');
+      flush();
+    },
+    finish(state, wish) {
+      const play = current();
+      if (!play) return;
+      play.fields.state = state;
+      play.fields.ms = Math.min(3_600_000, performance.now() - play.startedAt);
+      play.fields.wish = wish;
+      note(state);
+      note('wish');
+      flush();
+    },
+    act(name) {
+      note(name);
+      plan(LATER_SEND);
+    },
+    async react(reaction) {
+      const play = current();
+      if (!play || !active) return false;
+      play.fields.reaction = reaction;
+      note(`react-${reaction}`);
+      flush();
+      await queue;
+      return !play.dirty;
+    },
+    async comment(message, name) {
+      const text = cleanMessage(message);
+      const play = current();
+      if (!text || !backendReady || comments >= MAX_COMMENTS) return false;
+      if (active) flush();
+      await queue;
+      const fields = { v: 1, session, visitor: visitor.id, game: play?.fields.game ?? '', name: cleanName(name), text, status: 'new' };
+      const status = await commit([{ path: path('comments', `${session}_${comments}`), fields, stamps: ['at'], create: true }]);
+      if (status !== 200) return false;
+      comments += 1;
+      note('comment');
+      plan(LATER_SEND);
+      return true;
+    },
+  };
+}

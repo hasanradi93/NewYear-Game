@@ -1,0 +1,66 @@
+import type { Names } from '../sharing/links';
+import { el, svg } from '../utilities/dom';
+import { wait } from '../utilities/timing';
+
+const shape = (name: string, d: string, extra: SVGElement[] = []): SVGElement =>
+  svg('svg', { class: `envelope__${name}`, viewBox: '0 0 300 200', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, svg('path', { d }), ...extra);
+
+/** Red and blue air-mail stripes along the lower edge, cut to the rounded corners. */
+function stripes(): SVGElement[] {
+  const marks = Array.from({ length: 19 }, (_, i) =>
+    svg('path', { d: `M${i * 17 - 8} 201l7-8h8l-7 8z`, class: i % 2 ? 'envelope__stripe envelope__stripe--blue' : 'envelope__stripe' }),
+  );
+  const edge = svg('clipPath', { id: 'envelope-edge' }, svg('path', { d: 'M0 190h300v2a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z' }));
+  return [edge, svg('g', { 'clip-path': 'url(#envelope-edge)' }, ...marks)];
+}
+
+export interface Envelope {
+  readonly root: HTMLElement;
+  readonly seal: HTMLButtonElement;
+  /** Break the seal, lift the flap and let the letter slide out. */
+  open(calm: boolean): Promise<void>;
+}
+
+/** A letter from the new year, closed with a wax seal. */
+export function createEnvelope(names: Names, sealArt: string, onPress: () => void): Envelope {
+  const half = (side: 'left' | 'right'): HTMLElement =>
+    el('img', { class: `seal__half seal__half--${side}`, src: sealArt, alt: '', width: 132, height: 132, draggable: 'false' });
+
+  const seal = el(
+    'button',
+    { type: 'button', class: 'seal', 'aria-label': 'Open your New Year letter', onclick: onPress },
+    half('left'),
+    half('right'),
+  );
+
+  const root = el(
+    'div',
+    { class: 'envelope' },
+    shape('back', 'M8 0h284a8 8 0 0 1 8 8v184a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z'),
+    el('div', { class: 'envelope__letter', 'aria-hidden': 'true' }),
+    shape('sides', 'M0 6l138 104q12 9 24 0L300 6v186a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z'),
+    shape('pocket', 'M3 197L136 96q14-10 28 0l133 101q-2 3-6 3H9q-4 0-6-3z', stripes()),
+    el(
+      'p',
+      { class: 'envelope__names' },
+      el('span', { class: 'envelope__to' }, `For ${names.to || 'you'}`),
+      names.from ? el('span', { class: 'envelope__from' }, `from ${names.from}`) : null,
+    ),
+    shape('flap', 'M4 0h292q6 2 1 7L163 118q-13 10-26 0L3 7Q-2 2 4 0z'),
+    seal,
+  );
+
+  return {
+    root,
+    seal,
+    async open(calm) {
+      seal.disabled = true;
+      root.classList.add('envelope--broken');
+      await wait(calm ? 60 : 380);
+      root.classList.add('envelope--open');
+      await wait(calm ? 60 : 720);
+      root.classList.add('envelope--empty');
+      await wait(calm ? 60 : 420);
+    },
+  };
+}

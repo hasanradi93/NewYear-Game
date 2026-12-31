@@ -1,0 +1,65 @@
+@font-face {
+  font-family: 'Sansita Swashed';
+  src: url('../assets/fonts/sansita-swashed.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alegreya';
+  src: url('../assets/fonts/alegreya-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alegreya';
+  src: url('../assets/fonts/alegreya-latin-500-italic.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('../assets/fonts/alegreya-sans-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('../assets/fonts/alegreya-sans-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  --night-900: #0b1431;
+  --night-800: #14245a;
+  --night-600: #2c4391;
+  --dusk: #7d7cc0;
+  --paper: #fff8ea;
+  --paper-shade: #ecdcbc;
+  --paper-edge: #d3bd92;
+  --ink: #1d2440;
+  --ink-soft: #565d7c;
+  --berry: #c92b41;
+  --berry-light: #e2495c;
+  --berry-dark: #8c1a2f;
+  --gold: #f5b84a;
+  --gold-light: #ffe0a1;
+  --pine: #1f6b55;
+
+  --display: 'Sansita Swashed', 'Georgia', serif;
+  --letter: 'Alegreya', 'Georgia', serif;
+  --text: 'Alegreya Sans', 'Segoe UI', 'Helvetica Neue', sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

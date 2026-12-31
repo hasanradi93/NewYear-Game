@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Model view</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #6d86c4; }
+      canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      // Development tool: shows game models next to each other. See look-models.mjs.
+      import { Box3, Color, DirectionalLight, HemisphereLight, Mesh, MeshLambertMaterial, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
+      import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+      const files = new URLSearchParams(location.search).get('models').split(',');
+      const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      document.body.append(renderer.domElement);
+      renderer.setSize(innerWidth, innerHeight, false);
+      const scene = new Scene();
+      scene.background = new Color('#8ea4da');
+      const sun = new DirectionalLight('#ffe2bd', 2.4);
+      sun.position.set(-3, 5, 4);
+      scene.add(new HemisphereLight('#cfdcff', '#7d86c9', 2), sun);
+      const camera = new PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+      const paint = new MeshLambertMaterial({ vertexColors: true });
+      const glow = new MeshBasicMaterial({ vertexColors: true });
+      let x = 0;
+      for (const file of files) {
+        const { scene: model } = await new GLTFLoader().loadAsync(file);
+        model.traverse((node) => {
+          if (node instanceof Mesh && node.geometry.hasAttribute('color') && !node.isSkinnedMesh) node.material = node.material.name === 'glow' ? glow : paint;
+        });
+        const box = new Box3().setFromObject(model);
+        const size = box.getSize(new Vector3());
+        const scale = 2 / Math.max(size.x, size.y, size.z);
+        model.scale.setScalar(scale);
+        model.position.set(x - box.min.x * scale, -box.min.y * scale, -((box.min.z + box.max.z) / 2) * scale);
+        x += size.x * scale + 0.3;
+        scene.add(model);
+      }
+      camera.position.set(x / 2 - 1.2, 2.4, Math.max(5.4, x * 1.15));
+      camera.lookAt(x / 2, 0.8, 0);
+      renderer.render(scene, camera);
+      document.title = 'ready';
+    </script>
+  </body>
+</html>

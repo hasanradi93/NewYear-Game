@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <!-- page:policy -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#14245a">
+    <meta name="color-scheme" content="dark">
+    <!-- page:meta -->
+    <link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-32.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="preload" as="image" type="image/webp" href="./assets/welcome-portrait.webp" media="(orientation: portrait)">
+    <link rel="preload" as="image" type="image/webp" href="./assets/welcome-landscape.webp" media="(orientation: landscape)">
+    <link rel="preload" as="font" type="font/woff2" href="../shared/assets/fonts/sansita-swashed.woff2" crossorigin>
+    <link rel="stylesheet" href="../shared/styles/index.css">
+  </head>
+  <body>
+    <div id="app" class="app">
+      <picture class="backdrop">
+        <source media="(orientation: landscape)" srcset="./assets/welcome-landscape.webp">
+        <img src="./assets/welcome-portrait.webp" alt="" width="1000" height="1500" fetchpriority="high">
+      </picture>
+      <p class="loading" role="status">Your letter is on its way…</p>
+    </div>
+    <noscript>
+      <p class="loading">Please turn on JavaScript to open your New Year letter.</p>
+    </noscript>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

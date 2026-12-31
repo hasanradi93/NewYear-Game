@@ -1,0 +1,196 @@
+.wish {
+  gap: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(0.6rem + var(--safe-bottom));
+  background: radial-gradient(120% 70% at 50% 30%, rgb(20 36 90 / 0.35), rgb(11 20 49 / 0.88));
+  scrollbar-width: none;
+  animation: fade-in 0.5s ease both;
+}
+
+.wish::-webkit-scrollbar {
+  display: none;
+}
+
+.wish__title {
+  outline: none;
+  font-size: 1.85rem;
+  text-align: center;
+  text-shadow: 0 2px 12px rgb(11 20 49 / 0.8);
+}
+
+.wish__card {
+  flex: none;
+  width: min(100%, 23rem, 62vh);
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  line-height: 0;
+  box-shadow: 0 18px 44px rgb(4 8 24 / 0.6);
+  animation: card-arrive 0.95s var(--settle) both;
+}
+
+.wish__picture {
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  -webkit-touch-callout: default;
+}
+
+.wish__actions {
+  display: grid;
+  gap: 0.95rem;
+  width: min(100%, 23rem);
+  margin-top: 0.6rem;
+  animation: words-in 0.7s 0.7s var(--settle) both;
+}
+
+.wish__tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.wish__tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  border: 2px solid rgb(255 248 234 / 0.5);
+  border-radius: 1rem;
+  background: rgb(20 36 90 / 0.6);
+  font-weight: 800;
+}
+
+.wish__tool:active {
+  background: rgb(44 67 145 / 0.9);
+}
+
+.wish__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.album {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.album__stamps {
+  display: flex;
+  gap: 0.65rem;
+}
+
+/* Small postage stamps: a solid middle plus an edge with punched holes. */
+.stamp {
+  --middle: linear-gradient(#000 0 0) center / calc(100% - 7px) calc(100% - 7px) no-repeat;
+  --edge: radial-gradient(circle 2.3px, transparent 94%, #000) -4.53px -4.53px / 9.07px 9.07px;
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 5px;
+  border: 0;
+  background: rgb(255 248 234 / 0.2);
+  color: var(--paper);
+  font: 700 1.5rem/1 var(--display);
+  -webkit-mask: var(--middle), var(--edge);
+  mask: var(--middle), var(--edge);
+}
+
+.stamp--found {
+  background: var(--paper);
+}
+
+.stamp img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wish__footer {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+.wish__signature {
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  text-align: center;
+}
+
+.wish__studio {
+  font-size: 0.8125rem;
+  text-align: right;
+  opacity: 0.8;
+}
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0.75rem;
+  border: 0;
+  background: var(--night-900);
+  color: var(--paper);
+  text-align: center;
+}
+
+.viewer:not([open]) {
+  display: none;
+}
+
+.viewer img {
+  max-width: 100%;
+  max-height: calc(100% - 4.5rem);
+  border-radius: 0.4rem;
+}
+
+/* A phone on its side: the card on the left, everything to press on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .wish {
+    display: grid;
+    grid-template-columns: min(38vw, 70vh) minmax(0, 23rem);
+    align-content: start;
+    justify-content: center;
+    column-gap: 2rem;
+  }
+
+  .wish__title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .wish__card {
+    position: sticky;
+    top: 0;
+    grid-row: 1 / span 6;
+    align-self: start;
+    width: 100%;
+  }
+
+  .wish > :not(.wish__card) {
+    grid-column: 2;
+  }
+}
+
+@keyframes card-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(70vh) rotate(9deg) scale(0.8);
+  }
+  72% {
+    transform: translateY(-6px) rotate(-1.4deg) scale(1.02);
+  }
+}

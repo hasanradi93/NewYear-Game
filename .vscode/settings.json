@@ -1,0 +1,4 @@
+{
+  "files.watcherExclude": { "**/tools/vendor/**": true, "**/node_modules/**": true, "**/dist/**": true, "**/tools/modeling/out/**": true },
+  "search.exclude": { "**/tools/vendor": true, "**/dist": true, "**/tools/modeling/out": true }
+}

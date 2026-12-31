@@ -1,0 +1,166 @@
+.gesture {
+  width: 7.5rem;
+  height: 4.75rem;
+  overflow: visible;
+}
+
+.gesture__line {
+  fill: none;
+  stroke: var(--berry);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gesture__line--faint {
+  stroke: var(--paper-edge);
+  stroke-width: 2.6;
+}
+
+.gesture__line--wipe,
+.gesture__line--trace {
+  stroke-dasharray: 330;
+  animation: gesture-draw 2.6s ease-in-out infinite;
+}
+
+.gesture__line--wipe {
+  stroke: #a9c4e6;
+  stroke-width: 11;
+}
+
+.gesture__dot {
+  fill: var(--gold);
+  stroke: #b9791a;
+  stroke-width: 1;
+}
+
+.gesture__hand path {
+  fill: #fffdf6;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.gesture__hand {
+  transform: translate(60px, 38px);
+  animation: 2.6s ease-in-out infinite;
+}
+
+.gesture--steer .gesture__hand {
+  animation-name: hand-steer;
+}
+
+.gesture--look .gesture__hand {
+  animation-name: hand-look;
+}
+
+.gesture--wipe .gesture__hand {
+  animation-name: hand-wipe;
+}
+
+.gesture--trace .gesture__hand {
+  animation-name: hand-trace;
+}
+
+.gesture--turn .gesture__hand {
+  animation-name: hand-tap;
+}
+
+.gesture__tile {
+  transform-origin: 60px 36px;
+  animation: tile-turn 2.6s ease-in-out infinite;
+}
+
+@keyframes gesture-draw {
+  0%,
+  8% {
+    stroke-dashoffset: 330;
+  }
+  78%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hand-steer {
+  0%,
+  100% {
+    transform: translate(32px, 38px);
+  }
+  50% {
+    transform: translate(88px, 38px);
+  }
+}
+
+@keyframes hand-look {
+  0%,
+  100% {
+    transform: translate(84px, 40px);
+  }
+  50% {
+    transform: translate(36px, 40px);
+  }
+}
+
+@keyframes hand-wipe {
+  0%,
+  8% {
+    transform: translate(20px, 22px);
+  }
+  24% {
+    transform: translate(82px, 22px);
+  }
+  36% {
+    transform: translate(30px, 38px);
+  }
+  50% {
+    transform: translate(90px, 38px);
+  }
+  62% {
+    transform: translate(40px, 54px);
+  }
+  78%,
+  100% {
+    transform: translate(92px, 54px);
+  }
+}
+
+@keyframes hand-trace {
+  0%,
+  8% {
+    transform: translate(22px, 48px);
+  }
+  32% {
+    transform: translate(48px, 20px);
+  }
+  56% {
+    transform: translate(74px, 44px);
+  }
+  78%,
+  100% {
+    transform: translate(100px, 18px);
+  }
+}
+
+@keyframes hand-tap {
+  0%,
+  26%,
+  60%,
+  100% {
+    transform: translate(64px, 44px);
+  }
+  38% {
+    transform: translate(64px, 44px) scale(0.84);
+  }
+}
+
+@keyframes tile-turn {
+  0%,
+  40% {
+    transform: rotate(0);
+  }
+  62%,
+  100% {
+    transform: rotate(90deg);
+  }
+}

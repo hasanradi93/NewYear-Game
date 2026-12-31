@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.vite/
+*.log
+.env
+.env.*
+!.env.example
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+test-results/
+playwright-report/
+testing/tmp/
+# Third-party tools and source packs are downloaded by tools/fetch-vendor.mjs
+tools/vendor/
+tools/modeling/out/
+__pycache__/
+*.blend1
+.claude/settings.local.json

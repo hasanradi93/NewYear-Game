@@ -1,0 +1,101 @@
+# How to build a mini-game
+
+One game is one folder: `<year>/games/<slug>/`. It knows nothing about other games, the letter, the wish or the
+database. The platform gives it a [GameContext](../shared/game-engine/contract.ts) and waits for `complete()`.
+
+```
+<year>/games/<slug>/
+  index.ts        creates the game, connects the pieces, exports default CreateGame
+  *.ts            one job per file (world, player, rules, finale ...)
+  assets/         only files used by this game: .webp .glb .json
+```
+
+## The rules every game follows
+
+1. **Understandable in three seconds** without reading. One gesture. Forgiving targets (at least 48 px).
+2. **No way to lose.** Mistakes are funny and cost a moment, never progress.
+3. **45 to 90 seconds** for a new player, and a clear end: `hud.setProgress(done, total)` lights the bulbs.
+4. **Help arrives by itself**: nothing happens for about 10 seconds → something in the world wiggles or glows.
+5. **An ending worth waiting for**: 2 to 3 seconds of celebration inside the game, then `complete()` once.
+6. **Portrait phones first**, then landscape, tablet and desktop. Nothing important in the top 64 px or bottom 90 px.
+7. Works with touch, mouse **and keyboard** (`trackKeyboard`).
+8. Respects `reducedMotion` and `quality` (fewer particles, simpler effects on `low`).
+9. `pause()` stops the loop and sounds, `resume()` continues, `destroy()` leaves nothing behind.
+10. All randomness that affects play comes from `context.random`, so `?seed=5` gives the same game again.
+11. `inspect()` returns what a test needs: `phase`, progress and the screen position of the next useful target.
+12. No text drawn inside the game except shapes that are part of the world (numbers, signs).
+
+## Size and speed
+
+- Game code at most 60 KB compressed (without three.js). Pictures and models together at most 700 KB.
+- 60 frames per second on a normal phone. Draw big pictures once to an offscreen canvas. No new objects per frame.
+- 3D: at most 80 draw calls and 150 000 triangles in view. Use `InstancedMesh` for anything that repeats.
+- No source file longer than 200 lines. Split by job, not by line count.
+
+## What you can use
+
+| Need | Use |
+| --- | --- |
+| Frame loop, sizes, touch, keys | `shared/game-engine/`: `loop`, `canvas-stage`, `three-stage`, `pointer`, `keyboard` |
+| Pictures and models | `images`, `atlas` (packed sprites), `models` (.glb) |
+| Movement | `shared/animations/`: `timeline` (pauses with the game), `easing`, `particles`, `sprites`, `snowfall`, `fireworks` |
+| Sound | `context.audio`: `play('sparkle')`, `note('C5')`, `loop('engine')`. Names in `shared/audio/effects/` |
+| Numbers, chance, waiting | `shared/utilities/` |
+
+Import only from `@shared/...` and your own folder. The song and the wishes of the game are connected in
+`<year>/configuration/edition.ts`; a game does not start music itself.
+
+## Making pictures and models
+
+Blender is in `tools/vendor` (see [tools/README.md](../tools/README.md)). Scenes are Python files, so every picture can be made again.
+
+- **Render a scene**: add `tools/modeling/scenes/<name>.py` with `run(out, **options)`, then
+  `bash tools/modeling/render.sh <name> width=1200 height=900 samples=48`. Pictures land in `tools/modeling/out/`.
+  The script queues itself: only one render runs at a time.
+- **Building blocks**: `kit/shapes.py`, `kit/materials.py`, `kit/snow.py`, `kit/stage.py`, and finished things in `models/`.
+  New reusable things go to `models/<slug>_*.py`.
+- **2D pictures with transparent background**: `kit/sprites.py` renders each object alone with the same light and scale,
+  then `node tools/art/pack-sprites.mjs <recipe.json>` packs them into one `.webp` and a `.json` for `loadAtlas`.
+- **3D models**: `kit/export.py` joins, simplifies, paints soft shadows into the points and saves a `.glb`,
+  then `node tools/modeling/pack-models.mjs <year>/games/<slug>/assets car.glb` makes it small.
+  Look at models with `node testing/tools/look-models.mjs <name> <model.glb>`.
+- **Backgrounds**: render once, then `node tools/art/publish.mjs <recipe.json>` crops and compresses.
+- Keep recipes in `<year>/games/<slug>/assets/*.recipe.json`.
+
+Every game also needs:
+
+- `assets/art.webp`, 1080 × 810: the picture on the ticket and on the wish card. The most beautiful picture of the game.
+- `public/previews/<year>/<slug>.jpg`, 1200 × 630, about 90 KB: shown when the link is shared.
+
+## Trying it
+
+`npm run dev`, then open `http://127.0.0.1:5270/NewYear-Game/2027/<slug>/?qa=1`
+
+- `?qa=1` adds `window.__game.inspect()` and marks the visit as a test in the statistics.
+- `?seed=5` repeats the same random choices. `?quality=low` tries the light version.
+
+[testing/tools/browser.mjs](../testing/tools/browser.mjs) opens real browsers in phone, tablet and desktop size:
+
+```js
+import { open, startGame } from '../tools/browser.mjs';
+const { page, shot, problems, close } = await open('2027/<slug>/?qa=1&seed=5', 'phone');
+await startGame(page);
+const state = await page.evaluate(() => window.__game.inspect());
+await shot('my-picture');   // testing/tmp/my-picture.jpg
+await close();
+```
+
+Each game has a **test player** in `testing/players/<slug>.mjs` that wins with real taps and drags:
+
+```js
+/** Plays the game to the end with real input. Resolves when the wish appears. */
+export async function play(page) { ... }
+```
+
+## Before it is finished
+
+- A person who never saw it understands what to do within three seconds.
+- Played to the end on phone, landscape phone, tablet and desktop, without console messages.
+- Pause, help, rotate the phone in the middle, leave and return.
+- The test player wins with five different seeds.
+- `npx tsc --noEmit` is clean and no file is longer than 200 lines.
