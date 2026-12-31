@@ -32,15 +32,16 @@ test('the database refuses a stranger who asks directly', async ({ request }) =>
 });
 
 test('filters change all numbers', async ({ page }) => {
+  const choice = (name: string) => page.getByRole('combobox', { name, exact: true });
   await enter(page);
   await expect(tile(page, 'Visits')).toContainText('700');
-  await page.getByLabel('Country', { exact: true }).selectOption({ label: 'Lebanon' });
+  await choice('Country').selectOption({ label: 'Lebanon' });
   const lebanon = await count(page, 'Visits');
   expect(lebanon).toBeGreaterThan(50);
   expect(lebanon).toBeLessThan(400);
-  await page.getByLabel('Device', { exact: true }).selectOption({ label: 'Phone' });
+  await choice('Device').selectOption({ label: 'Phone' });
   expect(await count(page, 'Visits')).toBeLessThanOrEqual(lebanon);
-  await page.getByLabel('Period', { exact: true }).selectOption({ label: 'Today' });
+  await choice('Period').selectOption({ label: 'Today' });
   expect(await count(page, 'Visits')).toBeLessThan(lebanon);
 });
 

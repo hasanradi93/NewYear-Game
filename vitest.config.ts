@@ -3,5 +3,5 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: { alias: { '@shared': fileURLToPath(new URL('./shared', import.meta.url)) } },
-  test: { include: ['shared/**/*.test.ts', '20*/**/*.test.ts', 'admin/**/*.test.ts', 'tools/**/*.test.ts'], environment: 'node' },
+  test: { include: ['shared/**/*.test.ts', 'years/**/*.test.ts', 'admin/**/*.test.ts', 'tools/**/*.test.ts'], environment: 'node' },
 });

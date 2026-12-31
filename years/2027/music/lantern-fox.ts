@@ -1,4 +1,4 @@
-import type { Song } from '../../shared/audio/score';
+import type { Song } from '@shared/audio/score';
 
 /** Small paws in deep snow, for The Secret Winter Box. */
 const roll = (a: string, b: string, c: string, d: string): string => `${a}:0.5 ${b}:0.5? ${c}:0.5 ${d}:0.5? ${c}:0.5? ${b}:0.5?`;

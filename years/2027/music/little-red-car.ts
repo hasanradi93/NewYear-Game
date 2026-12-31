@@ -1,4 +1,4 @@
-import type { Song } from '../../shared/audio/score';
+import type { Song } from '@shared/audio/score';
 
 /** Whistled on the way home, for Home Before Midnight. */
 const OFFBEATS = (chords: string[]): string => chords.map((chord) => `-:1 ${chord}:1 -:1 ${chord}:1`).join(' ');

@@ -1,4 +1,4 @@
-import type { Song } from '../../shared/audio/score';
+import type { Song } from '@shared/audio/score';
 
 /** A clumsy little dance for Wake the Snowman. */
 const oomPah = (low: string, chord: string, fifth: string): string => `${low}:1 ${chord}:1? ${fifth}:1 ${chord}:1?`;

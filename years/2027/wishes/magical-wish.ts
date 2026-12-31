@@ -1,4 +1,4 @@
-import type { Wish } from '../../shared/experience/edition';
+import type { Wish } from '@shared/experience/edition';
 
 /** About hope, light and the people we love. */
 export const magicalWishWishes: readonly Wish[] = [

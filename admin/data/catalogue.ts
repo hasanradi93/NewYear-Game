@@ -2,8 +2,8 @@ import { editions } from '@shared/configuration/editions';
 import type { EditionFacts, Wish } from '@shared/experience/edition';
 
 /** Titles and wishes of every edition, read from the edition folders, so a new year appears here by itself. */
-const manifests = import.meta.glob<EditionFacts>('../../20*/configuration/manifest.ts', { import: 'manifest', eager: true });
-const wishFiles = import.meta.glob<Record<string, readonly Wish[]>>('../../20*/wishes/*.ts');
+const manifests = import.meta.glob<EditionFacts>('../../years/*/configuration/manifest.ts', { import: 'manifest', eager: true });
+const wishFiles = import.meta.glob<Record<string, readonly Wish[]>>('../../years/*/wishes/*.ts');
 
 const facts = new Map(Object.values(manifests).map((manifest) => [manifest.year, manifest]));
 

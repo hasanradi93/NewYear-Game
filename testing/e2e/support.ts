@@ -1,5 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test';
-import { manifest } from '../../2027/configuration/manifest';
+import { manifest } from '../../years/2027/configuration/manifest';
 
 export { expect };
 export const games = manifest.games;
@@ -19,11 +19,11 @@ export interface Visit {
 
 /**
  * Messages that say nothing about our website: browsers without a graphics card, Firefox and its note about the picture for
- * the other screen direction, and Google's sign-in, which refuses to work on a local address.
+ * the other screen direction or about the test tool's own script, and Google's sign-in, which refuses to work on a local address.
  */
 const HARMLESS = [
   /software WebGL|SwiftShader|GPU stall|GL Driver Message|WebGL warning|AudioContext/i,
-  /preloaded using link preload|Preload of .* was ignored/i,
+  /preloaded using link preload|Preload of .* was ignored|Layout was forced .*debugger eval code/i,
   /current domain is not authorized for OAuth|API key not valid|A network error \(such as timeout|status of 400/i,
 ];
 

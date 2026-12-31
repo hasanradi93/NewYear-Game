@@ -14,7 +14,7 @@
 ```bash
 node tools/fetch-vendor.mjs                                               # once
 bash tools/modeling/render.sh welcome width=1000 height=1500 samples=64   # -> tools/modeling/out/
-node tools/art/publish.mjs 2027/assets/art-recipe.json                    # -> .webp in the right folder
+node tools/art/publish.mjs years/2027/assets/art-recipe.json                    # -> .webp in the right folder
 ```
 
 Only one render runs at a time; others wait. A graphics card with 4 GB is enough. Every scene is a file in `modeling/scenes/` with a
@@ -25,6 +25,6 @@ function `run(out, **options)`. Shapes, materials, snow, light and camera come f
 
 ```bash
 bash tools/modeling/render.sh road_models only=car                        # -> tools/modeling/out/*.glb
-node tools/modeling/pack-models.mjs 2027/games/winter-road-trip/assets road_car.glb
-node testing/tools/look-models.mjs car 2027/games/winter-road-trip/assets/road_car.glb
+node tools/modeling/pack-models.mjs years/2027/games/winter-road-trip/assets road_car.glb
+node testing/tools/look-models.mjs car years/2027/games/winter-road-trip/assets/road_car.glb
 ```

@@ -1,6 +1,6 @@
 // Pack cut-out renders into one light picture plus a small list of positions.
 // Usage: node tools/art/pack-sprites.mjs <recipe.json>
-// Recipe: { "prefix": "snowman", "to": "2027/games/x/assets/snowman", "scale": 0.5, "quality": 80, "width": 1024,
+// Recipe: { "prefix": "snowman", "to": "years/2027/games/x/assets/snowman", "scale": 0.5, "quality": 80, "width": 1024,
 //           "only": ["head"], "sizes": { "head": 0.75 } }
 // Reads tools/modeling/out/<prefix>_<name>.png and <prefix>_anchors.json, writes <to>.webp and <to>.json
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';

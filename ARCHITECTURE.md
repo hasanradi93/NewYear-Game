@@ -25,7 +25,7 @@ anonymous statistics go straight to a free Firebase database, which checks every
 | `shared/sharing/` | Paints the card, builds links, opens WhatsApp and others | the website address |
 | `shared/components/`, `styles/` | Letter, ticket, buttons, notes | design colours in `tokens.css` |
 | `shared/configuration/` | `brand.ts` (names, address), `editions.ts` (years), `backend.ts` (database) | – |
-| `2027/` | One edition: words, wishes, songs, pictures and one folder per game | only `shared/` |
+| `years/2027/` | One edition: words, wishes, songs, pictures and one folder per game. The next years live beside it | only `shared/` |
 | `admin/` | Dashboard. It never loads for players | `shared/configuration`, the names of games |
 | `backend/` | Rules, their tests, set-up script | – |
 | `tools/` | Page builder, Blender scenes, picture tools, quality checks | – |
@@ -37,7 +37,8 @@ a game can be added, changed or removed without touching anything else.
 
 `npm run build` makes one real page for every link: `/`, `/2027/`, each game, `/admin/`, `/privacy/` and `404.html`. So links
 open directly, a refresh works, and every game has its own preview in WhatsApp.
-[edition-pages.ts](tools/vite/edition-pages.ts) builds them from the single page of an edition and its `manifest.ts`.
+[edition-pages.ts](tools/vite/edition-pages.ts) builds them from the single page of an edition and its `manifest.ts`. The folder
+`years/2027/` becomes the short address `/2027/`.
 Each page also receives its own security policy ([content-policy.ts](tools/vite/content-policy.ts)), because GitHub Pages
 cannot send security headers.
 
@@ -52,6 +53,7 @@ music are prepared in the background. Each game is a separate file; three.js is 
 
 | Decision | Why |
 | --- | --- |
+| One folder `years/<year>/` per edition | The project root stays small, also after ten years, and nothing of an old year is touched when a new one is added |
 | No framework | The letter opens fast from a chat, and there is less to update every year |
 | Real pages instead of one page with routes | Direct links, refreshes and link previews work on GitHub Pages without tricks |
 | All music and sounds are code | Nothing to license, a few KB instead of several MB, and songs can follow the game |

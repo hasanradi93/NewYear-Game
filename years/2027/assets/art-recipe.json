@@ -1,6 +1,6 @@
 [
-  { "from": "welcome_final.png", "to": "2027/assets/welcome-portrait.webp", "crop": [0.25, 0, 0.5, 1], "width": 1000, "quality": 74 },
-  { "from": "welcome_final.png", "to": "2027/assets/welcome-landscape.webp", "crop": [0, 0.04, 1, 0.8], "width": 1900, "quality": 72 },
+  { "from": "welcome_final.png", "to": "years/2027/assets/welcome-portrait.webp", "crop": [0.25, 0, 0.5, 1], "width": 1000, "quality": 74 },
+  { "from": "welcome_final.png", "to": "years/2027/assets/welcome-landscape.webp", "crop": [0, 0.04, 1, 0.8], "width": 1900, "quality": 72 },
   { "from": "seal.png", "to": "shared/assets/seal.webp", "width": 396, "quality": 86 },
   { "from": "seal.png", "to": "public/icons/icon-192.png", "width": 192 },
   { "from": "seal.png", "to": "public/icons/icon-32.png", "width": 48 },

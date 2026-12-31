@@ -1,4 +1,4 @@
-import type { Song } from '../../shared/audio/score';
+import type { Song } from '@shared/audio/score';
 
 /** The welcome waltz: a music box in a quiet village. */
 export const firstLetter: Song = {

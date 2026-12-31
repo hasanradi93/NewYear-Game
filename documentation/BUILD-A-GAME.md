@@ -43,7 +43,7 @@ database. The platform gives it a [GameContext](../shared/game-engine/contract.t
 | Numbers, chance, waiting | `shared/utilities/` |
 
 Import only from `@shared/...` and your own folder. The song and the wishes of the game are connected in
-`<year>/configuration/edition.ts`; a game does not start music itself.
+`years/<year>/configuration/edition.ts`; a game does not start music itself.
 
 ## Making pictures and models
 

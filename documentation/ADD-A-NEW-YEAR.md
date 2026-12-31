@@ -4,12 +4,12 @@ Example: 2028. The 2027 edition stays online at `/2027/` and its statistics stay
 
 ## 1. Create the edition
 
-1. Make a folder `2028/` with the same parts as `2027/`: `index.html`, `main.ts`, `configuration/`, `games/`, `wishes/`,
-   `music/`, `assets/`, `tests/`. Copy `index.html` and `main.ts` as they are; they contain nothing about a special year.
-2. Write `2028/configuration/manifest.ts`: name of the edition, headline, description and 3 to 5 games. For each game a
+1. Make a folder `years/2028/` with the same parts as `years/2027/`: `index.html`, `main.ts`, `configuration/`, `games/`,
+   `wishes/`, `music/`, `assets/`, `tests/`. Copy `index.html` and `main.ts` as they are; they contain nothing about a special year.
+2. Write `years/2028/configuration/manifest.ts`: name of the edition, headline, description and 3 to 5 games. For each game a
    `slug` (used in the link, never change it later), title, teaser, one-sentence explanation and gesture.
-3. Write `2028/configuration/edition.ts`: connect each game with its picture, song, wishes and code.
-4. Write 5 wishes per game in `2028/wishes/`. At most about 130 characters each, so they look good on the card.
+3. Write `years/2028/configuration/edition.ts`: connect each game with its picture, song, wishes and code.
+4. Write 5 wishes per game in `years/2028/wishes/`. At most about 130 characters each, so they look good on the card.
 
 ## 2. Build the games
 
@@ -24,10 +24,10 @@ New look for the year? Render a new welcome picture (`tools/modeling/scenes/welc
 | File | Change |
 | --- | --- |
 | `shared/configuration/editions.ts` | Add `{ year: 2028, name: '…', published: false }` |
-| `vite.config.ts` | Import the manifest and add it to `manifests` |
 | `public/previews/2028/` | `edition.jpg` and one `<slug>.jpg` per game, 1200 × 630 |
+| `shared/styles/paper-page.css` | The picture behind the privacy page and the "lost letter" page, if it should be the new one |
 
-The dashboard finds the new year by itself.
+The page builder and the dashboard find the folder by themselves. The address stays short: `years/2028/` opens at `/2028/`.
 
 `published: false` keeps the edition out of the website. It can live on `main` for months without anyone seeing it.
 In `npm run dev` set it to `true` to work on it.

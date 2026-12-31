@@ -1,4 +1,4 @@
-import type { Song } from '../../shared/audio/score';
+import type { Song } from '@shared/audio/score';
 
 /** Tiptoes and mischief for Who Hid the New Year? */
 export const whoHidTheYear: Song = {

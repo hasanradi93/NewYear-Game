@@ -1,6 +1,6 @@
 // Turn full-size renders into light web images.
 // Usage: node tools/art/publish.mjs <recipe.json>
-// Recipe: [{ "from": "render.png", "to": "2027/assets/x.webp", "crop": [left, top, width, height], "width": 1000, "quality": 74 }]
+// Recipe: [{ "from": "render.png", "to": "years/2027/assets/x.webp", "crop": [left, top, width, height], "width": 1000, "quality": 74 }]
 // Crop values are fractions of the source, so a recipe also works with preview renders.
 import { mkdir, readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';

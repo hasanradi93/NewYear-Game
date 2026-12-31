@@ -36,7 +36,7 @@ the statistics. All music and sounds are written in code.
 
 | Folder | What is inside |
 | --- | --- |
-| `2027/` | Everything that belongs to one year: games, wishes, music, pictures |
+| `years/2027/` | Everything that belongs to one year: games, wishes, music, pictures. Next year: `years/2028/` |
 | `shared/` | What every year reuses: the letter, the card, sound, animation, sharing, statistics |
 | `admin/` | The owner's dashboard |
 | `backend/` | Database rules, their tests and the setup script |

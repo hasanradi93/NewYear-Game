@@ -1,4 +1,4 @@
-import type { EditionFacts } from '../../shared/experience/edition';
+import type { EditionFacts } from '@shared/experience/edition';
 
 /** Words and links of the 2027 edition. */
 export const manifest = {

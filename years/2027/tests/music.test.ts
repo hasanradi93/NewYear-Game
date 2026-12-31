@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseNotes, totalBeats, type Song } from '../../shared/audio/score';
-import { auldLangSyne } from '../../shared/audio/songs/auld-lang-syne';
+import { parseNotes, totalBeats, type Song } from '@shared/audio/score';
+import { auldLangSyne } from '@shared/audio/songs/auld-lang-syne';
 import { firstLetter } from '../music/first-letter';
 import { lanternFox } from '../music/lantern-fox';
 import { littleRedCar } from '../music/little-red-car';

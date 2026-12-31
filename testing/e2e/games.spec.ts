@@ -51,6 +51,8 @@ test('the surprise link brings a different game after each letter', async ({ pag
       await page.locator('.ticket__play').click({ force: true });
       await expect(page.locator('.app')).toHaveAttribute('data-stage', 'playing');
     }
+    // Every letter is counted as a play of its own, a moment after the game has started.
+    await expect.poll(() => visit.sent.filter(({ kind, fields }) => kind === 'plays' && fields.game).length).toBe(round + 1);
     seen.push(latest(visit, 'plays', 'game'));
     await page.getByRole('button', { name: 'Help' }).click();
     await page.getByRole('button', { name: 'Just show me my wish' }).click();

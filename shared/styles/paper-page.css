@@ -8,7 +8,7 @@ body {
   min-height: 100%;
   overflow: auto;
   padding: clamp(1rem, 5vw, 3rem) 1rem;
-  background: var(--night-900) url('../../2027/assets/welcome-landscape.webp') 50% 100% / cover fixed;
+  background: var(--night-900) url('../../years/2027/assets/welcome-landscape.webp') 50% 100% / cover fixed;
 }
 
 .letter {

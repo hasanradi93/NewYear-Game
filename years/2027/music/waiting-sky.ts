@@ -1,4 +1,4 @@
-import type { Song } from '../../shared/audio/score';
+import type { Song } from '@shared/audio/score';
 
 /**
  * A quiet sky for The Song of the Stars. Only open notes of F, so every note
