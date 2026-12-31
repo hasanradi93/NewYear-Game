@@ -188,6 +188,9 @@ export function startExperience(edition: Edition): void {
   app.querySelector('.loading')?.remove();
   app.append(welcome.root);
   tracker.choose(first.slug, direct ? 'direct' : 'random');
-  whenIdle(() => audio.prepare(edition.welcome.song, ['seal', 'paper', 'whoosh', 'tap']));
-  warmUp(first);
+  // On a slow line the seal must not wait behind the music, because without it nobody knows where to tap.
+  void loadImage(sealArt).catch(() => undefined).then(() => {
+    whenIdle(() => audio.prepare(edition.welcome.song, ['seal', 'paper', 'whoosh', 'tap']));
+    warmUp(first);
+  });
 }

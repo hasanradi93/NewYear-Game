@@ -62,6 +62,7 @@ export function createTracker(year: number): Tracker {
   let failures = 0;
   let lastAnswer = -BREATH;
   let queue: Promise<unknown> = Promise.resolve();
+  let letters: Promise<unknown> = Promise.resolve();
 
   const current = (): Play | undefined => plays[plays.length - 1];
 
@@ -123,6 +124,20 @@ export function createTracker(year: number): Tracker {
     play.dirty = true;
   };
 
+  const post = async (message: string, name: string): Promise<Delivery> => {
+    const text = cleanMessage(message);
+    const game = current()?.fields.game ?? '';
+    if (comments >= MAX_COMMENTS) return 'enough';
+    if (!text || !backendReady) return 'failed';
+    if (active) flush();
+    await queue;
+    if (!(await deliver({ v: 1, visitor: visitor.id, game, name: cleanName(name), text, status: 'new' }))) return 'failed';
+    comments += 1;
+    note('comment');
+    plan(LATER_SEND);
+    return 'sent';
+  };
+
   if (active) {
     const base = { v: 1, visitor: visitor.id, visit: visitor.visit, ...describeEnvironment(), country: 'ZZ' };
     sessionFields = base;
@@ -172,19 +187,11 @@ export function createTracker(year: number): Tracker {
       await queue;
       return !play.dirty;
     },
-    async comment(message, name) {
-      const text = cleanMessage(message);
-      const play = current();
-      if (comments >= MAX_COMMENTS) return 'enough';
-      if (!text || !backendReady) return 'failed';
-      if (active) flush();
-      await queue;
-      const fields = { v: 1, visitor: visitor.id, game: play?.fields.game ?? '', name: cleanName(name), text, status: 'new' };
-      if (!(await deliver(fields))) return 'failed';
-      comments += 1;
-      note('comment');
-      plan(LATER_SEND);
-      return 'sent';
+    comment(message, name) {
+      // One after the other: every message needs its own place, and the limit counts those still on their way.
+      const answer = letters.then(() => post(message, name));
+      letters = answer.catch(() => undefined);
+      return answer;
     },
   };
 }

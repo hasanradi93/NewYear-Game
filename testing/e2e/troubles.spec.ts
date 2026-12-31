@@ -37,6 +37,20 @@ test('a lost connection keeps the ticket, and the game begins when it is back', 
   forgive(visit);
 });
 
+test('on a slow line the seal comes first, and the music waits for it', async ({ page }) => {
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  const songs: string[] = [];
+  page.on('request', (request) => { if (request.url().includes('.mp3')) songs.push(request.url()); });
+  await page.route(/seal-[\w-]+\.webp/, async (route) => { await held; await route.continue(); });
+  await page.goto(`${GAME}?qa=1&quality=low`, { waitUntil: 'commit' });
+  await page.waitForSelector('.seal');
+  await page.waitForTimeout(2500);
+  expect(songs, 'music that was requested before the seal').toEqual([]);
+  release();
+  await expect.poll(() => songs.length).toBeGreaterThan(0);
+});
+
 test('the wish arrives even when the picture of the game does not', async ({ page, visit }) => {
   await page.route(/art[\w-]*\.webp/, (route) => route.abort());
   await page.goto(`${GAME}?qa=1&quality=low`);
@@ -102,7 +116,8 @@ test('after five messages the author says thank you instead of "try again"', asy
     await page.getByRole('button', { name: /some love/ }).click();
     await page.getByLabel(/Message for/).fill(`Hello ${count}`);
     await page.getByRole('button', { name: 'Send message' }).click();
+    // The letter closes by itself when it has arrived. The thank-you note alone could still be the one of the message before.
+    if (count < 5) await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByText(count < 5 ? /says thank you/ : /all for today/)).toBeVisible();
-    await page.keyboard.press('Escape');
   }
 });

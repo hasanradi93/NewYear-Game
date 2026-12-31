@@ -12,13 +12,15 @@ const seconds = Number(options.seconds ?? 10);
 /** Runs inside the page: remembers every frame and every task that blocks the page for more than 50 ms. */
 function watch() {
   const stage = () => document.querySelector('.app')?.dataset.stage ?? 'loading';
-  window.__felt = { tasks: [], frames: [] };
+  window.__felt = { tasks: [], frames: [], letter: 0 };
   new PerformanceObserver((list) => {
     for (const task of list.getEntries()) window.__felt.tasks.push({ stage: stage(), at: Math.round(task.startTime), ms: Math.round(task.duration) });
   }).observe({ type: 'longtask', buffered: true });
   let last = performance.now();
   const tick = (now) => {
     window.__felt.frames.push({ stage: stage(), ms: now - last });
+    // The letter is ready when its seal can be seen, not when the last file has arrived.
+    if (!window.__felt.letter && document.querySelector('.seal__half')?.naturalWidth) window.__felt.letter = Math.round(now);
     last = now;
     requestAnimationFrame(tick);
   };
@@ -41,8 +43,8 @@ async function measure(slug) {
     },
   });
   try {
-    await page.waitForSelector('.seal');
-    const letter = await page.evaluate(() => Math.round(performance.now()));
+    await page.waitForFunction(() => window.__felt.letter > 0);
+    const letter = await page.evaluate(() => window.__felt.letter);
     const forLetter = bytes;
     await openLetter(page);
     await press(page, '.ticket__play');
