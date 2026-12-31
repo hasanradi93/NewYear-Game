@@ -39,7 +39,7 @@ Last change: 31 December 2026. Details of the current state: [.handoff/2027/STAT
 - [x] Independent review: does everything work? All findings fixed
 - [x] Independent review: look and feel. All findings fixed, some matters of taste left open
 - [x] Independent review: security. All findings fixed, one waits for the first sign-in of the owner
-- [ ] Speed measurements
+- [x] Speed measurements on the published website, with a slowed-down processor and connection
 - [ ] Try it with a real iPhone and a real Android phone, inside WhatsApp and Instagram
 
 ## 5. Publishing

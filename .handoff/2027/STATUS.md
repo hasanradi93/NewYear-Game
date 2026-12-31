@@ -15,9 +15,8 @@
 
 - [ ] The owner signs in to the dashboard once with the real account, and checks that the user list in the Firebase console shows nobody else
 - [ ] A try with a real iPhone and a real Android phone, opened inside WhatsApp and Instagram, with sound
-- [ ] Speed measurements on the published version
 
-Done: five games, music, clip, three independent reviews with all fixes ([reports](../../testing/reports/2027/README.md)).
+Done: five games, music, clip, three independent reviews with all fixes, speed measured on the published website ([reports](../../testing/reports/2027/README.md)).
 
 ## Continue on another computer
 
