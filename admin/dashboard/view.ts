@@ -11,11 +11,12 @@ export interface View {
   readonly office: Office;
   /** Draw the current section again after a small change. */
   redraw(): void;
-  /** Ask the database for new records, then draw again. */
+  /** Ask the database again, then draw. */
   reload(): Promise<void>;
   /** Load another year, for comparisons. */
   loadOther(year: number): Promise<YearRecords>;
-  forget(message: Message): void;
+  /** Take deleted messages off the screen. */
+  forget(messages: readonly Message[]): void;
 }
 
 export interface Section {

@@ -36,7 +36,7 @@ const REFERRERS: [RegExp, string][] = [
   [/facebook|fb\.|messenger/i, 'facebook'],
   [/t\.me|telegram/i, 'telegram'],
   [/tiktok/i, 'tiktok'],
-  [/t\.co|twitter|x\.com/i, 'x'],
+  [/twitter|(^|[/.])(t\.co|x\.com)([/:]|$)/i, 'x'],
   [/linkedin|lnkd/i, 'linkedin'],
   [/google|bing|duckduckgo|yahoo/i, 'search'],
   [/github/i, 'github'],

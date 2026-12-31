@@ -5,13 +5,13 @@ import { countBy } from '../analytics/per-game';
 import { leave } from '../authentication/sign-in';
 import { button } from '../components/button';
 import { filterBar } from '../components/filter-bar';
-import { countryName, hour, sourceName } from '../components/format';
+import { countryName, hour, number, sourceName } from '../components/format';
 import { hideTooltip } from '../components/tooltip';
 import { clearCache } from '../data/cache';
 import { gamesOf, loadWishes, years } from '../data/catalogue';
 import type { Connection } from '../data/connection';
 import { createOffice } from '../data/office';
-import type { YearRecords } from '../data/records';
+import { isTest, type YearRecords } from '../data/records';
 import { loadYear } from '../data/year-store';
 import { messages } from '../feedback/messages';
 import { games } from './games';
@@ -22,7 +22,7 @@ import { visitors } from './visitors';
 import { years as yearsSection } from './years';
 
 const SECTIONS: readonly Section[] = [overview, games, visitors, messages, yearsSection, safekeeping];
-const REFRESH_MS = 60_000;
+const REFRESH_MS = 5 * 60_000;
 
 /** The dashboard after a successful sign-in. */
 export function openOffice(root: HTMLElement, connection: Connection, email: string): { close(): void } {
@@ -35,6 +35,7 @@ export function openOffice(root: HTMLElement, connection: Connection, email: str
 
   const status = el('span', { class: 'quiet', role: 'status' }, 'Loading…');
   const filters = el('div');
+  const testLabel = el('span');
   const content = el('main', { class: 'content', id: 'content' });
   const tabs = SECTIONS.map((entry) => button(entry.title, () => open(entry), { pressed: entry === section }));
 
@@ -42,12 +43,14 @@ export function openOffice(root: HTMLElement, connection: Connection, email: str
     year, records, filter, office,
     slice: applyFilter(records, filter),
     redraw: draw,
-    reload: load,
+    reload: () => load(true),
     loadOther: (other) => loadYear(connection.store, other),
-    forget: (message) => { records.messages = records.messages.filter((entry) => entry.id !== message.id); },
+    forget: (gone) => { records.messages = records.messages.filter((entry) => !gone.includes(entry)); },
   });
   const draw = (): void => {
     hideTooltip();
+    const hidden = records.sessions.filter((entry) => isTest(entry.visitor)).length;
+    testLabel.textContent = ` Include automatic test visits (${number(hidden)})`;
     content.replaceChildren(section.draw(view()));
   };
   const open = (entry: Section): void => {
@@ -80,17 +83,20 @@ export function openOffice(root: HTMLElement, connection: Connection, email: str
     );
   };
 
-  async function load(): Promise<void> {
+  /** Every five minutes only new records are read. `again` asks for all messages too, in case another computer changed them. */
+  async function load(again = false): Promise<void> {
     content.classList.add('content--loading');
     try {
       const isFirst = records.sessions.length === 0;
-      [records] = await Promise.all([loadYear(connection.store, year), loadWishes(year)]);
+      [records] = await Promise.all([loadYear(connection.store, year, again ? [] : records.messages), loadWishes(year)]);
       if (closed) return;
       status.textContent = `Updated ${hour(Date.now())}`;
       if (isFirst) drawFilters();
       draw();
     } catch (error) {
       console.warn('Loading failed', error);
+      // The database ends every sign-in after 12 hours. Back to the door instead of an endless "trying again".
+      if ((error as { code?: string }).code === 'permission-denied') return exit();
       status.textContent = 'Could not load. Trying again soon.';
     }
     content.classList.remove('content--loading');
@@ -102,11 +108,11 @@ export function openOffice(root: HTMLElement, connection: Connection, email: str
     await leave(connection);
   };
   root.replaceChildren(
-    el('header', { class: 'top' }, el('h1', {}, 'The post office'), el('div', { class: 'row' }, status, button('Refresh', () => void load()), button('Sign out', () => void exit()))),
+    el('header', { class: 'top' }, el('h1', {}, 'The post office'), el('div', { class: 'row' }, status, button('Refresh', () => void load(true)), button('Sign out', () => void exit()))),
     el('nav', { class: 'tabs', 'aria-label': 'Sections' }, ...tabs),
     filters,
     content,
-    el('footer', { class: 'bottom' }, el('label', {}, tests, ' Include automatic test visits'), el('span', { class: 'quiet' }, `Signed in as ${email}`)),
+    el('footer', { class: 'bottom' }, el('label', {}, tests, testLabel), el('span', { class: 'quiet' }, `Signed in as ${email}`)),
   );
   void load();
   void office.note('sign-in', navigator.userAgent.slice(0, 200)).catch(() => undefined);

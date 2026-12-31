@@ -21,7 +21,8 @@ async function checkAccess({ store }: Connection, user: User | null): Promise<Ac
 export function watchAccess(connection: Connection, onChange: (access: Access) => void): () => void {
   return onAuthStateChanged(connection.auth, async (user) => {
     const access = await checkAccess(connection, user);
-    if (access.state === 'refused') await signOut(connection.auth);
+    // A stranger's account is not only signed out but removed, so we keep no address of people who only tried the door.
+    if (access.state === 'refused') await user?.delete().catch(() => signOut(connection.auth));
     if (access.state !== 'signed-out' || !user) onChange(access);
   });
 }

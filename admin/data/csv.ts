@@ -1,9 +1,12 @@
 /** Spreadsheets run cells that start with these signs as formulas, so visitor text gets a harmless quote in front. */
-const FORMULA = /^[=+\-@\t\r]/;
+const FORMULA = /^\s*[=+\-@＝＋－＠]|^[\t\r]/;
+/** Where Excel separates cells with ";", a formula could also hide behind one inside a text. */
+const HIDDEN_FORMULA = /;(?=[\s"']*[=+\-@＝＋－＠])/g;
 
 export function toCsv(titles: readonly string[], rows: readonly (readonly (string | number)[])[]): string {
   const cell = (value: string | number): string => {
-    const text = typeof value === 'string' && FORMULA.test(value) ? `'${value}` : String(value);
+    const safe = typeof value === 'string' ? value.replace(HIDDEN_FORMULA, ',') : String(value);
+    const text = typeof value === 'string' && FORMULA.test(safe) ? `'${safe}` : safe;
     return `"${text.replaceAll('"', '""')}"`;
   };
   return [titles, ...rows].map((row) => row.map(cell).join(',')).join('\r\n');

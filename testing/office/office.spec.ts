@@ -102,3 +102,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(violations.map((entry) => `${entry.id}: ${entry.nodes[0]?.target.join(' ')} ${entry.nodes[0]?.failureSummary ?? ''}`)).toEqual([]);
   });
 }
+
+test('a flood can be cleaned up', async ({ page }) => {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await enter(page);
+  const sections = page.getByRole('navigation', { name: 'Sections' });
+  await sections.getByRole('button', { name: 'Messages' }).click();
+  await page.getByRole('button', { name: /^Delete all \d+ shown$/ }).click();
+  await expect(page.locator('.message')).toHaveCount(0);
+  await sections.getByRole('button', { name: 'Data and safety' }).click();
+  await page.locator('#content').getByLabel('From').fill('2020-01-01T00:00');
+  await page.getByRole('button', { name: 'Delete this time' }).click();
+  await expect(page.getByText(/records deleted\.$/)).toBeVisible();
+  await sections.getByRole('button', { name: 'Overview' }).click();
+  await expect(tile(page, 'Visits')).toContainText('0');
+});

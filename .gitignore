@@ -20,3 +20,6 @@ __pycache__/
 .claude/settings.local.json
 # Recordings of the games for the yearly clip are made again by record-games.mjs
 marketing/*/clip/frames/
+
+# Exists only for a moment while the emergency brake is used
+.emergency.*

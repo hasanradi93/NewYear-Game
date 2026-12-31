@@ -36,6 +36,11 @@ export interface Tracker {
 const MAX_PLAYS = 30;
 const MAX_COMMENTS = 5;
 const MAX_LOG = 900;
+/** The database accepts fewer than 20 records in one request. */
+const MAX_TOGETHER = 12;
+/** Guests share ten places for every five minutes (see firestore.rules). A taken place is refused, so try a few. */
+const GUEST_WINDOW = 300_000;
+const GUEST_TRIES = 4;
 const FIRST_SEND = 3500;
 const LATER_SEND = 2500;
 /** The database refuses two changes of one play within 0.4 seconds. */
@@ -57,6 +62,18 @@ export function createTracker(year: number): Tracker {
 
   const current = (): Play | undefined => plays[plays.length - 1];
 
+  /** Someone who is not counted has no session. The message then takes one of the free places for guests. */
+  const deliver = async (fields: Fields): Promise<boolean> => {
+    const write = (id: string, owner: string): Write => ({ path: path('comments', id), fields: { ...fields, session: owner }, stamps: ['at'], create: true });
+    if (active) return (await commit([write(`${session}_${comments}`, session)])) === 200;
+    const first = Math.floor(Math.random() * 10);
+    for (let next = 0; next < GUEST_TRIES; next += 1) {
+      const status = await commit([write(`guest_${Math.floor(Date.now() / GUEST_WINDOW)}_${(first + next * 3) % 10}`, 'guest')]);
+      if (status === 200 || status === 0) return status === 200;
+    }
+    return false;
+  };
+
   const sessionWrite = (): Write[] =>
     sessionSent || !sessionFields ? [] : [{ path: path('sessions', session), fields: sessionFields, stamps: ['at'], create: true }];
 
@@ -69,7 +86,7 @@ export function createTracker(year: number): Tracker {
 
   const send = async (leaving: boolean): Promise<void> => {
     if (!leaving) await wait(Math.max(0, lastAnswer + BREATH - performance.now()));
-    const changed = plays.filter((play) => play.dirty);
+    const changed = plays.filter((play) => play.dirty).slice(0, MAX_TOGETHER);
     const writes = [...sessionWrite(), ...changed.map(playWrite)];
     if (writes.length === 0 || failures > 3) return;
     for (const play of changed) play.dirty = false;
@@ -158,9 +175,8 @@ export function createTracker(year: number): Tracker {
       if (!text || !backendReady || comments >= MAX_COMMENTS) return false;
       if (active) flush();
       await queue;
-      const fields = { v: 1, session, visitor: visitor.id, game: play?.fields.game ?? '', name: cleanName(name), text, status: 'new' };
-      const status = await commit([{ path: path('comments', `${session}_${comments}`), fields, stamps: ['at'], create: true }]);
-      if (status !== 200) return false;
+      const fields = { v: 1, visitor: visitor.id, game: play?.fields.game ?? '', name: cleanName(name), text, status: 'new' };
+      if (!(await deliver(fields))) return false;
       comments += 1;
       note('comment');
       plan(LATER_SEND);

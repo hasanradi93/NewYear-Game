@@ -47,6 +47,17 @@ export interface TestPlayer {
   commentWrite(change?: Fields, number?: number): Write;
 }
 
+/** A message from someone who asked not to be counted. It takes one of ten places in the current five minutes. */
+export function guestWrite(place: number, windowsAway = 0, change: Fields = {}): Write {
+  const window = Math.floor(Date.now() / 300_000) + windowsAway;
+  return {
+    path: `editions/2027/comments/guest_${window}_${place}`,
+    fields: { v: 1, session: 'guest', visitor: `guest${randomId(15)}`, game: 'winter-road-trip', name: '', text: 'Happy New Year!', status: 'new', ...change },
+    stamps: ['at'],
+    create: true,
+  };
+}
+
 export function createPlayer(year = 2027): TestPlayer {
   const session = randomId();
   const visitor = randomId();

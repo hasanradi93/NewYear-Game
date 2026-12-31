@@ -1,8 +1,11 @@
-import { collection, getDocs, limit, orderBy, query, Timestamp, where, type DocumentData, type Firestore } from 'firebase/firestore/lite';
+import { collection, getDocs, limit, orderBy, query, startAfter, Timestamp, where, type DocumentData, type Firestore, type QueryDocumentSnapshot } from 'firebase/firestore/lite';
 import { readCache, writeCache } from './cache';
 import type { Message, Play, Session, YearRecords } from './records';
 
 const PAGE = 1000;
+/** The free plan allows 50,000 reads a day, so one look at the dashboard uses only a part. The next look continues. */
+const MOST_PAGES = 10;
+const MOST_MESSAGES = 500;
 
 const millis = (value: unknown): number => (value instanceof Timestamp ? value.toMillis() : 0);
 const word = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -47,18 +50,25 @@ const toMessage = (id: string, data: DocumentData): Message => ({
   at: millis(data['at']),
 });
 
-/** Read everything that changed since `after`, in pages. */
-async function readSince<T extends { id: string }>(store: Firestore, path: string, field: string, after: number, convert: (id: string, data: DocumentData) => T): Promise<T[]> {
-  const found: T[] = [];
-  let from = after;
-  for (;;) {
-    const page = await getDocs(query(collection(store, path), where(field, '>', Timestamp.fromMillis(from)), orderBy(field), limit(PAGE)));
-    for (const entry of page.docs) found.push(convert(entry.id, entry.data()));
-    const last = page.docs[page.docs.length - 1];
-    if (page.size < PAGE || !last) return found;
-    // Step back one millisecond, so records that share the last moment are not skipped.
-    from = Math.max(from + 1, millis(last.data()[field]) - 1);
+type Convert<T> = (id: string, data: DocumentData) => T;
+
+/** Read what changed since `after`, page by page. Every page is handed over at once, so nothing is lost if the next one fails. */
+async function readSince<T>(store: Firestore, path: string, field: string, after: number, convert: Convert<T>, keep: (page: T[]) => Promise<unknown>): Promise<void> {
+  let last: QueryDocumentSnapshot | undefined;
+  for (let number = 0; number < MOST_PAGES; number += 1) {
+    const next = last ? [startAfter(last)] : [];
+    const page = await getDocs(query(collection(store, path), where(field, '>', Timestamp.fromMillis(after)), orderBy(field), ...next, limit(PAGE)));
+    if (page.size > 0) await keep(page.docs.map((entry) => convert(entry.id, entry.data())));
+    last = page.docs[page.docs.length - 1];
+    if (page.size < PAGE) return;
   }
+}
+
+/** The newest messages, or only those that are newer than the ones already on the screen. */
+async function readMessages(store: Firestore, path: string, known: readonly Message[]): Promise<Message[]> {
+  const newer = where('at', '>', Timestamp.fromMillis(latest(known.map((entry) => entry.at))));
+  const found = await getDocs(query(collection(store, path), newer, orderBy('at', 'desc'), limit(MOST_MESSAGES)));
+  return merge(known, found.docs.map((entry) => toMessage(entry.id, entry.data())));
 }
 
 const latest = (values: readonly number[]): number => values.reduce((high, value) => Math.max(high, value), 0);
@@ -69,17 +79,24 @@ function merge<T extends { id: string }>(known: readonly T[], fresh: readonly T[
   return [...all.values()];
 }
 
-/** All records of a year: the ones this browser knows, plus everything new. Messages are always read fresh. */
-export async function loadYear(store: Firestore, year: number): Promise<YearRecords> {
+/**
+ * All records of a year: the ones this browser knows, plus everything new.
+ * Pass the messages that are already on the screen to read only newer ones.
+ */
+export async function loadYear(store: Firestore, year: number, knownMessages: readonly Message[] = []): Promise<YearRecords> {
   const key = `year-${year}`;
-  const known = (await readCache<Pick<YearRecords, 'sessions' | 'plays'>>(key)) ?? { sessions: [], plays: [] };
   const base = `editions/${year}`;
-  const [sessions, plays, messages] = await Promise.all([
-    readSince(store, `${base}/sessions`, 'at', latest(known.sessions.map((entry) => entry.at)), toSession),
-    readSince(store, `${base}/plays`, 'endAt', latest(known.plays.map((entry) => entry.endAt)), toPlay),
-    readSince(store, `${base}/comments`, 'at', 0, toMessage),
+  const records = (await readCache<Pick<YearRecords, 'sessions' | 'plays'>>(key)) ?? { sessions: [], plays: [] };
+  const [messages] = await Promise.all([
+    readMessages(store, `${base}/comments`, knownMessages),
+    readSince(store, `${base}/sessions`, 'at', latest(records.sessions.map((entry) => entry.at)), toSession, (page) => {
+      records.sessions = merge(records.sessions, page);
+      return writeCache(key, records);
+    }),
+    readSince(store, `${base}/plays`, 'endAt', latest(records.plays.map((entry) => entry.endAt)), toPlay, (page) => {
+      records.plays = merge(records.plays, page);
+      return writeCache(key, records);
+    }),
   ]);
-  const records = { sessions: merge(known.sessions, sessions), plays: merge(known.plays, plays), messages };
-  if (sessions.length > 0 || plays.length > 0) await writeCache(key, { sessions: records.sessions, plays: records.plays });
-  return records;
+  return { ...records, messages };
 }

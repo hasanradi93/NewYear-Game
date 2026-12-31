@@ -2,7 +2,7 @@
 
 | Review | State |
 | --- | --- |
-| Security | running. The report is published here after its findings are fixed |
+| [Security](security-review.md) | done, one high, four medium and eight low findings, fixes listed in the report |
 | Function, on phone, tablet and computer | starts when all five games are finished |
 | Look and feel | starts when all five games are finished |
 | Speed | first measurements done, see below |

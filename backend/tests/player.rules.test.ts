@@ -1,7 +1,8 @@
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createDatabase, createPlayer, hoursAgo, pause, peek, seed, send } from './database';
+import type { Write } from '@shared/analytics/firestore-rest';
+import { createDatabase, createPlayer, guestWrite, hoursAgo, pause, peek, seed, send } from './database';
 
 let database: RulesTestEnvironment;
 beforeAll(async () => { database = await createDatabase(); });
@@ -77,9 +78,9 @@ describe('invented or broken records are refused', () => {
   });
 
   it('accepts a message from someone who asked not to be counted', async () => {
-    const guest = createPlayer();
-    expect(await send([guest.commentWrite({ visitor: 'guestABCDEFGHIJ12345' })])).toBe(OK);
-    expect(await send([guest.playWrite({ visitor: 'guestABCDEFGHIJ12345' })])).toBe(REFUSED);
+    expect(await send([guestWrite(3)])).toBe(OK);
+    expect(await send([guestWrite(3)]), 'the place is taken').not.toBe(OK);
+    expect(await send([createPlayer().playWrite({ visitor: 'guestABCDEFGHIJ12345' })])).toBe(REFUSED);
   });
 
   it.each([
@@ -91,6 +92,45 @@ describe('invented or broken records are refused', () => {
     const player = createPlayer();
     await send([player.sessionWrite()]);
     expect(await send([player.commentWrite(change)])).toBe(REFUSED);
+  });
+});
+
+describe('floods', () => {
+  const many = (amount: number, write: (index: number) => Write): Write[] => Array.from({ length: amount }, (_, index) => write(index));
+
+  it('refuses many visits in one request, and stores none of them', async () => {
+    expect(await send(many(30, () => createPlayer().sessionWrite()))).toBe(REFUSED);
+    expect(await send(many(10, () => createPlayer().sessionWrite()))).toBe(OK);
+  });
+
+  it('gives all guests together only ten places in five minutes', async () => {
+    expect(await send(many(40, (index) => guestWrite(index)))).toBe(REFUSED);
+    expect(await send([guestWrite(1, 5)])).toBe(REFUSED);
+    expect(await send([guestWrite(1, -5)])).toBe(REFUSED);
+    expect(await send([guestWrite(1, 0, { visitor: 'A'.repeat(20) })])).toBe(REFUSED);
+    expect(await send([createPlayer().commentWrite({ visitor: 'guestABCDEFGHIJ12345' })]), 'a guest cannot invent an own place').toBe(REFUSED);
+  });
+
+  it('refuses many changes in one request', async () => {
+    const players = Array.from({ length: 24 }, () => createPlayer());
+    for (const player of players) expect(await send([player.sessionWrite(), player.playWrite()])).toBe(OK);
+    await pause(450);
+    expect(await send(players.map((player) => player.playUpdate({})))).toBe(REFUSED);
+    expect(await send(players.slice(0, 12).map((player) => player.playUpdate({})))).toBe(OK);
+  });
+
+  it('accepts a long evening without a connection: one visit with twelve games', async () => {
+    const player = createPlayer();
+    expect(await send([player.sessionWrite(), ...many(12, (index) => player.playWrite({}, index))])).toBe(OK);
+  });
+
+  it('refuses changes to older plays while counting is paused', async () => {
+    const player = createPlayer();
+    await send([player.sessionWrite(), player.playWrite()]);
+    await database.withSecurityRulesDisabled((context) => updateDoc(doc(context.firestore() as unknown as Firestore, 'editions/2027'), { open: false }));
+    await pause(450);
+    expect(await send([player.playUpdate({})])).toBe(REFUSED);
+    expect(await send([guestWrite(5)])).toBe(REFUSED);
   });
 });
 

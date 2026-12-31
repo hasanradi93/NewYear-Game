@@ -21,7 +21,10 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export function svg(tag: string, props: Props = {}, ...children: Child[]): SVGElement {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [name, value] of Object.entries(props)) {
-    if (value !== undefined && value !== null && value !== false) node.setAttribute(name, String(value));
+    if (value === undefined || value === null || value === false) continue;
+    // The security policy of our pages forbids style attributes, but not setting styles from code.
+    if (name === 'style') node.style.cssText = String(value);
+    else node.setAttribute(name, String(value));
   }
   append(node, children);
   return node;

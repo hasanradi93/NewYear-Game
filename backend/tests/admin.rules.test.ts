@@ -8,8 +8,9 @@ beforeAll(async () => { database = await createDatabase(); });
 beforeEach(() => seed(database));
 afterAll(() => database.cleanup());
 
+const hoursAgo = (hours: number): number => Math.floor(Date.now() / 1000) - hours * 3600;
 const as = (claims: Record<string, unknown>): Firestore =>
-  database.authenticatedContext('some-user', claims).firestore() as unknown as Firestore;
+  database.authenticatedContext('some-user', { auth_time: hoursAgo(1), ...claims }).firestore() as unknown as Firestore;
 const google = { sign_in_provider: 'google.com' };
 const owner = (): Firestore => as({ email: ADMIN, email_verified: true, firebase: google });
 
@@ -19,6 +20,7 @@ const intruders: [string, () => Firestore][] = [
   ['an unverified account with the owner’s address', () => as({ email: ADMIN, email_verified: false, firebase: google })],
   ['a password account with the owner’s address', () => as({ email: ADMIN, email_verified: true, firebase: { sign_in_provider: 'password' } })],
   ['a similar address', () => as({ email: `x${ADMIN}`, email_verified: true, firebase: google })],
+  ['the owner’s own sign-in from yesterday', () => as({ email: ADMIN, email_verified: true, firebase: google, auth_time: hoursAgo(13) })],
   ['an anonymous account', () => as({ firebase: { sign_in_provider: 'anonymous' } })],
 ];
 

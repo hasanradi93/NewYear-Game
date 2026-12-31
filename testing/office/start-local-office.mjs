@@ -4,7 +4,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { stopLocalDatabase } from '../../backend/tests/stop-local-database.mjs';
 
 const hasTool = spawnSync('firebase', ['--version'], { shell: true, stdio: 'ignore' }).status === 0;
-const tool = hasTool ? 'firebase' : 'npx --yes firebase-tools@15';
+const tool = hasTool ? 'firebase' : 'npx --yes firebase-tools@15.25.1';
 const answers = (address) => fetch(address).then(() => true, () => false);
 
 async function waitFor(address, name) {

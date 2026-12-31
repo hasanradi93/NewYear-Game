@@ -14,7 +14,9 @@ const GROUPS: { status: MessageStatus | 'all'; label: string }[] = [
   { status: 'hidden', label: 'Hidden' },
 ];
 
+const PAGE = 50;
 let group: MessageStatus | 'all' = 'all';
+let amount = PAGE;
 
 function entry(message: Message, view: View): HTMLElement {
   const country = view.records.sessions.find((session) => session.id === message.session)?.country;
@@ -25,8 +27,8 @@ function entry(message: Message, view: View): HTMLElement {
   };
   const remove = async (): Promise<void> => {
     if (!window.confirm('Delete this message forever?')) return;
-    await view.office.deleteMessage(view.year, message);
-    view.forget(message);
+    await view.office.deleteMessages(view.year, [message]);
+    view.forget([message]);
     view.redraw();
   };
   const facts = [dateTime(message.at), gameTitle(view.year, message.game), country ? countryName(country) : null, message.visitor.startsWith('guest') ? 'Not counted' : shortId(message.visitor)];
@@ -56,6 +58,18 @@ export const messages: Section = {
     const shown = all.filter((message) => (group === 'all' ? message.status !== 'hidden' : message.status === group));
     const choose = (status: MessageStatus | 'all') => (): void => {
       group = status;
+      amount = PAGE;
+      view.redraw();
+    };
+    const visible = shown.slice(0, amount);
+    const more = (): void => {
+      amount += PAGE;
+      view.redraw();
+    };
+    const removeShown = async (): Promise<void> => {
+      if (!window.confirm(`Delete these ${visible.length} messages forever?`)) return;
+      await view.office.deleteMessages(view.year, visible);
+      view.forget(visible);
       view.redraw();
     };
     return el(
@@ -64,7 +78,13 @@ export const messages: Section = {
       card(
         { title: 'Messages for you', note: 'Only you can read these.', wide: true },
         el('div', { class: 'row' }, ...GROUPS.map(({ status, label }) => button(label, choose(status), { pressed: group === status }))),
-        shown.length > 0 ? el('ul', { class: 'messages' }, ...shown.map((message) => entry(message, view))) : el('p', { class: 'quiet' }, 'No messages here yet.'),
+        shown.length > 0 ? el('ul', { class: 'messages' }, ...visible.map((message) => entry(message, view))) : el('p', { class: 'quiet' }, 'No messages here yet.'),
+        el(
+          'div',
+          { class: 'row' },
+          shown.length > visible.length ? button(`Show more (${shown.length - visible.length})`, more) : null,
+          visible.length > 1 ? button(`Delete all ${visible.length} shown`, removeShown, { kind: 'danger' }) : null,
+        ),
       ),
     );
   },

@@ -6,6 +6,7 @@ import { funnel, totals } from '../analytics/totals';
 import { visitorReports } from '../analytics/visitors';
 import { dayOfSeason, readSummary, summarise } from '../analytics/year-summary';
 import { scale } from '../components/line-chart';
+import { describeReferrer } from '@shared/analytics/environment';
 import { toCsv } from '../data/csv';
 import { readLog, type Message, type Play, type Session, type YearRecords } from '../data/records';
 
@@ -113,6 +114,14 @@ describe('small helpers', () => {
 
   it('writes safe spreadsheets', () => {
     expect(toCsv(['text'], [['=1+1'], ['say "hi", ok'], [5]])).toBe('"text"\r\n"\'=1+1"\r\n"say ""hi"", ok"\r\n"5"');
+  });
+
+  it.each([[' =1+1', "' =1+1"], ['\n=1+1', "'\n=1+1"], ['＝1+1', "'＝1+1"], ['hello;=1+1', 'hello,=1+1'], ['Happy; new year', 'Happy; new year']])('makes a hidden formula harmless: %j', (typed, saved) => {
+    expect(toCsv(['text'], [[typed]])).toBe(`"text"\r\n"${saved}"`);
+  });
+
+  it.each([['https://t.co/abc', 'x'], ['https://x.com/', 'x'], ['android-app://com.twitter.android/', 'x'], ['https://www.pinterest.com/', 'website'], ['https://www.reddit.com/', 'website'], ['https://www.netflix.com/', 'website'], ['https://l.instagram.com/', 'instagram']])('knows where a visit from %s came from', (referrer, source) => {
+    expect(describeReferrer(referrer, 'Chrome', 'hasanradi93.github.io')).toBe(source);
   });
 
   it.each([[0, 1, 1], [3, 3, 1], [79, 80, 20], [730, 800, 200], [12_400, 15_000, 5000]])('chooses round axis numbers for %i', (highest, top, step) => {

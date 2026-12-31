@@ -14,6 +14,7 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.auth_time > request.time.toMillis() / 1000 - 12 * 3600 // Sign in again after 12 hours.
         && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
     }
 
@@ -29,6 +30,21 @@ service cloud.firestore {
 
     function edition(year) {
       return get(/databases/$(database)/documents/editions/$(year)).data;
+    }
+
+    // The emergency switch. `npm run emergency:close` publishes these rules with "false" here.
+    function doorIsOpen() {
+      return true;
+    }
+
+    function isCounting(year) {
+      return doorIsOpen() && edition(year).open == true;
+    }
+
+    // The server allows 20 look-ups in one request. One look-up for every record therefore keeps a single request
+    // from carrying thousands of them. "refused" is empty on purpose.
+    function comesAlone(year, id) {
+      return !exists(/databases/$(database)/documents/editions/$(year)/refused/$(id));
     }
 
     // ---- Player records ------------------------------------------------------------------------
@@ -78,7 +94,8 @@ service cloud.firestore {
         allow read, delete: if isAdmin();
         allow create: if sid.matches('^[A-Za-z0-9]{20}$')
           && validSession(request.resource.data)
-          && edition(year).open == true;
+          && isCounting(year)
+          && comesAlone(year, sid);
       }
 
       // At most 30 plays belong to one session: the number at the end of the id runs from 0 to 29.
@@ -92,7 +109,8 @@ service cloud.firestore {
           && request.resource.data.how in ['random', 'direct', 'another', 'replay']
           && request.resource.data.at == request.time
           && validProgress(request.resource.data)
-          && edition(year).open == true
+          && isCounting(year)
+          && comesAlone(year, pid)
           && request.resource.data.game in edition(year).games
           && belongsToSession(year, request.resource.data);
         // The id is a secret of the player's own page. Changes stop after six hours and cannot be sent in a flood.
@@ -101,15 +119,21 @@ service cloud.firestore {
           && movesForward(resource.data.state, request.resource.data.state)
           && request.resource.data.log.size() >= resource.data.log.size()
           && request.time < resource.data.at + duration.value(6, 'h')
-          && request.time > resource.data.endAt + duration.value(400, 'ms');
+          && request.time > resource.data.endAt + duration.value(400, 'ms')
+          && isCounting(year)
+          && comesAlone(year, pid);
       }
 
-      // At most five messages belong to one session. Someone who asked not to be counted has no session and
-      // writes as a "guest" with a new random id every time.
+      // At most five messages belong to one session. Someone who asked not to be counted has no session. All these
+      // guests together share ten places for every five minutes, so nobody can fill the letter box with thousands.
+      function isGuestPlace(cid) {
+        let now = int(request.time.toMillis() / 300000);
+        return cid.matches('^guest_[0-9]{7}_[0-9]$') && int(cid.split('_')[1]) >= now - 1 && int(cid.split('_')[1]) <= now + 1;
+      }
+
       match /comments/{cid} {
         allow read, delete: if isAdmin();
-        allow create: if cid.matches('^[A-Za-z0-9]{20}_[0-4]$')
-          && request.resource.data.keys().hasOnly(['v', 'session', 'visitor', 'game', 'name', 'text', 'status', 'at'])
+        allow create: if request.resource.data.keys().hasOnly(['v', 'session', 'visitor', 'game', 'name', 'text', 'status', 'at'])
           && request.resource.data.v == 1
           && request.resource.data.session == cid.split('_')[0]
           && isVisitor(request.resource.data.visitor)
@@ -117,9 +141,11 @@ service cloud.firestore {
           && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 400
           && request.resource.data.status == 'new'
           && request.resource.data.at == request.time
-          && edition(year).open == true
+          && isCounting(year)
+          && comesAlone(year, cid)
           && (request.resource.data.game == '' || request.resource.data.game in edition(year).games)
-          && (request.resource.data.visitor.matches('^guest.*$') || belongsToSession(year, request.resource.data));
+          && (cid.matches('^[A-Za-z0-9]{20}_[0-4]$') && belongsToSession(year, request.resource.data)
+            || isGuestPlace(cid) && request.resource.data.visitor.matches('^guest.*$'));
         allow update: if isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
           && request.resource.data.status in ['new', 'read', 'favourite', 'hidden'];
