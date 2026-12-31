@@ -22,7 +22,7 @@ export interface Visit {
  * the other screen direction or about the test tool's own script, and Google's sign-in, which refuses to work on a local address.
  */
 const HARMLESS = [
-  /software WebGL|SwiftShader|GPU stall|GL Driver Message|WebGL warning|AudioContext/i,
+  /software WebGL|SwiftShader|GPU stall|GL Driver Message|WebGL warning|Failed to create WebGL context|AudioContext/i,
   /preloaded using link preload|Preload of .* was ignored|Layout was forced .*debugger eval code/i,
   /current domain is not authorized for OAuth|API key not valid|A network error \(such as timeout|status of 400/i,
 ];

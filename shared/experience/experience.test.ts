@@ -4,6 +4,7 @@ import { editionLink, gameLink, readNames } from '../sharing/links';
 import { createRandom } from '../utilities/random';
 import { chooseGame, chooseWish } from './chooser';
 import type { GameFacts, Wish } from './edition';
+import { createSurprises } from './surprises';
 
 const games = ['a', 'b', 'c', 'd', 'e'].map((slug) => ({ slug }) as GameFacts);
 const wishes: Wish[] = ['1', '2', '3'].map((id) => ({ id, text: id }));
@@ -34,6 +35,23 @@ describe('choosing a game', () => {
 
   it('still works with a single game', () => {
     expect(chooseGame([games[0]!], progress('a', { a: 3 }), createRandom(4)).slug).toBe('a');
+  });
+});
+
+describe('surprises on a device that cannot do everything', () => {
+  const mixed: GameFacts[] = games.map((game, index) => ({ ...game, needs3d: index < 2 }));
+
+  it('never offers a 3D game without 3D graphics', () => {
+    const surprises = createSurprises(mixed, progress(null, {}), createRandom(6), () => false);
+    for (let i = 0; i < 100; i += 1) expect(['c', 'd', 'e']).toContain(surprises.next().slug);
+  });
+
+  it('does not come back to a game that did not start', () => {
+    const surprises = createSurprises(mixed, progress(null, {}), createRandom(7), () => true);
+    expect(surprises.giveUpOn(mixed[2]!)).toBe(true);
+    for (let i = 0; i < 100; i += 1) expect(surprises.next().slug).not.toBe('c');
+    for (const game of [mixed[0]!, mixed[1]!, mixed[3]!]) expect(surprises.giveUpOn(game)).toBe(true);
+    expect(surprises.giveUpOn(mixed[4]!)).toBe(false);
   });
 });
 

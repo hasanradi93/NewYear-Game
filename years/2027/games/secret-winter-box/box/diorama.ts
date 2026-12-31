@@ -73,7 +73,9 @@ export function createDiorama(context: GameContext, parts: Parts, events: FoxEve
         if (!node.visible) hidden.push(node);
         node.visible = true;
       });
-      await renderer.compileAsync(scene, camera);
+      // Only some browsers can compile beside the page. The others would complain about the question.
+      if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
+      else renderer.compile(scene, camera);
       renderer.render(scene, camera);
       for (const node of hidden) node.visible = false;
     },

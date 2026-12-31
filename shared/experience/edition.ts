@@ -14,6 +14,8 @@ export interface GameFacts {
   /** One short line that explains the whole game. */
   readonly howTo: string;
   readonly gesture: Gesture;
+  /** The game cannot run at all without 3D graphics. Such a game is never the surprise on a device without them. */
+  readonly needs3d?: boolean;
 }
 
 export interface EditionFacts {

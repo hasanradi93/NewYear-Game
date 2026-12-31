@@ -16,7 +16,8 @@ export function createLoop(update: (dt: number, elapsed: number) => void): Loop 
 
   const tick = (now: number): void => {
     if (!running) return;
-    const dt = Math.min((now - last) / 1000, MAX_STEP);
+    // The first picture can carry a time from just before the start, so a step is never negative.
+    const dt = Math.max(0, Math.min((now - last) / 1000, MAX_STEP));
     last = now;
     elapsed += dt;
     update(dt, elapsed);

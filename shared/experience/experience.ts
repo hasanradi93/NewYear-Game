@@ -14,11 +14,12 @@ import { detectQuality, prefersReducedMotion } from '../utilities/device';
 import { el } from '../utilities/dom';
 import { createRandom } from '../utilities/random';
 import { wait, whenIdle } from '../utilities/timing';
-import { chooseGame, chooseWish } from './chooser';
+import { chooseWish } from './chooser';
 import type { Edition, EditionGame } from './edition';
 import { createGameSession, type GameSession } from './game-session';
 import { createGreeting, type Greeting } from './greeting';
 import { createProgress } from './progress';
+import { createSurprises } from './surprises';
 
 /** The whole journey: letter, ticket, game, fireworks, wish. Every edition uses this same flow. */
 export function startExperience(edition: Edition): void {
@@ -31,12 +32,12 @@ export function startExperience(edition: Edition): void {
   const audio = createAudioEngine();
   const tracker = createTracker(edition.year);
   const slugs = edition.games.map((game) => game.slug);
+  const surprises = createSurprises(edition.games, progress, random);
   let names = readNames(window.location.hash);
   let snow: Snowfall | null = createSnowfall(app, quality, calm);
   let fireworks: Fireworks | null = null;
   let session: GameSession | null = null;
   let greeting: Greeting | null = null;
-  const unsupported = new Set<string>();
 
   app.append(el('p', { class: 'studio' }, brand.studio));
   document.addEventListener('visibilitychange', () => audio.setPaused(document.visibilityState === 'hidden'));
@@ -87,12 +88,11 @@ export function startExperience(edition: Edition): void {
 
   /** A very old phone may not run every game. Offer another one instead of an error. */
   const replaceBroken = (game: EditionGame, view: HTMLElement): void => {
-    unsupported.add(game.slug);
     view.remove();
     session?.destroy();
-    if (unsupported.size >= edition.games.length) return toast('Please check your connection and open the link again.');
+    if (!surprises.giveUpOn(game)) return toast('Please check your connection and open the link again.');
     toast('That game could not start here, so this is another surprise.');
-    const next = chooseGame(edition.games.filter((entry) => !unsupported.has(entry.slug)), progress, random, game.slug);
+    const next = surprises.next(game.slug);
     tracker.choose(next.slug, 'another');
     showTicket(next);
   };
@@ -127,12 +127,12 @@ export function startExperience(edition: Edition): void {
     card.root.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
     session?.destroy();
     session = null;
-    warmUp(chooseGame(edition.games, progress, random, game.slug));
+    warmUp(surprises.next(game.slug));
   };
 
   const again = (wanted: EditionGame | null, how: PlaySource): void => {
     const previous = progress.last;
-    const next = wanted ?? chooseGame(edition.games, progress, random, previous);
+    const next = wanted ?? surprises.next(previous);
     greeting?.destroy();
     greeting = null;
     session?.destroy();
@@ -147,7 +147,7 @@ export function startExperience(edition: Edition): void {
   };
 
   const direct = edition.games.find((game) => game.slug === app.dataset.game);
-  const first = direct ?? chooseGame(edition.games, progress, random);
+  const first = direct ?? surprises.next();
   const welcome = createWelcome(edition, names ?? nobody, sealArt, async () => {
     audio.unlock();
     audio.play('seal');

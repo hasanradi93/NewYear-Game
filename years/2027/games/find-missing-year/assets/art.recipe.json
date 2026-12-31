@@ -1,0 +1,4 @@
+[
+  { "from": "mice_art_card.png", "to": "years/2027/games/find-missing-year/assets/art.webp", "width": 1080, "height": 810, "quality": 80 },
+  { "from": "mice_art_wide.png", "to": "public/previews/2027/find-missing-year.jpg", "width": 1200, "height": 630, "quality": 84 }
+]

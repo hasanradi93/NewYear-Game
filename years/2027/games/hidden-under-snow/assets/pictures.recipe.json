@@ -1,0 +1,4 @@
+[
+  { "from": "snowman_bg.png", "to": "years/2027/games/hidden-under-snow/assets/morning.webp", "width": 1900, "quality": 80 },
+  { "from": "snowman_ground.png", "to": "years/2027/games/hidden-under-snow/assets/ground.webp", "width": 1000, "quality": 72 }
+]

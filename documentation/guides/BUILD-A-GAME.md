@@ -1,14 +1,16 @@
 # How to build a mini-game
 
-One game is one folder: `<year>/games/<slug>/`. It knows nothing about other games, the letter, the wish or the
+One game is one folder: `years/<year>/games/<slug>/`. It knows nothing about other games, the letter, the wish or the
 database. The platform gives it a [GameContext](../../shared/game-engine/contract.ts) and waits for `complete()`.
 
 ```
-<year>/games/<slug>/
+years/<year>/games/<slug>/
   index.ts        creates the game, connects the pieces, exports default CreateGame
-  *.ts            one job per file (world, player, rules, finale ...)
   assets/         only files used by this game: .webp .glb .json
+  story/          one folder per topic, one job per file: story/, player/, sky/, rendering/ ...
 ```
+
+Only `index.ts` lies loose in the folder of a game. Everything else has a subfolder with a name that says what is inside.
 
 ## The rules every game follows
 
@@ -23,12 +25,15 @@ database. The platform gives it a [GameContext](../../shared/game-engine/contrac
 9. `pause()` stops the loop and sounds, `resume()` continues, `destroy()` leaves nothing behind.
 10. All randomness that affects play comes from `context.random`, so `?seed=5` gives the same game again.
 11. `inspect()` returns what a test needs: `phase`, progress and the screen position of the next useful target.
-12. No text drawn inside the game except shapes that are part of the world (numbers, signs).
+12. A game that cannot run without WebGL gets `needs3d: true` in `years/<year>/configuration/manifest.ts`. Devices without 3D
+    graphics are then never surprised with it.
+13. No text drawn inside the game except shapes that are part of the world (numbers, signs).
 
 ## Size and speed
 
 - Game code at most 60 KB compressed (without three.js). Pictures and models together at most 700 KB.
 - 60 frames per second on a normal phone. Draw big pictures once to an offscreen canvas. No new objects per frame.
+- Loading happens while the letter is still closed. Work in portions of a few milliseconds (`createBreather`), so nothing freezes.
 - 3D: at most 80 draw calls and 150 000 triangles in view. Use `InstancedMesh` for anything that repeats.
 - No source file longer than 200 lines. Split by job, not by line count.
 
@@ -57,10 +62,10 @@ Blender is in `tools/vendor` (see [tools/README.md](../../tools/README.md)). Sce
 - **2D pictures with transparent background**: `kit/sprites.py` renders each object alone with the same light and scale,
   then `node tools/art/pack-sprites.mjs <recipe.json>` packs them into one `.webp` and a `.json` for `loadAtlas`.
 - **3D models**: `kit/export.py` joins, simplifies, paints soft shadows into the points and saves a `.glb`,
-  then `node tools/modeling/pack-models.mjs <year>/games/<slug>/assets car.glb` makes it small.
+  then `node tools/modeling/pack-models.mjs years/<year>/games/<slug>/assets car.glb` makes it small.
   Look at models with `node testing/tools/look-models.mjs <name> <model.glb>`.
 - **Backgrounds**: render once, then `node tools/art/publish.mjs <recipe.json>` crops and compresses.
-- Keep recipes in `<year>/games/<slug>/assets/*.recipe.json`.
+- Keep recipes in `years/<year>/games/<slug>/assets/*.recipe.json`.
 
 Every game also needs:
 

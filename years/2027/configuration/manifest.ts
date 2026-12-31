@@ -13,6 +13,7 @@ export const manifest = {
       teaser: 'A little red car, a snowy road and one very important gift. Can you get it home before midnight?',
       howTo: 'Slide left and right to steer. Catch the stars and drive the gift home.',
       gesture: 'steer',
+      needs3d: true,
     },
     {
       slug: 'hidden-under-snow',
@@ -20,6 +21,7 @@ export const manifest = {
       teaser: 'Last night’s storm buried everything he owns. Brush the snow away and bring the snowman back to life.',
       howTo: 'Rub the snow away with your finger and find the snowman’s five lost things.',
       gesture: 'wipe',
+      needs3d: true,
     },
     {
       slug: 'find-missing-year',
@@ -34,6 +36,7 @@ export const manifest = {
       teaser: 'Deep in the forest there is a box nobody has opened. Turn the paths and lead the little fox to it.',
       howTo: 'Tap the tiles to turn them. Build a road from the fox to the gift.',
       gesture: 'turn',
+      needs3d: true,
     },
     {
       slug: 'magical-wish',

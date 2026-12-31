@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { siteUrl } from '../../shared/configuration/brand';
 import { expect, games, test } from './support';
 
@@ -19,7 +18,6 @@ for (const { path, title, preview } of editionPages) {
     expect(await meta('og:url')).toBe(siteUrl + path);
     const picture = (await meta('og:image')) ?? '';
     expect(picture).toBe(`${siteUrl}previews/2027/${preview}.jpg`);
-    test.skip(!existsSync(`public/previews/2027/${preview}.jpg`), 'this picture is still being made');
     const file = await request.get(picture.replace(siteUrl, ''));
     expect(file.ok()).toBe(true);
     expect((await file.body()).length).toBeLessThan(300_000);

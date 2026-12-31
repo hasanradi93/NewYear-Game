@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { startGame, waitForCard } from '../tools/journey.mjs';
 import { expect, games, latest, test } from './support';
@@ -7,11 +6,18 @@ interface Player {
   play(page: Page): Promise<void>;
 }
 
+/** The Firefox of the test computers has no 3D graphics. What happens then is tested in without-3d.spec.ts. */
+const needs = async (page: Page, game: (typeof games)[number]): Promise<void> => {
+  if (!('needs3d' in game)) return;
+  const able = await page.evaluate(() => document.createElement('canvas').getContext('webgl2') !== null);
+  test.skip(!able, 'this browser has no 3D graphics');
+};
+
 const steps = (page: Page) => page.evaluate(() => (window as unknown as { __game?: { inspect(): object } }).__game?.inspect());
 
 for (const [index, game] of games.entries()) {
   test(`${game.title} can be played to the end and gives a wish`, async ({ page, visit }) => {
-    test.skip(!existsSync(`testing/players/${game.slug}.mjs`), 'this game is still being built');
+    await needs(page, game);
     await page.goto(`2027/${game.slug}/?qa=1&seed=${index + 11}`);
     await startGame(page);
     const player = (await import(`../players/${game.slug}.mjs`)) as Player;
@@ -26,6 +32,7 @@ for (const [index, game] of games.entries()) {
   });
 
   test(`${game.title} pauses for help and goes on`, async ({ page }) => {
+    await needs(page, game);
     await page.goto(`2027/${game.slug}/?qa=1&seed=3&quality=low`);
     await startGame(page);
     await page.waitForTimeout(1200);
