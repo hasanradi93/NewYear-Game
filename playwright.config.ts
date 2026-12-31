@@ -28,5 +28,5 @@ export default defineConfig({
   ],
   webServer: site.startsWith('https')
     ? undefined
-    : { command: 'npm run build && npm run preview', url: site, reuseExistingServer: true, timeout: 90_000 },
+    : { command: 'npm run build && npm run preview -- --host 127.0.0.1', url: site, reuseExistingServer: true, timeout: 90_000 },
 });

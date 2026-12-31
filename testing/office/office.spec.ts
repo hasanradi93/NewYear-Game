@@ -9,7 +9,7 @@ async function enter(page: Page, email = 'owner@example.com'): Promise<void> {
 }
 
 const tile = (page: Page, label: string) => page.locator('.tile', { hasText: label });
-const count = async (page: Page, label: string): Promise<number> => Number((await tile(page, label).textContent())?.replace(label, '').match(/[\d,.]+/)?.[0].replace(/,/g, ''));
+const count = async (page: Page, label: string): Promise<number> => Number((await tile(page, label).locator('dd').first().textContent())?.replace(/,/g, ''));
 
 test('the owner sees every invented visit', async ({ page }) => {
   await enter(page);
