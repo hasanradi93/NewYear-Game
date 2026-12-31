@@ -37,7 +37,7 @@ company learns who visits.
 | --- | --- | --- |
 | Blender 4.5.9 | GPL | Pictures made with Blender belong to their maker |
 | ffmpeg | LGPL/GPL | Builds the clip |
-| Vite, Vitest, TypeScript, Playwright, axe-core, sharp, glTF Transform, meshoptimizer, jsdom | MIT, Apache 2.0, MPL 2.0 | Building and testing |
+| Vite, Vitest, TypeScript, Playwright, axe-core, sharp, glTF Transform, meshoptimizer | MIT, Apache 2.0, MPL 2.0 | Building and testing |
 
 `tools/downloads/fetch-vendor.mjs --packs` can also download three free model packs for future years: *Ultimate Animated Animals* by
 Quaternius, *City Builder Bits* by Kay Lousberg and *Holiday Kit* by Kenney. All three are CC0 (public domain). **The 2027 edition
