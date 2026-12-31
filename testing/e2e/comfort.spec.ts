@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { press, skipToCard, startGame } from '../tools/journey.mjs';
+import { openLetter, press, skipToCard, startGame } from '../tools/journey.mjs';
 import { expect, latest, test } from './support';
 
 /** WCAG 2.1 A and AA rules, checked by axe. */
@@ -13,9 +13,8 @@ test('every step is accessible', async ({ page }) => {
   await page.goto('2027/magical-wish/?qa=1&quality=low');
   await page.waitForTimeout(1500);
   await expectComfortable(page, 'letter');
-  await press(page, '.seal');
-  await page.waitForSelector('.ticket__play');
-  await page.waitForTimeout(1200);
+  await openLetter(page);
+  await page.waitForTimeout(700);
   await expectComfortable(page, 'ticket');
   await press(page, '.ticket__play');
   await page.waitForSelector('.app[data-stage="playing"]');
@@ -86,9 +85,8 @@ for (const [name, viewport] of [['small phone', { width: 320, height: 568 }], ['
     const wide = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     await expect(page.locator('.seal')).toBeInViewport({ ratio: 1 });
     expect(await wide()).toBeLessThanOrEqual(0);
-    await press(page, '.seal');
-    await page.waitForSelector('.ticket__play');
-    await page.waitForTimeout(900);
+    await openLetter(page);
+    await page.waitForTimeout(500);
     await expect(page.locator('.ticket__play')).toBeInViewport({ ratio: 1 });
     await press(page, '.ticket__play');
     await page.waitForSelector('.app[data-stage="playing"]');

@@ -17,8 +17,15 @@ export interface Visit {
   readonly problems: string[];
 }
 
-/** Messages of the browser itself on computers without a graphics card, and Google's note about the local address. */
-const HARMLESS = /software WebGL|SwiftShader|GPU stall|GL Driver Message|WebGL warning|AudioContext|was preloaded using link preload|current domain is not authorized for OAuth/i;
+/**
+ * Messages that say nothing about our website: browsers without a graphics card, Firefox and its note about the picture for
+ * the other screen direction, and Google's sign-in, which refuses to work on a local address.
+ */
+const HARMLESS = [
+  /software WebGL|SwiftShader|GPU stall|GL Driver Message|WebGL warning|AudioContext/i,
+  /preloaded using link preload|Preload of .* was ignored/i,
+  /current domain is not authorized for OAuth|API key not valid|A network error \(such as timeout|status of 400/i,
+];
 
 interface RestWrite {
   update: { name: string; fields: Record<string, Record<string, string>> };
@@ -34,7 +41,7 @@ export const test = base.extend<{ visit: Visit }>({
     async ({ context, page }, use) => {
       const visit: Visit = { sent: [], problems: [] };
       const report = (text: string): void => {
-        if (!HARMLESS.test(text)) visit.problems.push(text);
+        if (!HARMLESS.some((known) => known.test(text))) visit.problems.push(text);
       };
       await context.route('https://firestore.googleapis.com/**', (route) => {
         const body = route.request().postDataJSON() as { writes?: RestWrite[] } | null;

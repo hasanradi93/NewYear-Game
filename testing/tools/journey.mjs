@@ -6,11 +6,18 @@ export async function press(page, selector) {
   await page.locator(selector).first().click({ force: true });
 }
 
-/** Break the seal and press Play. Resolves when the game is running. */
-export async function startGame(page) {
+/** Break the seal. The letter first flies in, and nobody taps it before it has arrived. */
+export async function openLetter(page) {
+  await page.waitForSelector('.seal');
+  await page.waitForTimeout(1300);
   await press(page, '.seal');
   await page.waitForSelector('.ticket__play');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
+}
+
+/** Break the seal and press Play. Resolves when the game is running. */
+export async function startGame(page) {
+  await openLetter(page);
   await press(page, '.ticket__play');
   await page.waitForSelector('.app[data-stage="playing"]', { timeout: 30000 });
 }

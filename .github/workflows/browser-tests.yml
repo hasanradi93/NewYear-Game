@@ -45,6 +45,7 @@ jobs:
       - run: npx playwright test --project=${{ matrix.browser }}
         env:
           NYG_SITE: ${{ inputs.site }}
+          VITE_FIREBASE_WEB_KEY: ${{ secrets.FIREBASE_WEB_KEY }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
