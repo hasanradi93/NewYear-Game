@@ -1,0 +1,8 @@
+[
+  { "prefix": "stars_portrait_moon", "to": "years/2027/games/magical-wish/assets/portrait-moon", "width": 1000, "quality": 86 },
+  { "prefix": "stars_portrait_fire", "to": "years/2027/games/magical-wish/assets/portrait-fire", "width": 500, "quality": 74, "sizes": { "scene": 0.5 } },
+  { "prefix": "stars_portrait_aurora", "to": "years/2027/games/magical-wish/assets/portrait-aurora", "width": 500, "quality": 74, "sizes": { "scene": 0.5 } },
+  { "prefix": "stars_landscape_moon", "to": "years/2027/games/magical-wish/assets/landscape-moon", "width": 1800, "quality": 86 },
+  { "prefix": "stars_landscape_fire", "to": "years/2027/games/magical-wish/assets/landscape-fire", "width": 900, "quality": 74, "sizes": { "scene": 0.5 } },
+  { "prefix": "stars_landscape_aurora", "to": "years/2027/games/magical-wish/assets/landscape-aurora", "width": 900, "quality": 74, "sizes": { "scene": 0.5 } }
+]

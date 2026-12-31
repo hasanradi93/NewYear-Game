@@ -19,9 +19,6 @@ import { createWorld, type World } from '../drawing/world';
 /** How many flakes and specks a phone can show without effort. */
 const PLENTY = { high: { flakes: 230, specks: 220 }, medium: { flakes: 150, specks: 150 }, low: { flakes: 60, specks: 80 } } as const;
 
-/** Longer frames count only this much (seconds), so a short stop while loading does not lower the resolution for the whole game. */
-const HICCUP = 0.032;
-
 /** Everything one can see: the box on its velvet, the garden, the fox and the gift. */
 export interface Diorama {
   readonly stage: ThreeStage;
@@ -102,7 +99,7 @@ export function createDiorama(context: GameContext, parts: Parts, events: FoxEve
       snow.amount.value = self.snowing;
       pools.end();
       sprites.end();
-      stage.render(Math.min(dt, HICCUP));
+      stage.render(dt);
     },
     destroy() {
       world.destroy();

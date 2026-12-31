@@ -16,7 +16,7 @@ from models import box_paint
 
 SHADE = (0.30, 0.34, 0.62)
 STEP = 20
-"""alpha = kind * STEP / 255, see years/2027/games/secret-winter-box/toy-material.ts"""
+"""alpha = kind * STEP / 255, see years/2027/games/secret-winter-box/drawing/toy-material.ts"""
 UNSHADED = {box_paint.KINDS.index(name) for name in ('lamp', 'glow')}
 
 

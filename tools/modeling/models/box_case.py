@@ -1,7 +1,7 @@
 """The precious box itself: walnut walls with mouldings, brass corners, a carved front and a lid.
 
 It is built for a garden of four by four tiles. The game stretches the plain middle of every wall, so corners,
-lock and carvings keep their shape while the box grows. See `stretch` in the game's toy-material.ts.
+lock and carvings keep their shape while the box grows. See `stretch` in the game's drawing/toy-material.ts.
 """
 import math
 

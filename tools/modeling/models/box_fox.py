@@ -1,6 +1,6 @@
 """The little fox: a chubby clay toy made of a few pieces, so the game can move every one of them.
 
-It looks to -Y and stands on z = 0. SPOTS are the joints; the game uses the same numbers in fox-body.ts.
+It looks to -Y and stands on z = 0. SPOTS are the joints; the game uses the same numbers in fox/fox-body.ts.
 """
 import math
 
