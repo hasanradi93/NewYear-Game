@@ -16,7 +16,7 @@
 
 - [ ] The owner checks once that the user list in the Firebase console shows nobody else
 - [ ] The owner tests once, then the test visits of 31 December are deleted: `node backend/provision/clear-visits.mjs 2027 2026-12-31T20:00`
-      counts them, `--delete` deletes them. Real visits from after 8:00 pm stay
+      counts them, `--delete` deletes them, also later visits of the same phones and computers. All other visits stay
 - [ ] A try with a real iPhone and a real Android phone, opened inside WhatsApp and Instagram, with sound
 
 Done: the owner played the game and opened the dashboard (31 December). Five games, music, three stories, three independent reviews with all fixes, speed measured on the published website ([reports](../reviews/README.md)).

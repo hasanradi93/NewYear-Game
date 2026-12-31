@@ -60,7 +60,11 @@
 
 - The rules refuse two changes of one play within 0.4 seconds. The website waits 0.45 seconds between two saves.
 - Quotas start again at midnight in California, 10:00 in Beirut.
-- `?qa=1` marks test visits. The dashboard hides them.
+- `?qa=1` marks test visits, and so does every browser that is driven by a program (`navigator.webdriver`). The dashboard hides them.
+- The browser tests answer all records themselves, but Firefox and the engine of the iPhone send the last one while the page closes
+  (`keepalive`), and Playwright cannot catch that. About 30 marked records per run reach the real database.
+- Deleting test visits: `backend/provision/clear-visits.mjs` knows the phones and computers that were there before the start, so the owner
+  can test later too. First without `--delete`, then ask the owner.
 
 ## Pictures
 
@@ -68,6 +72,10 @@
 - A mouse of `models/mice/mouse.py` keeps its head in a second group. Collect all new objects, as `scenes/clip/finale.py` does.
 - Moving a flat picture by its depth map (`years/2027/marketing/clip/painting/backdrop.ts`): the depth map must be saved without loss and read
   without smoothing, otherwise all outlines fray. Zoom into hats and ears before you publish a clip.
+- A clip is painted without the graphics card (`making/make-clip.mjs`). On a busy computer the card lost pictures, and the film got a black moment.
+  Look at every finished video: 450 pictures, none of them black, less than 16 MB.
+- Hundreds of filmed pictures loaded at once crash the browser. `clip/painting/film.ts` loads them one by one.
+- While a game is filmed, the clock of the page stands still. On a busy computer it stops too late, so `making/filming/camera.mjs` tries again.
 - `ffmpeg` in a script needs `-nostdin`, or it waits for the keyboard forever.
 - After changes in `tools/modeling/kit` or `models`: `bash tools/modeling/render.sh 2027/checks/load_all` loads all scenes in ten seconds and names the
   broken ones. Do it for every year.

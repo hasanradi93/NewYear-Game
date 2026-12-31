@@ -117,7 +117,11 @@ away from people who are playing.
 ## 13. The evening, from 19:25
 
 - The owner wanted three stories for the evening (8:00, 9:30 and 11:00 pm). The clip got room for several stories, see
-  [the guide of the clip](../../years/2027/marketing/README.md).
+  [the guide of the clip](../../years/2027/marketing/README.md). Two helpers built stories 2 and 3 at the same time; both were finished at 20:40. Proof that
+  story 1 stayed the same: fingerprints of 16 pictures before and after.
+- 20:31: a look into the database showed that Firefox on the computers of GitHub had been counted as a visitor all day. Since then every
+  browser that is driven by a program counts as a test, and a script deletes test visits without touching real ones.
+- 20:42 to 20:52: everything tested on a separate branch in all browsers, then published (`3e46987`).
 - The owner asked whether another Claude would understand next year what is common. That was tried out with a real small 2028
   ([trial](trial-of-2028.md)), the gaps were closed, and everything that lived only on one computer or in one conversation came into this
   repository: this folder, [the memory](../../.memories/README.md), [CLAUDE.md](../../CLAUDE.md) and `npm run setup`.

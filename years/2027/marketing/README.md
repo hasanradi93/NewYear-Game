@@ -10,9 +10,13 @@ Three little films of fifteen seconds for Instagram stories, WhatsApp status and
 
 | Ending | For |
 | --- | --- |
-| `.mp4` | Stories and status, 1080 × 1920, with music, less than 16 MB because WhatsApp on a computer refuses more |
+| `.mp4` | Stories and status, 1080 × 1920, with music, less than 16 MB. WhatsApp allows 64 MB, but a small file is quickly sent and saved |
 | `.gif` | Chats and places without video, no sound, smaller picture |
 | `.png` | A still picture, 1080 × 1920 |
+
+**From the phone:** open one of these links there, and the video is saved in full quality:
+[story 1](https://github.com/hasanradi93/NewYear-Game/raw/main/years/2027/marketing/ready-to-share/happy-new-year-2027.mp4), [story 2](https://github.com/hasanradi93/NewYear-Game/raw/main/years/2027/marketing/ready-to-share/happy-new-year-2027-story-2.mp4), [story 3](https://github.com/hasanradi93/NewYear-Game/raw/main/years/2027/marketing/ready-to-share/happy-new-year-2027-story-3.mp4).
+Sending it to yourself in WhatsApp makes it worse.
 
 ## Share a story on Instagram
 

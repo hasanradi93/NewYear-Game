@@ -19,7 +19,7 @@ const PAGE = `http://127.0.0.1:5270/NewYear-Game/years/2027/marketing/clip/index
 const FOLDER = 'years/2027/marketing/ready-to-share';
 const NAME = `${FOLDER}/${FILES[story]}`;
 const RATE = 30;
-/** Never more than this many bits per second, so 15 seconds stay below 16 MB. WhatsApp on a computer refuses bigger videos. */
+/** Never more than this many bits per second, so 15 seconds stay below 16 MB and are quickly sent and saved. */
 const MOST = '7500k';
 /** Small enough to send in a chat: about 12 MB. */
 const GIF = { width: 432, rate: 10, colours: 192 };

@@ -12,7 +12,7 @@ export interface SentWrite {
 }
 
 export interface Visit {
-  /** Everything the website sent to the database. It is answered here, so tests never fill the real one. */
+  /** Everything the website sent to the database. It is answered here. Only the last words of a closing page can slip through, marked as a test. */
   readonly sent: SentWrite[];
   /** Errors and warnings of the page. A test fails when there are any at the end. */
   readonly problems: string[];
