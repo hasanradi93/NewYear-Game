@@ -66,6 +66,9 @@ jobs:
           # Browsers need this key, so it is not a password. It only works on our own website.
           # As a secret it stays out of the repository and out of the public build logs.
           VITE_FIREBASE_WEB_KEY: ${{ secrets.FIREBASE_WEB_KEY }}
+      - name: Keep the files of earlier versions for people who are playing right now
+        if: github.ref == 'refs/heads/main'
+        run: node tools/publishing/keep-older-files.ts dist
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
