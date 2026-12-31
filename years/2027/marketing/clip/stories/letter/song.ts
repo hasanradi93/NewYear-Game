@@ -1,5 +1,5 @@
 import type { Score } from '@shared/audio/score';
-import { BEATS, BPM } from '../timeline';
+import { BEATS, BPM } from './plan';
 
 /** Fifteen seconds: a quiet music box, a cheerful ride through the games, and the first line of Auld Lang Syne. */
 export const clipSong: Score = {

@@ -1,7 +1,7 @@
 import { createRandom } from '@shared/utilities/random';
 import { TAU } from '@shared/utilities/math';
 import { glow, part, type Ctx } from './paint';
-import { beat, START } from '../timeline';
+import { beats } from '../timeline';
 
 interface Burst {
   /** Seconds after the finale begins. */
@@ -13,6 +13,7 @@ interface Burst {
   shape?: 'ball' | 'heart' | 'star';
 }
 
+const beat = beats(96);
 const GOLD = '255, 186, 66';
 const RED = '255, 74, 66';
 const MINT = '64, 226, 150';
@@ -79,11 +80,11 @@ function drawBurst(ctx: Ctx, burst: Burst, age: number, seed: number): void {
   ctx.restore();
 }
 
-/** `t` is the time of the clip. Returns how brightly the sky lights up the snow, 0 to 1. */
-export function drawFireworks(ctx: Ctx, t: number): number {
+/** `since` is the time since the first burst, in seconds. Returns how brightly the sky lights up the snow, 0 to 1. */
+export function drawFireworks(ctx: Ctx, since: number): number {
   let light = 0;
   BURSTS.forEach((burst, index) => {
-    const age = t - START.finale - burst.at;
+    const age = since - burst.at;
     if (age >= 0 && age < LIFE) {
       drawBurst(ctx, burst, age, 500 + index);
       light = Math.max(light, Math.exp(-age * 3.4));

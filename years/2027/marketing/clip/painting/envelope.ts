@@ -1,14 +1,20 @@
-import { easeIn, easeInOut, easeOut } from '@shared/animations/easing';
+import { easeIn } from '@shared/animations/easing';
 import { PAPER } from '@shared/components/envelope';
-import { lerp } from '@shared/utilities/math';
-import { COLOUR, glow, part, spring, type Ctx } from '../painting/paint';
-import { START, WIDTH } from '../timeline';
+import { COLOUR, part, type Ctx } from './paint';
 
-const SCALE = 2.6;
-const PLACE = { x: WIDTH / 2, y: 868 };
-/** Seconds after the seal has cracked. */
-const FLAP = [0.12, 0.44] as const;
-const SLIDE = [0.24, 0.64] as const;
+/** The letter of the website, drawn around its middle. It is 300 wide and 200 high: use `ctx.scale` for its size. */
+export interface Envelope {
+  /** The words on its front. */
+  name: string;
+  /** How far the flap is open, 0 to 1. */
+  open?: number;
+  /** How far the sheet has come out, 0 to 1. */
+  slide?: number;
+  /** Seconds since the seal broke. Below 0 it is whole. */
+  broken?: number;
+  /** The seal grows by this part, to say "press me". */
+  pulse?: number;
+}
 
 const shapes = {
   back: new Path2D(PAPER.back),
@@ -18,6 +24,9 @@ const shapes = {
   edge: new Path2D(PAPER.lowerEdge),
   stripes: PAPER.stripes.map((d) => new Path2D(d)),
 };
+/** The wax seal is one picture, cut along this crack. */
+const CRACK = [[54, 0], [44, 24], [58, 47], [42, 70], [53, 100]] as const;
+const SEAL = 92;
 
 function paper(ctx: Ctx, path: Path2D, colour: string, outline = true): void {
   ctx.fillStyle = colour;
@@ -57,47 +66,29 @@ function drawSheet(ctx: Ctx, slide: number): void {
   ctx.restore();
 }
 
-/** The wax seal is one picture, cut along a crack. */
-function drawSeal(ctx: Ctx, seal: HTMLImageElement, t: number): void {
-  const age = t - START.seal;
-  const call = Math.sin(part(t, 1.15, 1.6) * Math.PI) * 0.13 + Math.sin(part(t, 1.66, START.seal) * Math.PI * 0.5) * -0.12;
-  const crack = [[54, 0], [44, 24], [58, 47], [42, 70], [53, 100]] as const;
-  const size = 92;
-  if (age > 0.6) return;
+function drawSeal(ctx: Ctx, seal: HTMLImageElement, broken: number, pulse: number): void {
+  if (broken > 0.6) return;
+  const fall = Math.max(0, broken);
   for (const side of [-1, 1] as const) {
-    const fall = Math.max(0, age);
     ctx.save();
     ctx.translate(150 + side * fall * 105, 106 + 330 * fall * fall - fall * 34);
     ctx.rotate(side * fall * 2);
-    ctx.scale(1 + call, 1 + call);
-    ctx.globalAlpha = 1 - easeIn(part(age, 0.2, 0.6));
+    ctx.scale(1 + pulse, 1 + pulse);
+    ctx.globalAlpha = 1 - easeIn(part(broken, 0.2, 0.6));
     ctx.beginPath();
-    crack.forEach(([x, y], index) => ctx[index ? 'lineTo' : 'moveTo']((x / 100 - 0.5) * size, (y / 100 - 0.5) * size));
-    ctx.lineTo((side * size) / 2, size / 2);
-    ctx.lineTo((side * size) / 2, -size / 2);
+    CRACK.forEach(([x, y], index) => ctx[index ? 'lineTo' : 'moveTo']((x / 100 - 0.5) * SEAL, (y / 100 - 0.5) * SEAL));
+    ctx.lineTo((side * SEAL) / 2, SEAL / 2);
+    ctx.lineTo((side * SEAL) / 2, -SEAL / 2);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(seal, -size / 2, -size / 2, size, size);
+    ctx.drawImage(seal, -SEAL / 2, -SEAL / 2, SEAL, SEAL);
     ctx.restore();
   }
 }
 
-/** The letter falls out of the sky, waits, breaks open and shines. */
-export function drawLetter(ctx: Ctx, t: number, seal: HTMLImageElement): void {
-  const land = spring(t + 0.1, 8.5, 0.5);
-  const age = t - START.seal;
-  const open = easeInOut(part(age, ...FLAP));
-  const slide = easeOut(part(age, ...SLIDE));
-  const float = Math.sin(t * 2.4) * 7;
-  const jolt = age > 0 ? Math.exp(-age * 9) * Math.sin(age * 46) * 9 : 0;
-
+export function drawEnvelope(ctx: Ctx, seal: HTMLImageElement, { name, open = 0, slide = 0, broken = -1, pulse = 0 }: Envelope): void {
   ctx.save();
-  ctx.translate(PLACE.x + jolt, lerp(40, PLACE.y, land) + float);
-  ctx.rotate(lerp(-0.5, 0.012, land) + Math.sin(t * 1.7) * 0.012);
-  const zoom = SCALE * (1 + 0.05 * easeInOut(part(age, 0.1, 0.6)));
-  ctx.scale(zoom, zoom);
   ctx.translate(-150, -100);
-
   ctx.save();
   ctx.shadowColor = 'rgba(7, 12, 34, 0.55)';
   ctx.shadowBlur = 60;
@@ -123,11 +114,8 @@ export function drawLetter(ctx: Ctx, t: number, seal: HTMLImageElement): void {
   ctx.fillStyle = COLOUR.ink;
   ctx.textAlign = 'center';
   ctx.font = "600 23px 'Sansita Swashed'";
-  ctx.fillText('For you', 150, 179);
+  ctx.fillText(name, 150, 179);
   if (open <= 0.5) drawFlap(ctx, open);
-  drawSeal(ctx, seal, t);
+  drawSeal(ctx, seal, broken, pulse);
   ctx.restore();
-
-  const shine = easeIn(part(age, 0.16, 0.62));
-  glow(ctx, PLACE.x, PLACE.y - 190, 300 + shine * 1500, '255, 222, 150', shine);
 }

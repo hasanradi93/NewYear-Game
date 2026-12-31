@@ -1,7 +1,8 @@
 import { easeIn } from '@shared/animations/easing';
 import { lerp } from '@shared/utilities/math';
-import { COLOUR, part, rounded, spring, type Ctx } from '../painting/paint';
-import { beat, GAME_BEATS, START, WIDTH } from '../timeline';
+import { COLOUR, part, rounded, spring, type Ctx } from '../../painting/paint';
+import { WIDTH } from '../../timeline';
+import { beat, GAME_BEATS, START } from './plan';
 
 export interface GameStrip {
   title: string;

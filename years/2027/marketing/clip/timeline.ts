@@ -1,17 +1,11 @@
-/** The clip in numbers: 24 beats at 96 beats per minute are exactly 15 seconds. */
+/** What all stories of the year share: their size, their length, and the places where a story app puts its own things. */
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
-export const BPM = 96;
-export const BEATS = 24;
+/** Story apps cut longer films into pieces. */
+export const SECONDS = 15;
 
-export const beat = (count: number): number => (count * 60) / BPM;
-export const SECONDS = beat(BEATS);
-
-/** When each part starts, in seconds. */
-export const START = { letter: 0, seal: beat(3), games: beat(4), wish: beat(14), finale: beat(16), end: SECONDS } as const;
-
-/** Every game is shown for two beats. */
-export const GAME_BEATS = 2;
+/** Turns beats of the music into seconds. In every story the pictures change on a beat. */
+export const beats = (bpm: number) => (count: number): number => (count * 60) / bpm;
 
 /**
  * Story apps cover the top and the bottom of the picture. Words stay between these lines, and the area for the

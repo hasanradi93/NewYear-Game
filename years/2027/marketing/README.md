@@ -1,49 +1,61 @@
-# The clip of 2027
+# The stories of 2027
 
-Fifteen seconds for Instagram stories, WhatsApp status and Facebook stories.
+Three little films of fifteen seconds for Instagram stories, WhatsApp status and Facebook stories. Every story shows the game from another side.
 
-| File in `ready-to-share/` | For |
+| Post it | File in `ready-to-share/` | What it shows |
+| --- | --- | --- |
+| 8:00 pm | `happy-new-year-2027` | A letter falls out of the sky: five little games and a wish |
+| 9:30 pm | `happy-new-year-2027-story-2` | Mice steal the year from the clock tower. Who finds it before midnight? |
+| 11:00 pm | `happy-new-year-2027-story-3` | Who are you thinking of? Send a wish with their name |
+
+| Ending | For |
 | --- | --- |
-| `happy-new-year-2027.mp4` | Stories and status, 1080 × 1920, with music |
-| `happy-new-year-2027.gif` | Chats and places without video, no sound, smaller picture |
-| `happy-new-year-2027.png` | A still picture, 1080 × 1920 |
+| `.mp4` | Stories and status, 1080 × 1920, with music, less than 16 MB because WhatsApp on a computer refuses more |
+| `.gif` | Chats and places without video, no sound, smaller picture |
+| `.png` | A still picture, 1080 × 1920 |
 
-## Share it on Instagram
+## Share a story on Instagram
 
 1. New story → choose the MP4.
 2. Add the **Link** sticker with `https://hasanradi93.github.io/NewYear-Game/2027/`
-3. Put the sticker on the empty snow below the friends on the log. This place stays free in the whole clip.
+3. Put the sticker on the empty snow in the lower part. This place stays free in the whole film. In story 2 it lies between "Now it's your turn!" and
+   the name, in story 3 above "Send yours before midnight."
 
 In a WhatsApp status, write the link as the caption. A caption link can be pressed.
 
 A post in a channel or a chat works best with the link alone: WhatsApp then shows our picture by itself.
 
-## Change it
+## Change a story
 
-The clip is a small program, so every word and every second can be changed.
+Every story is a small program, so every word and every second can be changed. The stories are called `letter`, `thieves` and `names`.
 
 ```bash
-npm run dev                                 # leave it running
-node years/2027/marketing/making/record-games.mjs --look   # one picture per second of every game, to choose a moment
-node years/2027/marketing/making/record-games.mjs          # films these moments of the real games
-node years/2027/marketing/making/make-clip.mjs             # builds the three files, about 3 minutes
+npm run dev                                                         # leave it running
+node years/2027/marketing/making/record-games.mjs thieves           # films the real games for this story, once on every computer
+node years/2027/marketing/making/make-clip.mjs thieves              # builds the three files, 5 to 12 minutes
+node years/2027/marketing/making/record-games.mjs letter --look     # one picture per second of every game, to choose a moment
 ```
 
-The moments, and how close the camera comes, are in the list `SCENES` of `record-games.mjs`.
-
-To watch it without building: open <http://127.0.0.1:5270/NewYear-Game/years/2027/marketing/clip/index.html> and press the picture.
+To watch a story without building it: open <http://127.0.0.1:5270/NewYear-Game/years/2027/marketing/clip/index.html?story=thieves> and press the picture.
 
 | In `clip/` | What it does |
 | --- | --- |
-| `timeline.ts` | Length, tempo, when each part begins, safe areas |
-| `clip.ts` | Puts the parts in order. The words are here |
-| `scenes/` | The four scenes: letter, photos of the games, wish, finale |
-| `painting/` | Pieces that several scenes use. `backdrop.ts` moves the last picture like a camera, with the help of its depth map |
-| `sound/` | The music and the sounds, on the same beats as the pictures |
+| `stories/<story>/` | One folder for every story. `plan.ts` says when each part begins, `story.ts` puts the parts in order and holds the words, `song.ts` is the music, `sounds.ts` the other sounds |
+| `scenes/` | Scenes that several stories use: the wish card and the finale with fireworks |
+| `painting/` | Smaller pieces: words, snow, the envelope, fireworks, light, the filmed games (`film.ts`). `backdrop.ts` moves a still picture like a camera, with the help of its depth map |
+| `sound/` | Mixes the music and the sounds |
+| `assets/` | Pictures made with Blender. `pictures.recipe.json` says where they come from |
+| `timeline.ts` | Size, length, and the areas that a story app covers |
 
-The last picture is a Blender scene: `years/2027/modeling/scenes/clip/finale.py`.
+| In `making/` | What it does |
+| --- | --- |
+| `record-games.mjs`, `filming/` | Plays the real games in a browser and films them picture by picture. Every story has its list of scenes |
+| `make-clip.mjs` | Draws every picture of a story and builds the video, the GIF and the still picture |
+
+The friends around the golden year are a Blender scene: `years/2027/modeling/scenes/clip/finale.py`. The large mouse, the sign and the
+golden numbers come from `bash tools/modeling/render.sh 2027/mice/sprites only=n2,n0,n7,sign,mouse_giggle ppu=440 prefix=bigmice`.
 
 ## Next year
 
-Copy this folder to `years/2028/marketing/`, change the edition in `clip.ts`, the words and the scenes. Keep `timeline.ts`: the safe areas of
-the story apps rarely change.
+Copy this folder to `years/2028/marketing/`. Keep `timeline.ts`, `painting/`, `scenes/`, `sound/` and `making/`: they work for every year.
+Then write new stories in `clip/stories/` and new lists in `making/filming/`.

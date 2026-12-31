@@ -1,5 +1,10 @@
 [
   { "from": "welcome_final.png", "to": "years/2027/marketing/clip/assets/welcome.webp", "crop": [0.289, 0, 0.422, 1], "width": 844, "quality": 86 },
   { "from": "clip_clip.png", "to": "years/2027/marketing/clip/assets/finale.webp", "width": 1188, "quality": 95 },
-  { "from": "clip_clip_depth_0001.png", "to": "years/2027/marketing/clip/assets/finale-depth.webp", "width": 1188, "lossless": true }
+  { "from": "clip_clip_depth_0001.png", "to": "years/2027/marketing/clip/assets/finale-depth.webp", "width": 1188, "lossless": true },
+  { "from": "bigmice_n2.png", "to": "years/2027/marketing/clip/assets/two.webp", "quality": 88 },
+  { "from": "bigmice_n0.png", "to": "years/2027/marketing/clip/assets/zero.webp", "quality": 88 },
+  { "from": "bigmice_n7.png", "to": "years/2027/marketing/clip/assets/seven.webp", "quality": 88 },
+  { "from": "bigmice_sign.png", "to": "years/2027/marketing/clip/assets/sign.webp", "trim": true, "quality": 88 },
+  { "from": "bigmice_mouse_giggle.png", "to": "years/2027/marketing/clip/assets/mouse-giggle.webp", "trim": true, "quality": 88 }
 ]
