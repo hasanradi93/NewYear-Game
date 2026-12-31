@@ -2,6 +2,7 @@ import type { Edition } from '../experience/edition';
 import type { Names } from '../sharing/links';
 import { el } from '../utilities/dom';
 import { createEnvelope, type Envelope } from './envelope';
+import { finePrint } from './fine-print';
 
 export interface Welcome {
   readonly root: HTMLElement;
@@ -35,6 +36,7 @@ export function createWelcome(edition: Edition, names: Names, sealArt: string, o
     { class: 'view welcome' },
     el('div', { class: 'welcome__words' }, el('h1', {}, names.to ? el('span', { class: 'welcome__name' }, `${names.to},`) : null, headline), clock),
     el('div', { class: 'welcome__letter' }, envelope.root, el('p', { class: 'welcome__prompt', 'aria-hidden': 'true' }, 'Tap the seal to open')),
+    finePrint(),
   );
   return {
     root,

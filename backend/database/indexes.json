@@ -1,0 +1,5 @@
+{ "indexes": [], "fieldOverrides": [
+  { "collectionGroup": "plays", "fieldPath": "log", "indexes": [] },
+  { "collectionGroup": "comments", "fieldPath": "text", "indexes": [] },
+  { "collectionGroup": "archives", "fieldPath": "summary", "indexes": [] }
+] }

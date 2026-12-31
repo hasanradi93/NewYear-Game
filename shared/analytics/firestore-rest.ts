@@ -13,7 +13,7 @@ export interface Write {
   readonly create: boolean;
 }
 
-const root = (): string => `projects/${backend.projectId}/databases/(default)/documents`;
+const root = (projectId: string): string => `projects/${projectId}/databases/(default)/documents`;
 
 function encodeValue(value: string | number | boolean): Record<string, unknown> {
   if (typeof value === 'string') return { stringValue: value };
@@ -21,10 +21,10 @@ function encodeValue(value: string | number | boolean): Record<string, unknown> 
   return { integerValue: String(Math.round(value)) };
 }
 
-export function encodeWrite(write: Write): Record<string, unknown> {
+export function encodeWrite(write: Write, projectId: string = backend.projectId): Record<string, unknown> {
   const fields = Object.fromEntries(Object.entries(write.fields).map(([name, value]) => [name, encodeValue(value)]));
   return {
-    update: { name: `${root()}/${write.path}`, fields },
+    update: { name: `${root(projectId)}/${write.path}`, fields },
     ...(write.create ? {} : { updateMask: { fieldPaths: Object.keys(write.fields) } }),
     currentDocument: { exists: !write.create },
     updateTransforms: write.stamps.map((fieldPath) => ({ fieldPath, setToServerValue: 'REQUEST_TIME' })),
@@ -37,10 +37,10 @@ export function encodeWrite(write: Write): Record<string, unknown> {
  */
 export async function commit(writes: readonly Write[], leaving = false): Promise<number> {
   try {
-    const response = await fetch(`https://firestore.googleapis.com/v1/${root()}:commit`, {
+    const response = await fetch(`https://firestore.googleapis.com/v1/${root(backend.projectId)}:commit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ writes: writes.map(encodeWrite) }),
+      body: JSON.stringify({ writes: writes.map((write) => encodeWrite(write)) }),
       keepalive: leaving,
       credentials: 'omit',
       referrerPolicy: 'origin',

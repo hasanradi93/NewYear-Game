@@ -37,24 +37,34 @@ async function takeSlot() {
 
 /**
  * Open a path in a fresh browser.
- * Returns { page, shot, problems, close }. `problems` collects console errors and failed requests.
+ * Returns { page, shot, problems, sent, close }. `problems` collects console errors and failed requests.
+ * Statistics are answered here and collected in `sent`; only `{ live: true }` reaches the real database.
  */
-export async function open(path = '2027/', device = 'phone', context = {}) {
+export async function open(path = '2027/', device = 'phone', { live = false, ...context } = {}) {
   const freeSlot = await takeSlot();
   const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
   const session = await browser.newContext({ ...devices[device], ...context });
   const page = await session.newPage();
   page.setDefaultTimeout(9000);
   const problems = [];
+  const sent = [];
+  if (!live) {
+    await session.route('https://firestore.googleapis.com/**', (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' });
+    });
+  }
   page.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(`${message.type()}: ${message.text()}`));
   page.on('pageerror', (error) => problems.push(`crash: ${error.message}`));
   page.on('requestfailed', (request) => problems.push(`request: ${request.url()} ${request.failure()?.errorText}`));
-  await page.goto(new URL(path, BASE).href, { waitUntil: 'load' });
+  const close = () => browser.close().finally(freeSlot);
+  await page.goto(new URL(path, BASE).href, { waitUntil: 'load' }).catch((error) => close().then(() => { throw error; }));
   return {
     page,
     problems,
+    sent,
     shot: (name) => page.screenshot({ path: `testing/tmp/${name}.jpg`, type: 'jpeg', quality: 72, scale: 'css' }),
-    close: () => browser.close().finally(freeSlot),
+    close,
   };
 }
 

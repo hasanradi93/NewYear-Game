@@ -1,4 +1,5 @@
 import { brand } from '../configuration/brand';
+import { finePrint } from './fine-print';
 import type { EditionGame } from '../experience/edition';
 import { el } from '../utilities/dom';
 import { button, textButton } from './button';
@@ -84,7 +85,7 @@ export function createWishView(options: WishViewOptions): WishView {
       ),
     ),
     stamps(options),
-    el('footer', { class: 'wish__footer' }, el('p', { class: 'wish__signature' }, brand.signature), el('p', { class: 'wish__studio' }, brand.studio)),
+    el('footer', { class: 'wish__footer' }, el('p', { class: 'wish__signature' }, brand.signature), finePrint(), el('p', { class: 'wish__studio' }, brand.studio)),
   );
   return {
     root,

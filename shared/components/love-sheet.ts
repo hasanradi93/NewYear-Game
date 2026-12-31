@@ -56,7 +56,7 @@ export function createLoveSheet(tracker: Tracker): Sheet {
   });
 
   const sheet = createSheet(`Send ${author} some love`, [
-    el('div', { class: 'faces', role: 'group', 'aria-label': 'Choose a reaction' }, ...faces),
+    ...(tracker.counting ? [el('div', { class: 'faces', role: 'group', 'aria-label': 'Choose a reaction' }, ...faces)] : []),
     el('label', { class: 'field' }, el('span', {}, `Message for ${author} (only ${author} can read it)`), message),
     el('label', { class: 'field' }, el('span', {}, 'Your name'), name),
     trap,

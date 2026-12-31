@@ -1,0 +1,82 @@
+/* Quiet pages with something to read: a letter lying in the winter night. */
+@import './tokens.css';
+@import './base.css';
+@import './buttons.css';
+
+body {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+  padding: clamp(1rem, 5vw, 3rem) 1rem;
+  background: var(--night-900) url('../../2027/assets/welcome-landscape.webp') 50% 100% / cover fixed;
+}
+
+.letter {
+  position: relative;
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 2rem clamp(1.2rem, 5vw, 2.6rem) 2.2rem;
+  border: 10px solid transparent;
+  border-radius: 0.6rem;
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    repeating-linear-gradient(-45deg, var(--berry) 0 14px, var(--paper) 14px 28px, var(--night-600) 28px 42px, var(--paper) 42px 56px) border-box;
+  color: var(--ink);
+  box-shadow: 0 18px 44px rgb(4 8 24 / 0.6);
+}
+
+.letter h1 {
+  margin-bottom: 0.8rem;
+  font-size: clamp(1.9rem, 7vw, 2.6rem);
+}
+
+.letter h2 {
+  margin: 1.6rem 0 0.4rem;
+  color: var(--berry);
+  font-size: 1.35rem;
+}
+
+.letter p,
+.letter ul {
+  margin: 0 0 0.8rem;
+}
+
+.letter ul {
+  padding-left: 1.2rem;
+}
+
+.letter li {
+  margin-bottom: 0.3rem;
+}
+
+.letter .button {
+  margin-top: 0.8rem;
+}
+
+.letter__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3rem;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--paper-shade);
+  border-radius: 1rem;
+  background: #fffdf8;
+  font-weight: 800;
+}
+
+.letter__choice input {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--berry);
+}
+
+.letter__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  margin: 1.8rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}

@@ -1,0 +1,161 @@
+rules_version = '2';
+
+// Who may do what in the database. The server checks every request against this file,
+// so nothing here depends on the website hiding a button or a page.
+//
+//   Players        may only ADD their own anonymous records. They can never read, list or delete anything.
+//   Administrator  signs in with Google and must be listed in the "admins" collection, which no app can write.
+//   Everyone else  has no access at all.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ---- Administrator -------------------------------------------------------------------------
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    // ---- Small checks --------------------------------------------------------------------------
+
+    function isWhole(value, low, high) {
+      return value is int && value >= low && value <= high;
+    }
+
+    function isVisitor(value) {
+      return value is string && value.matches('^[A-Za-z0-9]{20}$');
+    }
+
+    function edition(year) {
+      return get(/databases/$(database)/documents/editions/$(year)).data;
+    }
+
+    // ---- Player records ------------------------------------------------------------------------
+
+    function validSession(data) {
+      return data.keys().hasOnly(['v', 'visitor', 'visit', 'device', 'browser', 'os', 'lang', 'ref', 'country', 'at'])
+        && data.keys().hasAll(['v', 'visitor', 'visit', 'device', 'browser', 'os', 'lang', 'ref', 'country', 'at'])
+        && data.v == 1
+        && isVisitor(data.visitor)
+        && isWhole(data.visit, 1, 9999)
+        && data.device in ['phone', 'tablet', 'desktop']
+        && data.browser in ['Instagram', 'Facebook', 'WhatsApp', 'TikTok', 'Snapchat', 'Samsung Internet', 'Edge', 'Opera', 'Firefox', 'Chrome', 'Safari', 'Other']
+        && data.os in ['iOS', 'Android', 'Windows', 'ChromeOS', 'macOS', 'Linux', 'Other']
+        && data.lang is string && data.lang.matches('^[a-z]{2}$')
+        && data.ref in ['direct', 'internal', 'website', 'app', 'search', 'whatsapp', 'instagram', 'facebook', 'telegram', 'tiktok', 'x', 'linkedin', 'github']
+        && data.country is string && data.country.matches('^[A-Z]{2}$')
+        && data.at == request.time;
+    }
+
+    function validProgress(data) {
+      return data.state in ['chosen', 'started', 'completed', 'skipped']
+        && isWhole(data.ms, 0, 3600000)
+        && data.wish is string && data.wish.matches('^[a-z0-9-]{0,40}$')
+        && data.reaction in ['', 'love', 'smile', 'laugh', 'touched', 'party']
+        && data.log is string && data.log.size() <= 1000 && data.log.matches('^[a-z0-9: -]*$')
+        && data.endAt == request.time;
+    }
+
+    // A play can only move forward: chosen, then started, then completed or skipped.
+    function movesForward(before, after) {
+      let rank = {'chosen': 0, 'started': 1, 'completed': 2, 'skipped': 2};
+      return after == before || rank[after] > rank[before];
+    }
+
+    function belongsToSession(year, data) {
+      return getAfter(/databases/$(database)/documents/editions/$(year)/sessions/$(data.session)).data.visitor == data.visitor;
+    }
+
+    match /editions/{year} {
+      allow read: if isAdmin();
+      // The administrator can pause and resume collecting. Nothing else changes from the website.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open'])
+        && request.resource.data.open is bool;
+
+      match /sessions/{sid} {
+        allow read, delete: if isAdmin();
+        allow create: if sid.matches('^[A-Za-z0-9]{20}$')
+          && validSession(request.resource.data)
+          && edition(year).open == true;
+      }
+
+      // At most 30 plays belong to one session: the number at the end of the id runs from 0 to 29.
+      match /plays/{pid} {
+        allow read, delete: if isAdmin();
+        allow create: if pid.matches('^[A-Za-z0-9]{20}_([0-9]|[12][0-9])$')
+          && request.resource.data.keys().hasOnly(['v', 'session', 'visitor', 'game', 'how', 'state', 'ms', 'wish', 'reaction', 'log', 'at', 'endAt'])
+          && request.resource.data.v == 1
+          && request.resource.data.session == pid.split('_')[0]
+          && isVisitor(request.resource.data.visitor)
+          && request.resource.data.how in ['random', 'direct', 'another', 'replay']
+          && request.resource.data.at == request.time
+          && validProgress(request.resource.data)
+          && edition(year).open == true
+          && request.resource.data.game in edition(year).games
+          && belongsToSession(year, request.resource.data);
+        // The id is a secret of the player's own page. Changes stop after six hours and cannot be sent in a flood.
+        allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'ms', 'wish', 'reaction', 'log', 'endAt'])
+          && validProgress(request.resource.data)
+          && movesForward(resource.data.state, request.resource.data.state)
+          && request.resource.data.log.size() >= resource.data.log.size()
+          && request.time < resource.data.at + duration.value(6, 'h')
+          && request.time > resource.data.endAt + duration.value(400, 'ms');
+      }
+
+      // At most five messages belong to one session. Someone who asked not to be counted has no session and
+      // writes as a "guest" with a new random id every time.
+      match /comments/{cid} {
+        allow read, delete: if isAdmin();
+        allow create: if cid.matches('^[A-Za-z0-9]{20}_[0-4]$')
+          && request.resource.data.keys().hasOnly(['v', 'session', 'visitor', 'game', 'name', 'text', 'status', 'at'])
+          && request.resource.data.v == 1
+          && request.resource.data.session == cid.split('_')[0]
+          && isVisitor(request.resource.data.visitor)
+          && request.resource.data.name is string && request.resource.data.name.size() <= 24
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 400
+          && request.resource.data.status == 'new'
+          && request.resource.data.at == request.time
+          && edition(year).open == true
+          && (request.resource.data.game == '' || request.resource.data.game in edition(year).games)
+          && (request.resource.data.visitor.matches('^guest.*$') || belongsToSession(year, request.resource.data));
+        allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['new', 'read', 'favourite', 'hidden'];
+      }
+    }
+
+    // ---- Administration ------------------------------------------------------------------------
+
+    // Added only with the project owner's own tools (backend/provision). No app can write here.
+    match /admins/{email} {
+      allow get: if isAdmin() && request.auth.token.email == email;
+    }
+
+    // What the administrator did. Entries can be added and read, never changed or removed.
+    match /audit/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['who', 'what', 'detail', 'at'])
+        && request.resource.data.who == request.auth.token.email
+        && request.resource.data.what in ['sign-in', 'export', 'delete', 'clean-up', 'archive', 'pause', 'resume', 'feedback']
+        && request.resource.data.detail is string && request.resource.data.detail.size() <= 300
+        && request.resource.data.at == request.time;
+    }
+
+    // One summary per finished year, so years can be compared after the detailed records are gone.
+    match /archives/{year} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && year.matches('^20[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['year', 'summary', 'at'])
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 200000
+        && request.resource.data.at == request.time;
+    }
+
+    match /{everything=**} {
+      allow read, write: if false;
+    }
+  }
+}

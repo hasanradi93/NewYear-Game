@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Plugin, ViteDevServer } from 'vite';
 import { backend } from '../../shared/configuration/backend.ts';
+import { siteBasePath } from '../../shared/configuration/brand.ts';
 import { currentYear } from '../../shared/configuration/editions.ts';
 import type { EditionFacts } from '../../shared/experience/edition.ts';
 import { contentPolicy } from './content-policy.ts';
@@ -55,22 +56,26 @@ export function editionPages(editions: readonly EditionFacts[]): Plugin {
     generateBundle: {
       order: 'post',
       handler(_options, bundle) {
-        for (const [path, { edition, slug }] of pages) {
-          const built = bundle[`${edition.year}/index.html`];
-          if (built?.type !== 'asset') throw new Error(`Missing page for ${edition.year}`);
-          if (path === `${edition.year}/`) continue;
-          this.emitFile({ type: 'asset', fileName: `${path}index.html`, source: personalise(String(built.source), edition, slug, path) });
-        }
-        for (const edition of editions) {
-          const built = bundle[`${edition.year}/index.html`];
-          if (built?.type === 'asset') built.source = personalise(String(built.source), edition, null, `${edition.year}/`);
-        }
         for (const file of Object.values(bundle)) {
           if (file.type !== 'asset' || !file.fileName.endsWith('.html')) continue;
           const kind = file.fileName.startsWith('admin/') ? 'admin' : 'player';
           file.source = String(file.source).replace(POLICY, contentPolicy(kind, backend.authDomain));
         }
+        // The source page of an edition is replaced last, because all other pages are copies of it.
+        const sources = new Map(editions.map(({ year }) => [year, bundle[`${year}/index.html`]]));
+        for (const [path, { edition, slug }] of pages) {
+          const built = sources.get(edition.year);
+          if (built?.type !== 'asset') throw new Error(`Missing page for ${edition.year}`);
+          if (path === `${edition.year}/`) continue;
+          this.emitFile({ type: 'asset', fileName: `${path}index.html`, source: personalise(String(built.source), edition, slug, path) });
+        }
+        for (const edition of editions) {
+          const built = sources.get(edition.year);
+          if (built?.type === 'asset') built.source = personalise(String(built.source), edition, null, `${edition.year}/`);
+        }
       },
     },
+    // Links to "/" mean the front door of this website, also while it lives in a folder.
+    transformIndexHtml: (html) => html.replace(/(<a\b[^>]*\bhref=")\/"/g, `$1${siteBasePath}"`),
   };
 }

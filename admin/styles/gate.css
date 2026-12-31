@@ -1,0 +1,31 @@
+.gate,
+.gate__wait {
+  display: grid;
+  place-items: center;
+  min-height: 90vh;
+}
+
+.gate__letter {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  width: min(100%, 25rem);
+  padding: 2.4rem 1.6rem 1.4rem;
+  border: 10px solid transparent;
+  border-radius: 0.6rem;
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    repeating-linear-gradient(-45deg, var(--berry) 0 14px, var(--paper) 14px 28px, var(--night-600) 28px 42px, var(--paper) 42px 56px) border-box;
+  color: var(--ink);
+  text-align: center;
+}
+
+.gate__studio {
+  justify-self: end;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.gate h1 {
+  font: 700 2rem/1.1 var(--display);
+}

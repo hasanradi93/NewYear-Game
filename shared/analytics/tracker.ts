@@ -21,6 +21,8 @@ interface Play {
 export interface Tracker {
   /** False when no database is connected, so the screens can hide what needs it. */
   readonly connected: boolean;
+  /** False when the player asked not to be counted. Messages still work, because writing one is a choice. */
+  readonly counting: boolean;
   choose(game: string, how: PlaySource): void;
   start(): void;
   finish(state: 'completed' | 'skipped', wish: string): void;
@@ -105,6 +107,7 @@ export function createTracker(year: number): Tracker {
 
   return {
     connected: backendReady,
+    counting: active,
     choose(game, how) {
       if (plays.length >= MAX_PLAYS) return;
       const fields = { game, how, state: 'chosen' as const, ms: 0, wish: '', reaction: '', log: '' };

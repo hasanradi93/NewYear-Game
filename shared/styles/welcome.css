@@ -54,6 +54,25 @@
   animation: words-in 0.8s 1.2s var(--settle) both;
 }
 
+.fine-print {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+}
+
+.fine-print a {
+  padding: 0.7rem 0.4rem;
+  text-decoration-color: rgb(255 248 234 / 0.4);
+  opacity: 0.78;
+  text-shadow: 0 1px 6px rgb(11 20 49 / 0.7);
+}
+
+.welcome .fine-print {
+  position: absolute;
+  left: calc(0.45rem + var(--safe-left));
+  bottom: calc(0.05rem + var(--safe-bottom));
+}
+
 .ticket-view {
   justify-content: center;
 }

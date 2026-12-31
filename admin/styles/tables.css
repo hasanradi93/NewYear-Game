@@ -1,0 +1,141 @@
+.table__scroll {
+  max-height: 36rem;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+th,
+td {
+  padding: 0.5rem 0.7rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+td.numeric,
+th.numeric {
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: right;
+}
+
+td {
+  white-space: nowrap;
+}
+
+td.wrap {
+  min-width: 16rem;
+  white-space: normal;
+}
+
+.sort,
+.link {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort:hover,
+.link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+th[aria-sort='descending'] .sort::after {
+  content: ' ↓';
+}
+
+th[aria-sort='ascending'] .sort::after {
+  content: ' ↑';
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.pager:not(:empty) {
+  margin-top: 0.8rem;
+}
+
+.messages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.9rem;
+}
+
+.message--new {
+  border-color: var(--series-1);
+}
+
+.message--favourite {
+  border-color: var(--gold);
+}
+
+.message blockquote,
+.sheet blockquote {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 500 1.1875rem/1.35 var(--letter);
+}
+
+.message__from {
+  font-weight: 800;
+}
+
+.sheet .quiet {
+  color: var(--ink-soft);
+}
+
+.sheet blockquote {
+  padding-left: 0.8rem;
+  border-left: 4px solid var(--berry);
+}
+
+.story {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.8rem;
+  border-top: 2px dashed var(--paper-shade);
+}
+
+.story ol {
+  padding: 0;
+  list-style: none;
+}
+
+.story time {
+  display: inline-block;
+  min-width: 5.5rem;
+  color: var(--ink-soft);
+}
