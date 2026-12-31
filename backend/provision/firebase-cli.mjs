@@ -29,6 +29,7 @@ export async function connect(project) {
     if (Array.isArray(value)) return { arrayValue: { values: value.map(encode) } };
     if (typeof value === 'boolean') return { booleanValue: value };
     if (typeof value === 'number') return { integerValue: String(value) };
+    if (value instanceof Date) return { timestampValue: value.toISOString() };
     return { stringValue: String(value) };
   };
 
@@ -46,6 +47,16 @@ export async function connect(project) {
     async list(collection, limit = 300) {
       const response = await store.get(`${documents}/${collection}`, { queryParams: { pageSize: String(limit) } });
       return response.body.documents ?? [];
+    },
+    /** Every record of a collection, page by page. */
+    async listAll(collection) {
+      const found = [];
+      for (let pageToken = ''; ;) {
+        const response = await store.get(`${documents}/${collection}`, { queryParams: { pageSize: '300', ...(pageToken && { pageToken }) } });
+        found.push(...(response.body.documents ?? []));
+        pageToken = response.body.nextPageToken;
+        if (!pageToken) return found;
+      }
     },
     remove: (name) => store.delete(`/${name}`),
     /** Make the public web key useless on any other website, and return it. */

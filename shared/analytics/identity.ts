@@ -15,11 +15,11 @@ export interface Visitor {
   readonly visit: number;
 }
 
-/** Test visits carry a "qa" id, so the dashboard can leave them out. */
+/** Test visits, and browsers that are driven by a program, carry a "qa" id. The dashboard leaves them out. */
 export function recogniseVisitor(): Visitor {
   const known = readStored<Visitor | null>('visitor', null);
   const visitor = {
-    id: known?.id ?? (isQa() ? `qa${randomId(18)}` : randomId()),
+    id: known?.id ?? (isQa() || navigator.webdriver ? `qa${randomId(18)}` : randomId()),
     visit: Math.min((known?.visit ?? 0) + 1, 9999),
   };
   writeStored('visitor', visitor);
