@@ -17,10 +17,10 @@ export const devices = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 };
 
-const SLOTS = 2;
+const SLOTS = 3;
 const STALE_MS = 150_000;
 
-/** At most two test browsers run at once, so the computer stays usable. Others wait here. */
+/** At most three test browsers run at once, so the computer stays usable. Others wait here. */
 async function takeSlot() {
   await mkdir('testing/tmp', { recursive: true });
   for (;;) {
