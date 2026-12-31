@@ -8,6 +8,8 @@
 - While Blender renders, the graphics card is busy and pages can take 10 to 40 seconds. Measure speed only when nothing renders.
 - `page.context().newCDPSession` exists only in Chromium. For fingers in every browser use `testing/tools/finger.mjs`.
 - Dashboard filters: find them by role (`combobox`), not by label. The label contains all options.
+- A short note such as "Sent" stays for 2.6 seconds. A test that sends twice may see the note of the first time. Wait for something else too.
+- Big downloads in the background (reports from GitHub, for example) make every speed measurement of the published website useless.
 - Windows keeps child processes of `npx` and `firebase` alive. `backend/tests/stop-local-database.mjs` stops the local database.
 - `npm run test:rules` and `npm run office:local` use the same ports (8085, 9099). Run one at a time.
 
@@ -15,9 +17,16 @@
 
 - Every publish replaces the whole website. Files have new names each time, so a page from before the publish asks for files that are gone.
   `tools/publishing/keep-older-files.ts` keeps them for three days with the help of `assets/older-files.json`. If that list is ever lost,
-  the next publish keeps nothing, so choose a quiet hour for it.
+  the next publish keeps nothing, so choose a quiet hour for it. Any other wrong answer of the website stops the publishing: start it again.
 - Chrome loads a script again after a failed try. Other browsers may remember the failure until the page is reloaded. That is why
   "Try again" reloads the page when the second try fails too.
+
+## Loading
+
+- The browser asks for everything at once and shares a slow line among all files, whatever their priority says. Two songs of 300 KB made the
+  letter wait up to three seconds for its seal of 14 KB. What people need first comes with the page (`<link rel="preload">` in
+  `years/<year>/index.html`). Music and games start loading after the seal (end of `shared/experience/experience.ts`).
+- `node testing/performance/measure.mjs <game> --net` shows how long a phone with a weak connection waits for the letter.
 
 ## Sound
 

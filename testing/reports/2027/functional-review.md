@@ -20,7 +20,7 @@ The reviewer has not looked at the fixes. They were checked by the tests named h
 | Low 2 | Fixed. "Just a moment…" after a third of a second, and a sentence about the slow connection after eight seconds |
 | Low 3 | Fixed. Help closes and its button disappears when a game has ended |
 | Low 4 | Fixed. The link appears as text, already selected |
-| Low 5 | Fixed. The sixth message gets a friendly thank-you. Test: `troubles.spec.ts` |
+| Low 5 | Fixed. The sixth message gets a friendly thank-you, also when the fifth is still on its way. Tests: `troubles.spec.ts`, `tracker.test.ts` |
 | Low 6 | Fixed. The page opens again for the new letter. Test: `troubles.spec.ts` |
 | Low 7 | Fixed. Letter and card use the same rule; brackets, flags and skin colours are allowed |
 | Low 8 | Fixed. The picture is painted with the names at the moment of sending |

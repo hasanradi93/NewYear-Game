@@ -16,7 +16,6 @@
 - [ ] The owner signs in to the dashboard once with the real account, and checks that the user list in the Firebase console shows nobody else
 - [ ] A try with a real iPhone and a real Android phone, opened inside WhatsApp and Instagram, with sound
 - [ ] Speed measurements on the published version
-- [ ] Remove `tools/publishing/first-list.json` after the first publish with `assets/older-files.json`
 
 Done: five games, music, clip, three independent reviews with all fixes ([reports](../../testing/reports/2027/README.md)).
 
