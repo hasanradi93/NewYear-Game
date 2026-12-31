@@ -122,6 +122,8 @@ away from people who are playing.
 - 20:31: a look into the database showed that Firefox on the computers of GitHub had been counted as a visitor all day. Since then every
   browser that is driven by a program counts as a test, and a script deletes test visits without touching real ones.
 - 20:42 to 20:52: everything tested on a separate branch in all browsers, then published (`3e46987`).
+- 20:49 to 21:42: a new helper without any explanation read the handover, 16 gaps were repaired.
+- 22:02: the owner had tested and said yes, the 578 test records were deleted. One short visit from a computer that was not known before stayed.
 - The owner asked whether another Claude would understand next year what is common. That was tried out with a real small 2028
   ([trial](trial-of-2028.md)), the gaps were closed, and everything that lived only on one computer or in one conversation came into this
   repository: this folder, [the memory](../../.memories/README.md), [CLAUDE.md](../../CLAUDE.md) and `npm run setup`.

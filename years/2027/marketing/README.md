@@ -27,7 +27,9 @@ Sending it to yourself in WhatsApp makes it worse.
 
 In a WhatsApp status, write the link as the caption. A caption link can be pressed.
 
-A post in a channel or a chat works best with the link alone: WhatsApp then shows our picture by itself.
+A post in a channel or a chat works best with the link alone: WhatsApp then shows our picture by itself. Paste the link and **wait two or three
+seconds** until the picture appears, then send. No picture? Write the link with `?1` at the end; WhatsApp then forgets what it remembered. A video
+or an Instagram sticker never shows the picture of the link.
 
 ## Change a story
 
