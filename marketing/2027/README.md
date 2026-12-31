@@ -2,7 +2,7 @@
 
 Fifteen seconds for Instagram stories, WhatsApp status and Facebook stories.
 
-| File | For |
+| File in `ready-to-share/` | For |
 | --- | --- |
 | `happy-new-year-2027.mp4` | Stories and status, 1080 × 1920, with music |
 | `happy-new-year-2027.gif` | Chats and places without video, no sound, smaller picture |
@@ -30,14 +30,13 @@ node marketing/2027/making/make-clip.mjs           # builds the three files, abo
 
 To watch it without building: open <http://127.0.0.1:5270/NewYear-Game/marketing/2027/clip/index.html> and press the picture.
 
-| File in `clip/` | What it does |
+| In `clip/` | What it does |
 | --- | --- |
 | `timeline.ts` | Length, tempo, when each part begins, safe areas |
 | `clip.ts` | Puts the parts in order. The words are here |
-| `letter.ts`, `cards.ts`, `wish.ts`, `finale.ts` | The four scenes |
-| `backdrop.ts` | Moves the last picture like a camera, with the help of its depth map |
-| `night.ts`, `snow.ts`, `fireworks.ts`, `words.ts`, `paint.ts` | Pieces that several scenes use |
-| `song.ts`, `soundtrack.ts` | The music and the sounds, on the same beats as the pictures |
+| `scenes/` | The four scenes: letter, photos of the games, wish, finale |
+| `painting/` | Pieces that several scenes use. `backdrop.ts` moves the last picture like a camera, with the help of its depth map |
+| `sound/` | The music and the sounds, on the same beats as the pictures |
 
 The last picture is a Blender scene: `tools/modeling/scenes/clip_finale.py`.
 

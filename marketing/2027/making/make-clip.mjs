@@ -2,16 +2,17 @@
 //
 //   npm run dev                                   (in another window)
 //   node marketing/2027/making/record-games.mjs          (once, or after a game has changed)
-//   node marketing/2027/making/make-clip.mjs             -> mp4, gif and png in marketing/2027/
+//   node marketing/2027/making/make-clip.mjs             -> mp4, gif and png in marketing/2027/ready-to-share/
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const PAGE = 'http://127.0.0.1:5270/NewYear-Game/marketing/2027/clip/index.html';
-const NAME = 'marketing/2027/happy-new-year-2027';
+const FOLDER = 'marketing/2027/ready-to-share';
+const NAME = `${FOLDER}/happy-new-year-2027`;
 const RATE = 30;
 /** The moment for the still picture, in seconds. */
 const POSTER = 13.75;
@@ -19,6 +20,7 @@ const GIF = { width: 480, rate: 12.5 };
 
 const work = mkdtempSync(join(tmpdir(), 'newyear-clip-'));
 const wav = join(work, 'sound.wav');
+mkdirSync(FOLDER, { recursive: true });
 
 function ffmpeg(args) {
   const { status, stderr } = spawnSync('ffmpeg', ['-nostdin', '-y', '-hide_banner', '-loglevel', 'error', ...args], { encoding: 'utf8' });

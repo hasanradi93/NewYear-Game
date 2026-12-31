@@ -27,12 +27,13 @@ const wanted = process.argv.slice(2);
 
 async function film(browser, slug, { seed, from }) {
   const { play } = await import(`../../../testing/players/${slug}.mjs`);
-  const context = await browser.newContext({ viewport: SIZE, hasTouch: true });
+  const context = await browser.newContext({ viewport: SIZE, hasTouch: true, bypassCSP: true });
   const page = await context.newPage();
   await page.route('https://firestore.googleapis.com/**', (route) => route.fulfill({ status: 200, body: '{}' }));
   await page.clock.install();
   await page.goto(`${site}2027/${slug}/?qa=1&seed=${seed}&quality=high`);
   await startGame(page);
+  await page.addStyleTag({ content: '.hud, .studio { visibility: hidden !important; }' });
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50));
   // The player goes on in the background. It may stop with an error when the page is closed at the end.
   const playing = play(page).catch(() => undefined);
