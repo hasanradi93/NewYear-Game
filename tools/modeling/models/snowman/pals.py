@@ -6,12 +6,13 @@ from mathutils import noise, Vector
 
 from kit import materials as m
 from kit import shapes as s
+from kit.bodies import melt
 from models.snowman import forms as f
 
 
 def mole(state='look'):
     fur, pink = m.clay('#6d5470', 0.85, 0.3), m.clay('#f2a29a', 0.6, 0)
-    parts = [f.melt([s.ball('body', 0.44, (0, 0.04, 0.10), fur, (1.0, 0.92, 1.25), detail=40), s.ball('head', 0.40, (0, -0.05, 0.52), fur, (1.08, 1.0, 0.92), detail=40),
+    parts = [melt([s.ball('body', 0.44, (0, 0.04, 0.10), fur, (1.0, 0.92, 1.25), detail=40), s.ball('head', 0.40, (0, -0.05, 0.52), fur, (1.08, 1.0, 0.92), detail=40),
                      s.ball('snout', 0.19, (0, -0.42, 0.44), fur, (1.1, 1.15, 0.85), detail=32)], 0.022, 8)]
     parts.append(s.ball('nose', 0.10, (0, -0.645, 0.49), m.clay('#ff8f8a', 0.35, 0), (1.2, 0.85, 0.95), detail=28))
     gold = m.metal('gold', 0.25)
@@ -32,7 +33,7 @@ def mole(state='look'):
     parts.append(s.tube('bridge', [(-0.03, -0.44, 0.685), (0.03, -0.44, 0.685)], 0.022, gold))
     parts += [s.box('tooth', (0.055, 0.025, 0.075), (side * 0.031, -0.575, 0.335), m.clay('#fffaf0', 0.3, 0), 0.012) for side in (-1, 1)]
     for lean in (-0.5, 0.0, 0.45):
-        parts.append(s.tube('hair', f.smooth_path([(lean * 0.08, -0.05, 0.86), (lean * 0.2, -0.06, 0.97), (lean * 0.44, -0.08, 1.03)], 5), 0.017, fur))
+        parts.append(s.tube('hair', s.flow([(lean * 0.08, -0.05, 0.86), (lean * 0.2, -0.06, 0.97), (lean * 0.44, -0.08, 1.03)], 5), 0.017, fur))
     return parts
 
 
@@ -100,7 +101,7 @@ def bird(state='sit', coat=ROBIN, turn=-0.62):
     """A round little bird. `sit` stands on its feet, `up` and `down` are the two halves of a wing beat."""
     back, breast, belly, wing = (m.clay(coat[k], 0.8, 0.15) for k in ('back', 'breast', 'belly', 'wing'))
     flying = state != 'sit'
-    parts = [f.melt([s.ball('body', 0.33, (0, 0.03, 0.44), back, (1.0, 1.10, 1.0), detail=40), s.ball('head', 0.25, (0, -0.10, 0.75), back, (1.04, 1.0, 0.98), detail=36)], 0.02, 6)]
+    parts = [melt([s.ball('body', 0.33, (0, 0.03, 0.44), back, (1.0, 1.10, 1.0), detail=40), s.ball('head', 0.25, (0, -0.10, 0.75), back, (1.04, 1.0, 0.98), detail=36)], 0.02, 6)]
     parts.append(s.ball('breast', 0.29, (0, -0.115, 0.54), breast, (0.93, 0.93, 1.02), detail=36))
     parts.append(s.ball('face', 0.19, (0, -0.215, 0.72), breast, (1.06, 0.82, 0.90), detail=32))
     parts.append(s.ball('belly', 0.24, (0, -0.10, 0.33), belly, (1.02, 1.0, 0.85), detail=32))

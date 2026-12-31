@@ -9,8 +9,9 @@ import bpy
 
 from kit import materials as m
 from kit import shapes as s
+from kit.shapes import flow
 from kit import snow
-from models.mice.forms import NUMBERS, flow, lathe, oval, pipe, striped
+from models.mice.forms import NUMBERS, oval, pipe
 
 
 def _bones(number, wide=1.0, tall=1.0, depth=0.0, lift=0.0, shift=0.0, steps=9):

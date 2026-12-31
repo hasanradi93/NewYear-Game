@@ -24,9 +24,12 @@ The clip is a small program, so every word and every second can be changed.
 
 ```bash
 npm run dev                                 # leave it running
-node marketing/2027/making/record-games.mjs        # films the real games
-node marketing/2027/making/make-clip.mjs           # builds the three files, about 3 minutes
+node marketing/2027/making/record-games.mjs --look   # one picture per second of every game, to choose a moment
+node marketing/2027/making/record-games.mjs          # films these moments of the real games
+node marketing/2027/making/make-clip.mjs             # builds the three files, about 3 minutes
 ```
+
+The moments, and how close the camera comes, are in the list `SCENES` of `record-games.mjs`.
 
 To watch it without building: open <http://127.0.0.1:5270/NewYear-Game/marketing/2027/clip/index.html> and press the picture.
 

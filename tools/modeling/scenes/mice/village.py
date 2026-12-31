@@ -6,7 +6,6 @@
 
 Layers from back to front: far (mountains), mid (the next hill), village (in two halves), near (the bank in front of us).
 """
-import math
 import random
 
 import bpy

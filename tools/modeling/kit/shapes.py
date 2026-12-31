@@ -34,6 +34,34 @@ def _finish(mesh_builder, name, at, rot, material, bevel=0.0, segments=3, smooth
     return obj
 
 
+def from_build(name, build, materials, at=(0, 0, 0), rot=(0, 0, 0), smooth=True):
+    """Turn hand-made points and faces into an object. `materials` is one material or a list."""
+    mesh = bpy.data.meshes.new(name)
+    build.to_mesh(mesh)
+    build.free()
+    for material in materials if isinstance(materials, (list, tuple)) else [materials]:
+        mesh.materials.append(material)
+    if smooth:
+        mesh.polygons.foreach_set('use_smooth', [True] * len(mesh.polygons))
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.location = at
+    obj.rotation_euler = rot
+    return obj
+
+
+def flow(points, steps=10):
+    """A smooth line through the given points."""
+    line = [Vector(p) for p in points]
+    result = []
+    for i in range(len(line) - 1):
+        a, b, c, d = line[max(i - 1, 0)], line[i], line[i + 1], line[min(i + 2, len(line) - 1)]
+        for k in range(steps):
+            t = k / steps
+            result.append(0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return result + [line[-1]]
+
+
 def soften(obj, width, segments=3):
     """Round the hard edges, the detail that makes models look modern."""
     bevel = obj.modifiers.new('soft', 'BEVEL')

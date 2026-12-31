@@ -8,6 +8,7 @@ from mathutils import Matrix, Vector
 
 from kit import materials as m
 from kit import shapes as s
+from kit.bodies import melt
 from models.snowman import forms as f
 
 
@@ -46,7 +47,7 @@ def hedgehog(state='sleep'):
     spikes = _spikes((0, 0.04, 0.44), (0.55, 0.50, 0.44), 430, lambda d: d.z > -0.62 and not (d.y < -0.52 and d.z < 0.62 and abs(d.x) < 0.74))
     parts = spikes + [s.ball('back', 0.54, (0, 0.05, 0.43), dark, (1.0, 0.92, 0.80), detail=40)]
     face = [s.ball('face', 0.35, (0, -0.33, 0.35), cream, (1.12, 0.72, 0.90), detail=40), s.ball('snout', 0.17, (0, -0.60, 0.28), cream, (1.0, 1.15, 0.86), detail=32)]
-    parts.append(f.melt(face, 0.02, 8))
+    parts.append(melt(face, 0.02, 8))
     parts.append(s.ball('nose', 0.075, (0, -0.80, 0.33), m.clay('#231a24', 0.18, 0), (1.15, 0.9, 0.9), detail=24))
     for side in (-1, 1):
         parts.append(s.ball('ear', 0.105, (side * 0.31, -0.30, 0.66), m.clay('#c98f6b', 0.7), (1, 0.55, 1), (0, side * 0.3, 0), detail=24))
@@ -83,14 +84,14 @@ def teacup():
     for i in range(11):
         a = i / 11 * math.tau
         parts.append(s.ball('dot', 0.045, (math.cos(a) * 0.525, math.sin(a) * 0.525, 0.37), m.clay('berry', 0.35, 0), detail=16))
-    loop = f.smooth_path([(0.54, 0, 0.54), (0.80, 0, 0.56), (0.86, 0, 0.36), (0.70, 0, 0.22), (0.46, 0, 0.22)], 10)
+    loop = s.flow([(0.54, 0, 0.54), (0.80, 0, 0.56), (0.86, 0, 0.36), (0.70, 0, 0.22), (0.46, 0, 0.22)], 10)
     return parts + [s.tube('handle', loop, 0.045, china)]
 
 
 def mouse():
     """Only the upper half is ever seen, the rest is in the tea."""
     fur, pink = m.clay('#b3a6bd', 0.8, 0.2), m.clay('#f3a6a4', 0.7, 0)
-    parts = [f.melt([s.ball('head', 0.36, (0, -0.02, 0.36), fur, (1.12, 1.0, 0.94), detail=40), s.ball('snout', 0.17, (0, -0.32, 0.27), fur, (1.05, 1.0, 0.8), detail=32),
+    parts = [melt([s.ball('head', 0.36, (0, -0.02, 0.36), fur, (1.12, 1.0, 0.94), detail=40), s.ball('snout', 0.17, (0, -0.32, 0.27), fur, (1.05, 1.0, 0.8), detail=32),
                      s.ball('belly', 0.33, (0, 0.06, -0.06), fur, (1, 0.9, 1.2), detail=32)], 0.022, 8)]
     parts.append(s.ball('nose', 0.062, (0, -0.505, 0.31), pink, (1.2, 0.9, 0.9), detail=20))
     for side in (-1, 1):
@@ -107,7 +108,7 @@ def mouse():
 
 def frog(state='sit'):
     green, light = m.clay('#7fb04a', 0.42, 0.1), m.clay('#d8e39a', 0.5, 0.05)
-    parts = [f.melt([s.ball('body', 0.46, (0, 0.04, 0.38), green, (1.14, 0.95, 0.84), detail=44), s.ball('head', 0.40, (0, -0.10, 0.66), green, (1.26, 0.92, 0.72), detail=44)]
+    parts = [melt([s.ball('body', 0.46, (0, 0.04, 0.38), green, (1.14, 0.95, 0.84), detail=44), s.ball('head', 0.40, (0, -0.10, 0.66), green, (1.26, 0.92, 0.72), detail=44)]
                     + [s.ball('lid', 0.165, (side * 0.27, -0.14, 0.92), green, detail=28) for side in (-1, 1)]
                     + [s.ball('leg', 0.25, (side * 0.45, 0.02, 0.20), green, (0.85, 1.25, 0.86), detail=28) for side in (-1, 1)], 0.022, 7)]
     parts.append(s.ball('belly', 0.34, (0, -0.24, 0.34), light, (1.0, 0.72, 0.92), detail=36))
@@ -115,7 +116,7 @@ def frog(state='sit'):
         parts.append(s.ball('white', 0.125, (side * 0.275, -0.215, 0.935), m.clay('#fffbe8', 0.2, 0), (1, 0.8, 1), detail=32))
         parts += f.bead((side * 0.255, -0.312, 0.93), 0.066, (1.0, 0.45, 1.25), shine=0.32)
         parts.append(s.ball('cheek', 0.08, (side * 0.37, -0.385, 0.62), m.clay('#f09a7a', 0.8, 0), (1.05, 0.4, 0.7), (0, 0, side * 0.6), detail=20))
-        parts.append(s.tube('arm', f.smooth_path([(side * 0.26, -0.34, 0.36), (side * 0.30, -0.46, 0.18), (side * 0.27, -0.48, 0.04)], 6), 0.062, green))
+        parts.append(s.tube('arm', s.flow([(side * 0.26, -0.34, 0.36), (side * 0.30, -0.46, 0.18), (side * 0.27, -0.48, 0.04)], 6), 0.062, green))
         for toe in (-0.09, 0.0, 0.09):
             parts.append(s.ball('toe', 0.052, (side * 0.27 + toe, -0.555, 0.03), green, (0.8, 1.25, 0.6), detail=14))
             parts.append(s.ball('toe', 0.075, (side * 0.50 + toe, -0.34 + abs(toe) * 0.5, 0.045), green, (0.8, 1.7, 0.6), detail=14))

@@ -3,8 +3,9 @@ import math
 
 from kit import materials as m
 from kit import shapes as s
-from kit import snow
-from models.mice.forms import arc, eye, flow, melt, pipe
+from kit.bodies import melt
+from kit.shapes import flow
+from models.mice.forms import arc, eye, pipe
 
 
 def cat(state='doze'):

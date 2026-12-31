@@ -2,7 +2,7 @@ import { createShaderProgram } from '@shared/game-engine/webgl';
 
 /**
  * Moves a still picture the way a camera would: near things move more than far things.
- * It needs the picture and its depth map, both made by tools/modeling/scenes/clip_finale.py.
+ * It needs the picture and its depth map, both made by tools/modeling/scenes/clip/finale.py.
  */
 export interface View {
   /** 0 = as painted. Larger comes closer. */
@@ -33,24 +33,46 @@ precision highp float;
 varying vec2 place;
 uniform sampler2D picture, closeness, sky;
 uniform float push, light;
-uniform vec2 slide, cover;
+uniform vec2 slide, cover, pixel;
 
-void main() {
-  vec2 screen = place - 0.5;
-  vec2 from = screen * cover + 0.5;
-  // Look for the point of the picture that ends up here after everything has moved by its own amount.
-  for (int i = 0; i < 18; i++) {
-    float near = texture2D(closeness, from).r;
-    vec2 wanted = (screen - slide * near) * cover / (1.0 + push * (0.2 + near)) + 0.5;
-    from = mix(from, wanted, 0.7);
+/** The point of the painted picture that ends up at \`screen\`, if it is as near as \`near\` says. */
+vec2 spot(vec2 screen, float near) {
+  return (screen - slide * near) * cover / (1.0 + push * (0.2 + near)) + 0.5;
+}
+
+/** Walks from the nearest layer to the farthest one, until it meets something that is painted there. */
+vec2 find(vec2 screen) {
+  vec2 before = spot(screen, 1.0);
+  for (int i = 1; i <= LAYERS; i++) {
+    float layer = 1.0 - float(i) / float(LAYERS);
+    vec2 here = spot(screen, layer);
+    float near = texture2D(closeness, here).r;
+    if (near >= layer) {
+      if (near < layer + EDGE) return spot(screen, near);
+      // The walk ran into the side of something nearer. The painting does not know what is behind it: show what is a few points beside it.
+      vec2 away = before - here;
+      return before + away / max(length(away / pixel), 0.001) * 5.0;
+    }
+    before = here;
   }
+  return before;
+}
+
+vec3 look(vec2 at) {
+  vec2 from = find(at - 0.5);
   float near = texture2D(closeness, from).r;
   vec3 colour = texture2D(picture, from).rgb;
   colour += colour * light * near * vec3(0.55, 0.4, 0.2);
-  vec4 fire = texture2D(sky, place) * (1.0 - smoothstep(0.004, 0.03, near));
-  colour = colour * (1.0 - 0.8 * fire.a) + fire.rgb;
-  gl_FragColor = vec4(colour, 1.0);
-}`;
+  vec4 fire = texture2D(sky, at) * (1.0 - smoothstep(0.02, 0.05, near));
+  return colour * (1.0 - 0.8 * fire.a) + fire.rgb;
+}
+
+void main() {
+  // Nine looks per point make smooth outlines.
+  vec3 colour = vec3(0.0);
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) colour += look(place + vec2(float(x), float(y)) / 3.0 * pixel);
+  gl_FragColor = vec4(colour / 9.0, 1.0);
+}`.replaceAll('LAYERS', '120').replaceAll('EDGE', '0.03');
 
 export function createBackdrop(picture: HTMLImageElement, closeness: HTMLImageElement, width: number, height: number): Backdrop {
   const canvas = document.createElement('canvas');
@@ -67,20 +89,22 @@ export function createBackdrop(picture: HTMLImageElement, closeness: HTMLImageEl
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.viewport(0, 0, width, height);
 
-  const texture = (unit: number, name: string, source: TexImageSource): void => {
+  const texture = (unit: number, name: string, source: TexImageSource, filter: number = gl.LINEAR): void => {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    for (const [key, value] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]] as const) {
+    for (const [key, value] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter]] as const) {
       gl.texParameteri(gl.TEXTURE_2D, key, value);
     }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.uniform1i(shader.at(name), unit);
   };
   texture(0, 'picture', picture);
-  texture(1, 'closeness', closeness);
+  // No in-between values at the outlines: they would be places where nothing is.
+  texture(1, 'closeness', closeness, gl.NEAREST);
   texture(2, 'sky', canvas.ownerDocument.createElement('canvas'));
   // The picture is painted a little larger than the clip, so there is room to move.
   shader.set('cover', width / picture.naturalWidth, height / picture.naturalHeight);
+  shader.set('pixel', 1 / width, 1 / height);
 
   return {
     canvas,

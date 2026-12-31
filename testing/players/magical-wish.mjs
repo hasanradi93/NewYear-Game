@@ -1,24 +1,7 @@
 // Plays "The Song of the Stars" the way a person does: one finger, from star to star.
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { takeHand } from '../tools/finger.mjs';
 
-/** A finger on touch screens, a mouse everywhere else. Both send real input events. */
-async function takeHand(page) {
-  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
-  if (!touch) {
-    return {
-      down: async ({ x, y }) => { await page.mouse.move(x, y); await page.mouse.down(); },
-      move: ({ x, y }) => page.mouse.move(x, y),
-      up: () => page.mouse.up(),
-    };
-  }
-  const session = await page.context().newCDPSession(page);
-  const send = (type, points) => session.send('Input.dispatchTouchEvent', { type, touchPoints: points });
-  return {
-    down: ({ x, y }) => send('touchStart', [{ x, y }]),
-    move: ({ x, y }) => send('touchMove', [{ x, y }]),
-    up: () => send('touchEnd', []),
-  };
-}
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const inspect = (page) => page.evaluate(() => window.__game?.inspect() ?? null);
 

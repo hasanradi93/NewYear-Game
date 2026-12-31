@@ -6,6 +6,7 @@ import bpy
 from mathutils import Vector, noise
 
 from kit import materials as m
+from kit import shapes as s
 
 
 def squircle(half_a, half_b, power=3.2, sides=40, centre=(0, 0)):
@@ -55,15 +56,7 @@ def skin(name, rings, paint, materials, inset=None, caps=(True, True)):
         border = bmesh.ops.inset_region(build, faces=chosen, thickness=width, depth=-depth, use_even_offset=True, use_boundary=True)
         for face in border['faces']:
             face.material_index = rim
-    mesh = bpy.data.meshes.new(name)
-    build.to_mesh(mesh)
-    build.free()
-    for material in materials:
-        mesh.materials.append(material)
-    mesh.polygons.foreach_set('use_smooth', [True] * len(mesh.polygons))
-    obj = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    return obj
+    return s.from_build(name, build, materials)
 
 
 def lump(name, size, material, at=(0, 0, 0), seed=1.0, rough=0.16, detail=14, flat=0.0):
@@ -75,15 +68,7 @@ def lump(name, size, material, at=(0, 0, 0), seed=1.0, rough=0.16, detail=14, fl
         height = max(flat, vertex.co.z)
         vertex.co = Vector((vertex.co.x * size[0] * push, vertex.co.y * size[1] * push, height * size[2] * push))
     bmesh.ops.delete(build, geom=[face for face in build.faces if all(v.co.z <= flat * size[2] + 1e-4 for v in face.verts)], context='FACES')
-    mesh = bpy.data.meshes.new(name)
-    build.to_mesh(mesh)
-    build.free()
-    mesh.materials.append(material)
-    mesh.polygons.foreach_set('use_smooth', [True] * len(mesh.polygons))
-    obj = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    obj.location = at
-    return obj
+    return s.from_build(name, build, material, at)
 
 
 def disc(radius, at, rot, material, sides=10):

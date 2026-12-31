@@ -1,18 +1,10 @@
 // Drives "Home Before Midnight" the way a person does: one finger stays on the picture and slides to the next star.
+import { takeHand } from '../tools/finger.mjs';
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The drive takes 75 seconds. Without a graphics card, as on GitHub, the same drive is a slow-motion film. */
 const PATIENCE_MS = process.env.CI ? 480_000 : 150_000;
-
-/** A finger on touch screens, a mouse everywhere else. Both send real input events. */
-async function takeHand(page) {
-  if (!(await page.evaluate(() => navigator.maxTouchPoints > 0))) {
-    return { down: ({ x, y }) => page.mouse.move(x, y).then(() => page.mouse.down()), move: ({ x, y }) => page.mouse.move(x, y), up: () => page.mouse.up() };
-  }
-  const session = await page.context().newCDPSession(page);
-  const send = (type, points) => session.send('Input.dispatchTouchEvent', { type, touchPoints: points });
-  return { down: ({ x, y }) => send('touchStart', [{ x, y }]), move: ({ x, y }) => send('touchMove', [{ x, y }]), up: () => send('touchEnd', []) };
-}
 
 export const inspect = (page) => page.evaluate(() => window.__game?.inspect() ?? null);
 

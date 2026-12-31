@@ -41,11 +41,11 @@ def heap(at=(0, 0, 0)):
 def arm(at=(0, 0, 0), rot=(0, 0, 0)):
     """A twig that starts at the shoulder and points along +X."""
     wood = m.clay('#6b4229', 0.8, 0.5)
-    main = f.smooth_path([(-0.12, 0, 0), (0.22, 0, 0.05), (0.52, 0, 0.0), (0.86, 0, 0.06)], 8)
+    main = s.flow([(-0.12, 0, 0), (0.22, 0, 0.05), (0.52, 0, 0.0), (0.86, 0, 0.06)], 8)
     parts = [s.tube('twig', main, 0.052, wood)]
     for start, end, r in (((0.60, 0, 0.01), (0.84, 0, 0.26), 0.034), ((0.66, 0, 0.02), (0.92, 0, -0.14), 0.032), ((0.30, 0, 0.04), (0.40, 0, 0.18), 0.03)):
         middle = tuple((a + b) / 2 + (0.03 if i == 2 else 0) for i, (a, b) in enumerate(zip(start, end)))
-        parts.append(s.tube('finger', f.smooth_path([start, middle, end], 6), r, wood))
+        parts.append(s.tube('finger', s.flow([start, middle, end], 6), r, wood))
     handle = s.group('arm', parts, at)
     handle.rotation_euler = rot
     return handle
@@ -53,7 +53,7 @@ def arm(at=(0, 0, 0), rot=(0, 0, 0)):
 
 def brow(at=(0, 0, 0), rot=0.0):
     wood = m.clay('#5b3524', 0.8, 0.4)
-    line = f.smooth_path([(-0.15, 0, -0.02), (-0.03, -0.01, 0.025), (0.15, 0, -0.01)], 8)
+    line = s.flow([(-0.15, 0, -0.02), (-0.03, -0.01, 0.025), (0.15, 0, -0.01)], 8)
     twig = s.tube('brow', line, 0.034, wood)
     handle = s.group('brow', [twig], at)
     handle.rotation_euler = (0, rot, 0)
@@ -74,14 +74,7 @@ def _patch(name, spot, material, rows=12, cols=30):
     for low, high in zip(grid, grid[1:]):
         for k in range(cols):
             build.faces.new((low[k], low[k + 1], high[k + 1], high[k]))
-    mesh = bpy.data.meshes.new(name)
-    build.to_mesh(mesh)
-    build.free()
-    mesh.materials.append(material)
-    mesh.polygons.foreach_set('use_smooth', [True] * len(mesh.polygons))
-    obj = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    return obj
+    return s.from_build(name, build, material)
 
 
 def laugh(wide=0.33, deep=0.36, at=-0.30, out=0.034):

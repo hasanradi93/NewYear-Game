@@ -12,7 +12,7 @@ import bpy
 from kit import materials as m
 from kit import shapes as s
 from kit import snow, stage
-from models.road import folk as road_folk, woods as road_woods
+from models.road import folk as road_folk
 from models.village import buildings, nature, props
 from scenes.road.preview import car, put
 

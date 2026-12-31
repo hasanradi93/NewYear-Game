@@ -6,7 +6,6 @@ import bpy
 
 from kit import materials as m
 from kit import shapes as s
-from kit import snow
 from models.box import forms as f
 from models.box import paint
 from models.box import tiles as box_tiles

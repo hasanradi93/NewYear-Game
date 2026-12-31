@@ -80,7 +80,6 @@ def decorated_tree(name='tree', at=(0, 0, 0), height=3.2, seed=4, strength=10):
 
 
 def star(at, radius, material, depth=0.35, rot=(math.pi / 2, 0, 0)):
-    mesh = bpy.data.meshes.new('star')
     build = bmesh.new()
     rim = []
     for i in range(10):
@@ -92,14 +91,7 @@ def star(at, radius, material, depth=0.35, rot=(math.pi / 2, 0, 0)):
         a, b = rim[i], rim[(i + 1) % 10]
         build.faces.new((a, b, tops[0]))
         build.faces.new((b, a, tops[1]))
-    build.to_mesh(mesh)
-    build.free()
-    mesh.materials.append(material)
-    obj = bpy.data.objects.new('star', mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    obj.location = at
-    obj.rotation_euler = rot
-    return s.soften(obj, radius * 0.06, 2)
+    return s.soften(s.from_build('star', build, material, at, rot, smooth=False), radius * 0.06, 2)
 
 
 def mountain(at, radius, height, seed=1, material=None):

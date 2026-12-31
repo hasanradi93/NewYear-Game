@@ -6,8 +6,9 @@ import bpy
 
 from kit import materials as m
 from kit import shapes as s
+from kit.shapes import flow
 from kit import snow
-from models.mice.forms import flow, pipe
+from models.mice.forms import pipe
 
 
 def _snowy(obj, thickness, detail, **options):

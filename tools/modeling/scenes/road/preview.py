@@ -1,5 +1,4 @@
 """Quick looks at the road trip models while building them: bash tools/modeling/render.sh road/preview what=car"""
-from kit import materials as m
 from kit import shapes as s
 from kit import snow, stage
 

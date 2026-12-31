@@ -4,6 +4,7 @@ import random
 
 from kit import materials as m
 from kit import shapes as s
+from kit.bodies import melt
 from models.snowman import forms as f
 
 # Centre lines, about 1.0 wide and 1.7 high.
@@ -17,7 +18,7 @@ LINES = {
 def digit(name):
     """A row of snowballs of different sizes that grew into one soft body."""
     rng = random.Random(ord(name))
-    line = f.smooth_path([(x, 0, z) for x, z in LINES[name]], 12)
+    line = s.flow([(x, 0, z) for x, z in LINES[name]], 12)
     parts, last, gap = [], None, 0.0
     for point in line:
         if last is not None and (point - last).length < gap:
@@ -31,4 +32,4 @@ def digit(name):
     for point in line[::5]:
         if point.z > top - 0.22:
             parts.append(s.ball('cap', 0.15, (point.x, -0.02, point.z + 0.15), m.snow('#ffffff'), (1.35, 1.1, 0.62), detail=24))
-    return [f.melt(parts, 0.022, 9)]
+    return [melt(parts, 0.022, 9)]

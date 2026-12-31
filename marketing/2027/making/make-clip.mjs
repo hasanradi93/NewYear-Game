@@ -16,7 +16,8 @@ const NAME = `${FOLDER}/happy-new-year-2027`;
 const RATE = 30;
 /** The moment for the still picture, in seconds. */
 const POSTER = 13.75;
-const GIF = { width: 480, rate: 12.5 };
+/** Small enough to send in a chat: about 11 MB. */
+const GIF = { width: 432, rate: 10, colours: 192 };
 
 const work = mkdtempSync(join(tmpdir(), 'newyear-clip-'));
 const wav = join(work, 'sound.wav');
@@ -64,6 +65,6 @@ try {
 }
 
 const small = `fps=${GIF.rate},scale=${GIF.width}:-2:flags=lanczos`;
-ffmpeg(['-i', `${NAME}.mp4`, '-filter_complex', `${small},split[a][b];[a]palettegen=max_colors=224:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`, '-loop', '0', `${NAME}.gif`]);
+ffmpeg(['-i', `${NAME}.mp4`, '-filter_complex', `${small},split[a][b];[a]palettegen=max_colors=${GIF.colours}:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, '-loop', '0', `${NAME}.gif`]);
 rmSync(work, { recursive: true });
 for (const kind of ['mp4', 'gif', 'png']) console.log(`${NAME}.${kind}  ${(statSync(`${NAME}.${kind}`).size / 1e6).toFixed(1)} MB`);

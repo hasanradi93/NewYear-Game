@@ -1,6 +1,7 @@
 // Turn full-size renders into light web images.
 // Usage: node tools/art/publish.mjs <recipe.json>
 // Recipe: [{ "from": "render.png", "to": "years/2027/assets/x.webp", "crop": [left, top, width, height], "width": 1000, "quality": 74 }]
+// `"lossless": true` keeps every value, for pictures that are measurements such as depth maps.
 // Crop values are fractions of the source, so a recipe also works with preview renders.
 import { mkdir, readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -28,7 +29,7 @@ await Promise.all(
     if (item.width) image = image.resize({ width: item.width, height: item.height, fit: 'cover' });
     await mkdir(dirname(item.to), { recursive: true });
     const quality = item.quality ?? 76;
-    if (item.to.endsWith('.webp')) image = image.webp({ quality, effort: 6, alphaQuality: 90 });
+    if (item.to.endsWith('.webp')) image = image.webp({ quality, effort: 6, alphaQuality: 90, lossless: item.lossless === true });
     else if (item.to.endsWith('.jpg')) image = image.flatten({ background: '#14245a' }).jpeg({ quality, mozjpeg: true });
     else image = image.png({ compressionLevel: 9, palette: true });
     await image.toFile(item.to);

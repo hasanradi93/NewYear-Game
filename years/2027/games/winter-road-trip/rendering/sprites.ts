@@ -1,5 +1,6 @@
 import { confettiSprite, flakeSprite, glowSprite, sparkSprite } from '@shared/animations/sprites';
-import { CanvasTexture, CustomBlending, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, BufferAttribute, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial } from 'three';
+import { createFlatCrowd, PICTURE_FRAGMENT } from '@shared/game-engine/flat-crowd';
+import { CanvasTexture, type Mesh } from 'three';
 import { BEND, type World } from './world';
 
 /** Pictures in the small atlas below, from left to right. */
@@ -29,16 +30,6 @@ void main() {
   gl_Position.z = closer.z / closer.w * gl_Position.w;
 }`;
 
-const FRAGMENT = /* glsl */ `
-uniform sampler2D uAtlas;
-varying vec2 vUv;
-varying vec4 vTint;
-varying float vAdd;
-void main() {
-  vec4 ink = texture2D(uAtlas, vUv) * vTint.a;
-  gl_FragColor = vec4(ink.rgb * vTint.rgb, ink.a * (1.0 - vAdd));
-}`;
-
 /** Flat pictures that always face the player: lights, sparks, puffs of snow, confetti. Add them again every frame. */
 export interface Sprites {
   readonly mesh: Mesh;
@@ -50,30 +41,9 @@ export interface Sprites {
 }
 
 export function createSprites(world: World, limit: number): Sprites {
-  const spots = dynamic(limit, 4);
-  const tints = dynamic(limit, 4);
-  const kinds = dynamic(limit, 3);
-  const geometry = new InstancedBufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3));
-  geometry.setIndex([0, 1, 2, 0, 2, 3]);
-  geometry.setAttribute('aSpot', spots);
-  geometry.setAttribute('aTint', tints);
-  geometry.setAttribute('aKind', kinds);
   const atlas = paintAtlas();
-  const material = new ShaderMaterial({
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
-    uniforms: { ...world.uniforms, uAtlas: { value: atlas } },
-    transparent: true,
-    depthWrite: false,
-    blending: CustomBlending,
-    blendSrc: OneFactor,
-    blendDst: OneMinusSrcAlphaFactor,
-  });
-  const mesh = new Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 10;
-  const lists = [spots, tints, kinds];
+  const look = { vertexShader: VERTEX, fragmentShader: PICTURE_FRAGMENT, uniforms: { ...world.uniforms, uAtlas: { value: atlas } } };
+  const { mesh, lists: [spots, tints, kinds], show } = createFlatCrowd(limit, { aSpot: 4, aTint: 4, aKind: 3 }, look, 10);
   let count = 0;
 
   return {
@@ -84,34 +54,13 @@ export function createSprites(world: World, limit: number): Sprites {
     },
     add(name, x, y, d, size, red, green, blue, strength, add = 1, turn = 0) {
       if (count >= limit || strength <= 0.004 || size <= 0) return;
-      put(spots.array, count * 4, x, y, d, turn);
-      put(tints.array, count * 4, red, green, blue, strength);
-      put(kinds.array, count * 3, SPRITE[name], size, add);
+      spots?.setXYZW(count, x, y, d, turn);
+      tints?.setXYZW(count, red, green, blue, strength);
+      kinds?.setXYZ(count, SPRITE[name], size, add);
       count += 1;
     },
-    end() {
-      geometry.instanceCount = count;
-      mesh.visible = count > 0;
-      for (const attribute of lists) {
-        attribute.clearUpdateRanges();
-        attribute.addUpdateRange(0, count * attribute.itemSize);
-        attribute.needsUpdate = true;
-      }
-    },
+    end: () => show(count),
   };
-}
-
-const dynamic = (count: number, width: number): InstancedBufferAttribute => {
-  const attribute = new InstancedBufferAttribute(new Float32Array(count * width), width);
-  attribute.setUsage(DynamicDrawUsage);
-  return attribute;
-};
-
-function put(array: ArrayLike<number> & { [index: number]: number }, at: number, a: number, b: number, c: number, d?: number): void {
-  array[at] = a;
-  array[at + 1] = b;
-  array[at + 2] = c;
-  if (d !== undefined) array[at + 3] = d;
 }
 
 /** The four pictures next to each other. Colours come later, so they are painted white. */

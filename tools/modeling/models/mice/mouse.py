@@ -7,7 +7,9 @@ from mathutils import Vector
 
 from kit import materials as m
 from kit import shapes as s
-from models.mice.forms import arc, eye, flow, melt, pipe
+from kit.bodies import melt
+from kit.shapes import flow
+from models.mice.forms import arc, eye, pipe
 
 FUR, BELLY, PINK = '#d2ac97', '#fbeedd', '#f5a19d'
 HEAD = Vector((0, -0.03, 0.70))

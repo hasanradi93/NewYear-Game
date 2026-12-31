@@ -4,7 +4,7 @@ import random
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector, noise
+from mathutils import Vector, noise
 
 from kit import materials as m
 from kit import shapes as s
@@ -169,7 +169,7 @@ def build():
         x, y, a = rng.uniform(-HALF, HALF), rng.uniform(-HALF, HALF), rng.random() * math.tau
         step = Vector((math.cos(a), math.sin(a), 0)) * 0.34
         line = [Vector((x, y, land(x, y) + 0.05)) + step * k + Vector((rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), 0)) for k in range(4)]
-        s.tube('twig', f.smooth_path(line, 5), 0.028, m.clay('#7a4e32', 0.8, 0.3))
+        s.tube('twig', s.flow(line, 5), 0.028, m.clay('#7a4e32', 0.8, 0.3))
         s.tube('twig', [line[1], line[1] + step * 0.4 + Vector((step.y, -step.x, 0.1)) * 0.5], 0.018, m.clay('#7a4e32', 0.8, 0.3))
     for _ in range(80):
         x, y = rng.uniform(-HALF, HALF), rng.uniform(-HALF, HALF)

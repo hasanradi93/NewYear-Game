@@ -99,14 +99,4 @@ def save(path, parts, distance=0.5, samples=48, floor=None, boost=1.12):
         export._bake([obj], distance, samples)
         _even_out(obj.data)
         _paint(obj, boost)
-    bpy.ops.object.select_all(action='DESELECT')
-    for obj in joined.values():
-        obj.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_texcoords=False,
-                              export_animations=False, export_skins=False, export_morph=False, export_vertex_color='ACTIVE')
-    total = 0
-    for name, obj in joined.items():
-        triangles = sum(len(face.vertices) - 2 for face in obj.data.polygons)
-        total += triangles
-        print(f'DONE part {name}: {triangles} triangles')
-    print(f'DONE total {total}')
+    export.write(path, joined)

@@ -8,9 +8,9 @@ import bpy
 
 from kit import materials as m
 from kit import shapes as s
+from kit.shapes import flow
 from kit import snow
 from models.village import buildings
-from models.mice.forms import flow
 from models.village.props import FONT
 
 DIGITS = '2027'

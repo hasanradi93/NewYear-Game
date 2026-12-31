@@ -1,4 +1,5 @@
-import { BufferAttribute, CustomBlending, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial } from 'three';
+import { createFlatCrowd } from '@shared/game-engine/flat-crowd';
+import type { Mesh } from 'three';
 import { BEND, LIGHT, type World } from './world';
 
 /** Shapes painted on the ground. */
@@ -69,38 +70,11 @@ export interface Decals {
 }
 
 export function createDecals(world: World, limit: number): Decals {
-  const make = (width: number): InstancedBufferAttribute => new InstancedBufferAttribute(new Float32Array(limit * width), width).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
-  const [spots, sizes, inks, marks] = [make(4), make(4), make(4), make(1)] as const;
-  const geometry = new InstancedBufferGeometry();
-  const grid: number[] = [];
-  const index: number[] = [];
-  for (let row = 0; row <= 4; row += 1) {
-    for (let column = 0; column <= 1; column += 1) grid.push(column - 0.5, row / 4 - 0.5, 0);
-    if (row > 0) index.push(row * 2 - 2, row * 2 - 1, row * 2 + 1, row * 2 - 2, row * 2 + 1, row * 2);
-  }
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(grid), 3));
-  geometry.setIndex(index);
-  geometry.setAttribute('aSpot', spots);
-  geometry.setAttribute('aSize', sizes);
-  geometry.setAttribute('aInk', inks);
-  geometry.setAttribute('aMark', marks);
-  const material = new ShaderMaterial({
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
-    uniforms: world.uniforms,
-    transparent: true,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -8,
-    blending: CustomBlending,
-    blendSrc: OneFactor,
-    blendDst: OneMinusSrcAlphaFactor,
-  });
-  const mesh = new Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 8;
-  const lists = [spots, sizes, inks, marks];
+  const look = {
+    vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: world.uniforms,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+  };
+  const { mesh, lists: [spots, sizes, inks, marks], show } = createFlatCrowd(limit, { aSpot: 4, aSize: 4, aInk: 4, aMark: 1 }, look, 8, 4);
   let count = 0;
 
   const decals: Decals = {
@@ -110,25 +84,17 @@ export function createDecals(world: World, limit: number): Decals {
     },
     add(mark, x, y, d, wide, long, turn, red, green, blue, strength, slopeX = 0, slopeD = 0) {
       if (count >= limit || strength <= 0.004) return;
-      spots.setXYZW(count, x, y, d, turn);
-      sizes.setXYZW(count, wide, long, slopeX, slopeD);
-      inks.setXYZW(count, red, green, blue, strength);
-      marks.setX(count, MARK[mark]);
+      spots?.setXYZW(count, x, y, d, turn);
+      sizes?.setXYZW(count, wide, long, slopeX, slopeD);
+      inks?.setXYZW(count, red, green, blue, strength);
+      marks?.setX(count, MARK[mark]);
       count += 1;
     },
     shadow(x, y, d, radius, strength, slopeX, slopeD) {
       // The evening light comes from the left, so shadows lean to the right.
       decals.add('shadow', x + radius * 0.16, y, d + radius * 0.1, radius * 2.3, radius * 2, 0, 0.2, 0.24, 0.52, strength, slopeX, slopeD);
     },
-    end() {
-      geometry.instanceCount = count;
-      mesh.visible = count > 0;
-      for (const attribute of lists) {
-        attribute.clearUpdateRanges();
-        attribute.addUpdateRange(0, count * attribute.itemSize);
-        attribute.needsUpdate = true;
-      }
-    },
+    end: () => show(count),
   };
   return decals;
 }

@@ -95,7 +95,6 @@ def party_tree(height=5.4):
 
 def star(radius, depth, material, at=(0, 0, 0)):
     """A chubby five-pointed star that faces -Y and +Y."""
-    mesh = bpy.data.meshes.new('star')
     build = bmesh.new()
     rim, soft = [], []
     for i in range(10):
@@ -115,13 +114,7 @@ def star(radius, depth, material, at=(0, 0, 0)):
         j = (i + 1) % 10
         build.faces.new((soft[0][i], soft[0][j], soft[1][j], soft[1][i]))
     bmesh.ops.recalc_face_normals(build, faces=build.faces)
-    build.to_mesh(mesh)
-    build.free()
-    mesh.materials.append(material)
-    obj = bpy.data.objects.new('star', mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    obj.location = at
-    return obj
+    return s.from_build('star', build, material, at, smooth=False)
 
 
 def snow_on(parts, obj, thickness, detail, **options):

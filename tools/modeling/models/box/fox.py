@@ -10,7 +10,6 @@ from kit import materials as m
 from kit import shapes as s
 from models.box import forms as f
 from models.box import paint
-from models.box import tiles as box_tiles
 
 SPOTS = {'body': (0, 0, 0.245), 'head': (0, -0.15, 0.365), 'ear': (0.118, -0.045, 0.235), 'front_leg': (0.074, -0.115, 0.17),
          'back_leg': (0.08, 0.125, 0.17), 'tail': (0, 0.165, 0.275), 'lantern': (0.33, -0.06, 0.735)}

@@ -1,13 +1,13 @@
 """Four things that are secretly a 7, and what stands in their places when the 7 hides somewhere else."""
 import math
 
-import bpy
 
 from kit import materials as m
 from kit import shapes as s
-from kit import snow
-from models.mice.disguises import _bones, _snowy, chimney_stack, _station
-from models.mice.forms import arc, flow, lathe, pipe, striped
+from kit.bodies import lathe
+from kit.shapes import flow
+from models.mice.disguises import _snowy, chimney_stack, _station
+from models.mice.forms import arc, pipe, striped
 
 
 def _drift(size=0.3, at=(0, 0, 0)):

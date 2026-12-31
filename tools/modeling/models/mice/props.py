@@ -5,8 +5,10 @@ import bpy
 
 from kit import materials as m
 from kit import shapes as s
+from kit.shapes import flow
 from kit import snow, stage
-from models.mice.forms import arc, eye, flow, lathe, melt, pipe
+from kit.bodies import lathe, melt
+from models.mice.forms import arc, pipe
 from models.village.props import FONT, gift
 
 

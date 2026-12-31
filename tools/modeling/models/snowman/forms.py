@@ -2,20 +2,11 @@
 import math
 
 import bmesh
-import bpy
 from mathutils import Vector, noise
 
+from kit import bodies
 from kit import materials as m
 from kit import shapes as s
-
-
-def _object(name, mesh, at=(0, 0, 0), rot=(0, 0, 0)):
-    mesh.polygons.foreach_set('use_smooth', [True] * len(mesh.polygons))
-    obj = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    obj.location = at
-    obj.rotation_euler = rot
-    return obj
 
 
 def packed(name, radius, at=(0, 0, 0), squash=(1, 1, 1), seed=1.0, lumps=0.03, material=None, detail=96):
@@ -28,64 +19,9 @@ def packed(name, radius, at=(0, 0, 0), squash=(1, 1, 1), seed=1.0, lumps=0.03, m
     return obj
 
 
-def lathe(name, profile, material, at=(0, 0, 0), rot=(0, 0, 0), sides=64, bend=0.0, waves=None):
-    """Turn a list of (radius, height) around the upright axis. `bend` leans the top, `waves(angle)` scales the radius."""
-    build = bmesh.new()
-    rings = []
-    for radius, height in profile:
-        ring = []
-        for i in range(sides):
-            a = i / sides * math.tau
-            r = max(radius, 0.0005) * (waves(a) if waves else 1)
-            ring.append(build.verts.new((math.cos(a) * r + bend * height * abs(height), math.sin(a) * r, height)))
-        rings.append(ring)
-    for low, high in zip(rings, rings[1:]):
-        for i in range(sides):
-            j = (i + 1) % sides
-            build.faces.new((low[i], low[j], high[j], high[i]))
-    bmesh.ops.remove_doubles(build, verts=build.verts, dist=0.001)
-    bmesh.ops.recalc_face_normals(build, faces=build.faces)
-    mesh = bpy.data.meshes.new(name)
-    build.to_mesh(mesh)
-    build.free()
-    mesh.materials.append(material)
-    obj = _object(name, mesh, at, rot)
-    smooth = obj.modifiers.new('smooth', 'SUBSURF')
-    smooth.levels = smooth.render_levels = 1
-    return obj
-
-
-def melt(parts, detail=0.02, smooth=6, name='melted'):
-    """Join overlapping shapes of one colour into a single soft body."""
-    bpy.context.view_layer.update()
-    graph = bpy.context.evaluated_depsgraph_get()
-    build = bmesh.new()
-    for part in parts:
-        seen = part.evaluated_get(graph)
-        mesh = seen.to_mesh()
-        copy = mesh.copy()
-        copy.transform(part.matrix_world)
-        build.from_mesh(copy)
-        seen.to_mesh_clear()
-        bpy.data.meshes.remove(copy)
-    mesh = bpy.data.meshes.new(name)
-    build.to_mesh(mesh)
-    build.free()
-    mesh.materials.clear()
-    mesh.materials.append(parts[0].data.materials[0])
-    for polygon in mesh.polygons:
-        polygon.material_index = 0
-    for part in parts:
-        bpy.data.objects.remove(part)
-    obj = _object(name, mesh)
-    remesh = obj.modifiers.new('melt', 'REMESH')
-    remesh.mode = 'VOXEL'
-    remesh.voxel_size = detail
-    remesh.use_smooth_shade = True
-    relax = obj.modifiers.new('relax', 'SMOOTH')
-    relax.factor = 0.5
-    relax.iterations = smooth
-    return obj
+def lathe(name, profile, material, at=(0, 0, 0), rot=(0, 0, 0), sides=64, **shape):
+    """A turned body, extra fine: the snowman is seen from very near."""
+    return bodies.lathe(name, profile, material, at, rot, sides, finer=True, **shape)
 
 
 def knitted(name, path, width, thick, colours=('berry', 'cream'), stripe=0.2, across=None, ribs=7):
@@ -119,24 +55,7 @@ def knitted(name, path, width, thick, colours=('berry', 'cream'), stripe=0.2, ac
     build.faces.new(reversed(rings[0]))
     build.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(build, faces=build.faces)
-    mesh = bpy.data.meshes.new(name)
-    build.to_mesh(mesh)
-    build.free()
-    for colour in colours:
-        mesh.materials.append(m.clay(colour, 0.85, 0.25))
-    return _object(name, mesh)
-
-
-def smooth_path(points, steps=14):
-    """A flowing line through the given points."""
-    line = [Vector(p) for p in points]
-    result = []
-    for i in range(len(line) - 1):
-        a, b, c, d = line[max(i - 1, 0)], line[i], line[i + 1], line[min(i + 2, len(line) - 1)]
-        for k in range(steps):
-            t = k / steps
-            result.append(0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
-    return result + [line[-1]]
+    return s.from_build(name, build, [m.clay(colour, 0.85, 0.25) for colour in colours])
 
 
 def bead(at, radius, squash=(1, 0.7, 1.15), rot=(0, 0, 0), shine=0.26):

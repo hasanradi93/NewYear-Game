@@ -159,13 +159,21 @@ def save(path, parts, shade_distance=0.8, samples=48, floor=False):
         bpy.data.objects.remove(ground)
     for obj in joined.values():
         _paint(obj, bool(shade_distance))
+    write(path, joined)
+
+
+def write(path, joined):
+    """Save finished parts, tell how many triangles they have, and clear them away."""
     bpy.ops.object.select_all(action='DESELECT')
     for obj in joined.values():
         obj.select_set(True)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_texcoords=False,
                               export_animations=False, export_skins=False, export_morph=False, export_vertex_color='ACTIVE')
+    total = 0
     for name, obj in joined.items():
         triangles = sum(len(face.vertices) - 2 for face in obj.data.polygons)
+        total += triangles
         print(f'DONE part {name}: {triangles} triangles')
         bpy.data.objects.remove(obj)
+    print(f'DONE total {total}')
