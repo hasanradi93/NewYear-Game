@@ -1,7 +1,7 @@
 # Backend
 
 A free Firebase project, `newyear-game-razov` (Spark plan, no card stored, so it cannot cost money). The database is in
-`europe-west1`, Belgium. There are no servers and no cloud functions: [firestore.rules](../backend/policies/firestore.rules) decides
+`europe-west1`, Belgium. There are no servers and no cloud functions: [firestore.rules](../../backend/policies/firestore.rules) decides
 about every single read and write, whatever a browser sends.
 
 ## Records
@@ -57,7 +57,7 @@ firebase deploy --only firestore             # database, rules, indexes
 node backend/provision/provision.mjs --admin you@example.com
 ```
 
-The [script](../backend/provision/provision.mjs) switches on Google sign-in, allows only our website, limits the web key to our website
+The [script](../../backend/provision/provision.mjs) switches on Google sign-in, allows only our website, limits the web key to our website
 and to five Google services, and stores the editions and the owner. It uses the session of the Firebase tool. There is no key file.
 
 ## Everyday work

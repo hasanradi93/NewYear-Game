@@ -1,0 +1,67 @@
+// Builds the clip in all formats. Needs ffmpeg, Chrome and the development server.
+//
+//   npm run dev                                   (in another window)
+//   node marketing/2027/making/record-games.mjs          (once, or after a game has changed)
+//   node marketing/2027/making/make-clip.mjs             -> mp4, gif and png in marketing/2027/
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+
+const PAGE = 'http://127.0.0.1:5270/NewYear-Game/marketing/2027/clip/index.html';
+const NAME = 'marketing/2027/happy-new-year-2027';
+const RATE = 30;
+/** The moment for the still picture, in seconds. */
+const POSTER = 13.75;
+const GIF = { width: 480, rate: 12.5 };
+
+const work = mkdtempSync(join(tmpdir(), 'newyear-clip-'));
+const wav = join(work, 'sound.wav');
+
+function ffmpeg(args) {
+  const { status, stderr } = spawnSync('ffmpeg', ['-nostdin', '-y', '-hide_banner', '-loglevel', 'error', ...args], { encoding: 'utf8' });
+  if (status !== 0) throw new Error(stderr);
+}
+
+/** Every picture is drawn for its exact moment and handed straight to the video encoder. */
+async function film(page, seconds) {
+  const encoder = spawn('ffmpeg', [
+    '-y', '-hide_banner', '-loglevel', 'error',
+    '-f', 'image2pipe', '-framerate', String(RATE), '-c:v', 'mjpeg', '-i', '-', '-i', wav,
+    '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-level', '4.1',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+    '-af', 'alimiter=limit=0.84:level=false', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+    '-t', String(seconds), '-movflags', '+faststart', `${NAME}.mp4`,
+  ], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const finished = once(encoder, 'close');
+  const total = Math.round(seconds * RATE);
+  for (let index = 0; index < total; index += 1) {
+    const picture = await page.evaluate((t) => window.clip.frame(t), index / RATE);
+    if (!encoder.stdin.write(Buffer.from(picture, 'base64'))) await once(encoder.stdin, 'drain');
+    if (index % 90 === 0) console.log(`${Math.round((index / total) * 100)} %`);
+  }
+  encoder.stdin.end();
+  const [code] = await finished;
+  if (code !== 0) throw new Error('The video could not be saved');
+}
+
+const browser = await chromium.launch({ channel: 'chrome', args: ['--ignore-gpu-blocklist'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
+  await page.goto(PAGE);
+  await page.waitForFunction(() => window.clip, null, { timeout: 60_000 });
+  const seconds = await page.evaluate(() => window.clip.seconds);
+  writeFileSync(wav, Buffer.from(await page.evaluate(() => window.clip.sound()), 'base64'));
+  writeFileSync(`${NAME}.png`, Buffer.from(await page.evaluate((t) => window.clip.poster(t), POSTER), 'base64'));
+  await film(page, seconds);
+} finally {
+  await browser.close();
+}
+
+const small = `fps=${GIF.rate},scale=${GIF.width}:-2:flags=lanczos`;
+ffmpeg(['-i', `${NAME}.mp4`, '-filter_complex', `${small},split[a][b];[a]palettegen=max_colors=224:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`, '-loop', '0', `${NAME}.gif`]);
+rmSync(work, { recursive: true });
+for (const kind of ['mp4', 'gif', 'png']) console.log(`${NAME}.${kind}  ${(statSync(`${NAME}.${kind}`).size / 1e6).toFixed(1)} MB`);

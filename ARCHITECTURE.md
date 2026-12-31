@@ -68,7 +68,7 @@ music are prepared in the background. Each game is a separate file; three.js is 
 ## Limits to know
 
 - Free database: 20 000 writes and 50 000 reads per day, about 3 000 to 4 000 visits. Above that, counting stops until the next
-  day (10:00 in Beirut). **The games always keep working.** See [BACKEND.md](documentation/BACKEND.md).
+  day (10:00 in Beirut). **The games always keep working.** See [BACKEND.md](documentation/technical/BACKEND.md).
 - GitHub Pages: 100 GB of traffic per month, about 60 000 visits with every game played.
 - The country is guessed from the time zone of the device. A website cannot see screenshots, or whether a shared card was
   really sent. The dashboard counts presses on buttons and says so.
@@ -79,6 +79,6 @@ music are prepared in the background. Each game is a separate file; three.js is 
 - Strict TypeScript, no copied blocks, no secrets (`npm run check:secrets`).
 - Words, addresses and colours live in one place each.
 
-More: [build a game](documentation/BUILD-A-GAME.md) · [art direction](documentation/ART-DIRECTION.md) ·
-[add a year](documentation/ADD-A-NEW-YEAR.md) · [backend](documentation/BACKEND.md) · [security](documentation/SECURITY.md) ·
-[assets and licences](documentation/ASSETS-AND-LICENCES.md) · [testing](testing/README.md)
+More: [build a game](documentation/guides/BUILD-A-GAME.md) · [art direction](documentation/design/ART-DIRECTION.md) ·
+[add a year](documentation/guides/ADD-A-NEW-YEAR.md) · [backend](documentation/technical/BACKEND.md) · [security](documentation/technical/SECURITY.md) ·
+[assets and licences](documentation/design/ASSETS-AND-LICENCES.md) · [testing](testing/README.md)

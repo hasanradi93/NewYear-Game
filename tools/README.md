@@ -7,19 +7,19 @@
 | `art/` | Turns big renders into light web pictures and packs sprites |
 | `data/` | Builds the list that connects time zones with countries |
 | `quality/` | `check-file-length` and `check-secrets`, used by `npm run check` |
-| `vendor/` | Blender and free model packs. Not in the repository: `node tools/fetch-vendor.mjs --packs` |
+| `vendor/` | Blender and free model packs. Not in the repository: `node tools/downloads/fetch-vendor.mjs --packs` |
 
 ## Make a picture again
 
 ```bash
-node tools/fetch-vendor.mjs                                               # once
+node tools/downloads/fetch-vendor.mjs                                               # once
 bash tools/modeling/render.sh welcome width=1000 height=1500 samples=64   # -> tools/modeling/out/
 node tools/art/publish.mjs years/2027/assets/art-recipe.json                    # -> .webp in the right folder
 ```
 
 Only one render runs at a time; others wait. A graphics card with 4 GB is enough. Every scene is a file in `modeling/scenes/` with a
 function `run(out, **options)`. Shapes, materials, snow, light and camera come from `modeling/kit/`, finished things from
-`modeling/models/`. The colours are the ones in [ART-DIRECTION.md](../documentation/ART-DIRECTION.md).
+`modeling/models/`. The colours are the ones in [ART-DIRECTION.md](../documentation/design/ART-DIRECTION.md).
 
 ## Make a 3D model again
 

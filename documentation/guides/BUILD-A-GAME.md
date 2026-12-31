@@ -1,7 +1,7 @@
 # How to build a mini-game
 
 One game is one folder: `<year>/games/<slug>/`. It knows nothing about other games, the letter, the wish or the
-database. The platform gives it a [GameContext](../shared/game-engine/contract.ts) and waits for `complete()`.
+database. The platform gives it a [GameContext](../../shared/game-engine/contract.ts) and waits for `complete()`.
 
 ```
 <year>/games/<slug>/
@@ -47,7 +47,7 @@ Import only from `@shared/...` and your own folder. The song and the wishes of t
 
 ## Making pictures and models
 
-Blender is in `tools/vendor` (see [tools/README.md](../tools/README.md)). Scenes are Python files, so every picture can be made again.
+Blender is in `tools/vendor` (see [tools/README.md](../../tools/README.md)). Scenes are Python files, so every picture can be made again.
 
 - **Render a scene**: add `tools/modeling/scenes/<name>.py` with `run(out, **options)`, then
   `bash tools/modeling/render.sh <name> width=1200 height=900 samples=48`. Pictures land in `tools/modeling/out/`.
@@ -74,7 +74,7 @@ Every game also needs:
 - `?qa=1` adds `window.__game.inspect()` and marks the visit as a test in the statistics.
 - `?seed=5` repeats the same random choices. `?quality=low` tries the light version.
 
-[testing/tools/browser.mjs](../testing/tools/browser.mjs) opens real browsers in phone, tablet and desktop size:
+[testing/tools/browser.mjs](../../testing/tools/browser.mjs) opens real browsers in phone, tablet and desktop size:
 
 ```js
 import { open, startGame } from '../tools/browser.mjs';

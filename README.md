@@ -43,6 +43,6 @@ the statistics. All music and sounds are written in code.
 | `tools/` | Blender scenes, picture tools, page builder, quality checks |
 | `testing/` | Automatic players, browser tests and review reports |
 | `marketing/` | The clip and pictures for stories and WhatsApp |
-| `documentation/` | [How it is built](ARCHITECTURE.md), [how to add a year](documentation/ADD-A-NEW-YEAR.md) and more |
+| `documentation/` | [How it is built](ARCHITECTURE.md), [how to add a year](documentation/guides/ADD-A-NEW-YEAR.md) and more |
 
 Made with love by Hassan Radi · RAZOV.tech Solutions · [Licence](LICENSE.md)

@@ -5,7 +5,7 @@ version they accept. Write each change down here, newest first.
 
 | `v` | Since | What the records look like |
 | --- | --- | --- |
-| 1 | 2027 edition | `sessions`, `plays` and `comments` as described in [BACKEND.md](../../documentation/BACKEND.md#records) |
+| 1 | 2027 edition | `sessions`, `plays` and `comments` as described in [BACKEND.md](../../documentation/technical/BACKEND.md#records) |
 
 ## How to change the format
 

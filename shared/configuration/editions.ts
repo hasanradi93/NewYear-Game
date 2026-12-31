@@ -1,4 +1,4 @@
-/** The list of annual editions. Adding a year starts here (see documentation/ADD-A-NEW-YEAR.md). */
+/** The list of annual editions. Adding a year starts here (see documentation/guides/ADD-A-NEW-YEAR.md). */
 export interface EditionEntry {
   readonly year: number;
   readonly name: string;

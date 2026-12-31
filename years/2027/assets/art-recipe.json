@@ -4,5 +4,5 @@
   { "from": "seal.png", "to": "shared/assets/seal.webp", "width": 396, "quality": 86 },
   { "from": "seal.png", "to": "public/icons/icon-192.png", "width": 192 },
   { "from": "seal.png", "to": "public/icons/icon-32.png", "width": 48 },
-  { "from": "welcome_final.png", "to": "public/previews/2027/edition.jpg", "crop": [0.1, 0.13, 0.8, 0.56], "width": 1200, "height": 630, "quality": 80 }
+  { "from": "clip_wide.png", "to": "public/previews/2027/edition.jpg", "width": 1200, "height": 630, "quality": 84 }
 ]

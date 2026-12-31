@@ -21,7 +21,8 @@
     "office:local": "node testing/office/start-local-office.mjs",
     "check:lines": "node tools/quality/check-file-length.mjs",
     "check:secrets": "node tools/quality/check-secrets.mjs",
-    "check": "npm run check:lines && npm run check:secrets && npm run typecheck && npm run test"
+    "check:links": "node tools/quality/check-links.mjs",
+    "check": "npm run check:lines && npm run check:secrets && npm run check:links && npm run typecheck && npm run test"
   },
   "dependencies": {
     "firebase": "^13.5.1",

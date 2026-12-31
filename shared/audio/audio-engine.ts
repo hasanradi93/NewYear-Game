@@ -1,5 +1,6 @@
 import { readStored, writeStored } from '../utilities/storage';
-import { effectBuffer, effectNames, type EffectName } from './effects';
+import { whenIdle } from '../utilities/timing';
+import { effectBuffer, effectNames, playEffect, type EffectName } from './effects';
 import type { GameAudio } from './game-audio';
 import { instruments } from './instruments';
 import { silentLoop, startLoop } from './loops';
@@ -18,6 +19,10 @@ export interface AudioEngine extends GameAudio {
 }
 
 const MUSIC_LEVEL = 0.42;
+/** How much of a single note rings in the room. */
+const NOTE_ECHO = 0.7;
+/** After the seal is broken, the ticket lies still for a while. That is the best moment to build the room. */
+const ROOM_AFTER_MS = 2600;
 
 export function createAudioEngine(): AudioEngine {
   let ctx: AudioContext | null = null;
@@ -25,11 +30,13 @@ export function createAudioEngine(): AudioEngine {
   let musicBus: GainNode | null = null;
   let effectBus: GainNode | null = null;
   let room: ConvolverNode | null = null;
+  let noteEcho: GainNode | null = null;
   let muted = readStored('muted', false);
   let wanted: Song | null = null;
   let wantedVolume = 1;
   let playing: { song: Song; source: AudioBufferSourceNode; gain: GainNode } | null = null;
   const songs = new Map<Song, Promise<AudioBuffer>>();
+  let preparing: Promise<void> = Promise.resolve();
 
   const recording = (song: Song): Promise<AudioBuffer> => {
     const known = songs.get(song);
@@ -94,6 +101,17 @@ export function createAudioEngine(): AudioEngine {
     effectBus = ctx.createGain();
     effectBus.gain.value = 0.8;
     effectBus.connect(master);
+    setTimeout(() => whenIdle(() => quietly(openRoom)), ROOM_AFTER_MS);
+  };
+
+  /** The one room in which notes and effects ring. */
+  const openRoom = (): void => {
+    if (!ctx || !effectBus || room) return;
+    room = createRoom(ctx, 2);
+    room.connect(effectBus);
+    noteEcho = ctx.createGain();
+    noteEcho.gain.value = NOTE_ECHO;
+    noteEcho.connect(room);
   };
 
   return {
@@ -106,11 +124,16 @@ export function createAudioEngine(): AudioEngine {
         await ctx?.resume();
         await syncMusic();
       }),
-    prepare: (song, effects = effectNames) =>
-      quietly(async () => {
+    prepare(song, effects = effectNames) {
+      // One thing after the other, with a rest in between: a game may already be running.
+      preparing = preparing.then(async () => {
         await recording(song);
-        for (const name of effects) await effectBuffer(name);
-      }),
+        for (const name of effects) {
+          await new Promise<void>((resolve) => whenIdle(resolve, 300));
+          await effectBuffer(name);
+        }
+      }).catch(() => undefined);
+    },
     setMuted(value) {
       muted = value;
       writeStored('muted', value);
@@ -119,30 +142,15 @@ export function createAudioEngine(): AudioEngine {
     setPaused: (paused) => quietly(() => (paused ? ctx?.suspend() : ctx?.resume())),
     play: (name, options = {}) =>
       quietly(async () => {
-        if (!ctx || !effectBus || muted) return;
-        const buffer = await effectBuffer(name);
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-        source.playbackRate.value = options.pitch ?? 1;
-        const gain = ctx.createGain();
-        gain.gain.value = options.volume ?? 1;
-        const pan = ctx.createStereoPanner();
-        pan.pan.value = Math.max(-1, Math.min(1, options.pan ?? 0));
-        source.connect(gain).connect(pan).connect(effectBus);
-        source.start(ctx.currentTime + (options.delay ?? 0));
+        if (ctx && effectBus && !muted) await playEffect(ctx, effectBus, () => room, name, options);
       }),
     note: (name, options = {}) =>
       quietly(() => {
         if (!ctx || !effectBus || muted) return;
-        if (!room) {
-          room = createRoom(ctx, 2.2);
-          const wet = ctx.createGain();
-          wet.gain.value = 0.7;
-          room.connect(wet).connect(effectBus);
-        }
+        openRoom();
         const send = ctx.createGain();
         send.connect(effectBus);
-        send.connect(room);
+        if (noteEcho) send.connect(noteEcho);
         const play = instruments[options.instrument ?? 'musicBox'];
         play(ctx, send, ctx.currentTime + (options.delay ?? 0), noteToFrequency(name), options.seconds ?? 1, options.strength ?? 0.8);
       }),

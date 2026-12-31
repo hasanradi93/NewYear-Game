@@ -1,3 +1,5 @@
+import { whiteNoise } from './noise';
+
 /** Sounds that continue while something happens: a car engine, a brush on snow, wind. */
 export type LoopName = 'engine' | 'brush' | 'wind';
 
@@ -57,11 +59,8 @@ function engineSources(ctx: AudioContext, out: AudioNode): OscillatorNode[] {
 }
 
 function noiseSource(ctx: AudioContext, out: AudioNode): AudioBufferSourceNode {
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
   const source = ctx.createBufferSource();
-  source.buffer = buffer;
+  source.buffer = whiteNoise(ctx.sampleRate);
   source.loop = true;
   source.connect(out);
   source.start();

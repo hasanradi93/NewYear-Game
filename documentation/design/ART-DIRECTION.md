@@ -22,7 +22,7 @@ someone who loves the player.
 | Accents | berry `#c8283f`, gold `#f2b53f`, pine `#1f6b55`, coral `#e77a5f`, mustard `#e2a33a`, mint `#7fb8a4`, plum `#6a4a7c` |
 | Warm light | `#ffb45c` windows, `#ffc06a` lamps |
 
-The Blender names for these colours are in [materials.py](../tools/modeling/kit/materials.py).
+The Blender names for these colours are in [materials.py](../../tools/modeling/kit/materials.py).
 
 ## Movement
 

@@ -17,7 +17,7 @@ Follow [BUILD-A-GAME.md](BUILD-A-GAME.md). New games should feel new: another ge
 of an earlier year, link to its folder instead of copying it.
 
 New look for the year? Render a new welcome picture (`tools/modeling/scenes/welcome.py` is the 2027 one) and add an idea to
-[ART-DIRECTION.md](ART-DIRECTION.md).
+[ART-DIRECTION.md](../design/ART-DIRECTION.md).
 
 ## 3. Tell the platform
 
@@ -57,8 +57,8 @@ Then try it with your own thumb on an old Android phone and an iPhone, opened fr
 
 1. Set `published: true` and `currentYear = 2028` in `shared/configuration/editions.ts`.
 2. Push to `main`. Now `/` opens 2028, `/2027/` still works, and the small year links at the bottom show both.
-3. Open the links in [PUBLISHED-LINKS](../testing/README.md#published-website) once, and look at the preview in WhatsApp.
-4. Make the clip: copy `marketing/2027` to `marketing/2028` (see [its guide](../marketing/2027/README.md)).
+3. Open the links in [PUBLISHED-LINKS](../../testing/README.md#published-website) once, and look at the preview in WhatsApp.
+4. Make the clip: copy `marketing/2027` to `marketing/2028` (see [its guide](../../marketing/2027/README.md)).
 5. Write it down in `CHANGELOG.md`, `ROADMAP.md` and `.handoff/STATUS.md`.
 
 A good calendar: ideas in October, games in November, testing in the second week of December, clip on 27 December.

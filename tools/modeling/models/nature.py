@@ -73,7 +73,7 @@ def decorated_tree(name='tree', at=(0, 0, 0), height=3.2, seed=4, strength=10):
         big = i % 5 == 2
         paint = m.clay('berry' if i % 2 else 'mustard', 0.25, 0) if big else m.glow(colours[i % len(colours)], strength)
         extra.append(s.ball('bauble', height * (0.024 if big else 0.0125), (math.cos(a) * r, math.sin(a) * r, z), paint, detail=14))
-    extra.append(star((0, 0, height * 1.02), height * 0.085, m.glow('#ffd76a', 7)))
+    extra.append(star((0, 0, height * 1.065), height * 0.085, m.glow('#ffd76a', 7)))
     for part in extra:
         part.parent = tree
     return tree

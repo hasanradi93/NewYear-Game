@@ -1,0 +1,33 @@
+# Traps
+
+## Building and testing
+
+- `NYG_STEADY=1 npm run dev` stops automatic reloads. Without it, saving a file reloads the page in the middle of a browser test.
+- After changing a `manifest.ts`, restart `npm run dev`. The page builder reads it once at the start.
+- A page that is hidden or in the background gets no animation frames. A browser test must keep its page in front.
+- While Blender renders, the graphics card is busy and pages can take 10 to 40 seconds. Measure speed only when nothing renders.
+- `page.context().newCDPSession` exists only in Chromium. For fingers in every browser use `testing/tools/finger.mjs`.
+- Dashboard filters: find them by role (`combobox`), not by label. The label contains all options.
+- Windows keeps child processes of `npx` and `firebase` alive. `backend/tests/stop-local-database.mjs` stops the local database.
+- `npm run test:rules` and `npm run office:local` use the same ports (8085, 9099). Run one at a time.
+
+## Sound
+
+- A `ConvolverNode` (echo) stops a small phone for about a tenth of a second when it is created. There is one for all effects and notes
+  and one per song. Never create one per sound.
+- Setting up a song creates thousands of small audio parts. `createBreather` in `shared/utilities/timing.ts` cuts such work into
+  portions of 6 ms. `node testing/performance/blame.mjs <game>` shows which code blocks the page.
+
+## Database
+
+- The rules refuse two changes of one play within 0.4 seconds. The website waits 0.45 seconds between two saves.
+- A new game needs its name in the database: run `backend/provision/provision.mjs` again. Otherwise its plays are refused.
+- Quotas start again at midnight in California, 10:00 in Beirut.
+- `?qa=1` marks test visits. The dashboard hides them.
+
+## Pictures
+
+- Blender: `bpy.context.view_layer.update()` before asking where something is.
+- A mouse of `mice_mouse.py` keeps its head in a second group. Collect all new objects, as `clip_finale.py` does.
+- `ffmpeg` in a script needs `-nostdin`, or it waits for the keyboard forever.
+- Rendering runs one scene at a time (`tools/modeling/render.sh` queues them). A stuck queue: delete `tools/modeling/out/.render-lock`.

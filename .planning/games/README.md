@@ -1,7 +1,7 @@
 # Game briefs, edition 2027
 
-Each brief describes the feeling, the play and the pictures of one game. Shared rules: [BUILD-A-GAME.md](../../documentation/BUILD-A-GAME.md).
-Look and mood: [ART-DIRECTION.md](../../documentation/ART-DIRECTION.md).
+Each brief describes the feeling, the play and the pictures of one game. Shared rules: [BUILD-A-GAME.md](../../documentation/guides/BUILD-A-GAME.md).
+Look and mood: [ART-DIRECTION.md](../../documentation/design/ART-DIRECTION.md).
 
 | Game | Folder | Kind | Gesture |
 | --- | --- | --- | --- |

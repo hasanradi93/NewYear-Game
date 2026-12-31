@@ -12,9 +12,11 @@ ui-debug.log
 test-results/
 playwright-report/
 testing/tmp/
-# Third-party tools and source packs are downloaded by tools/fetch-vendor.mjs
+# Third-party tools and source packs are downloaded by tools/downloads/fetch-vendor.mjs
 tools/vendor/
 tools/modeling/out/
 __pycache__/
 *.blend1
 .claude/settings.local.json
+# Recordings of the games for the yearly clip are made again by record-games.mjs
+marketing/*/clip/frames/

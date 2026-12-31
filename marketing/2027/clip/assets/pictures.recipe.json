@@ -1,0 +1,5 @@
+[
+  { "from": "welcome_final.png", "to": "marketing/2027/clip/assets/welcome.webp", "crop": [0.289, 0, 0.422, 1], "width": 844, "quality": 86 },
+  { "from": "clip_clip.png", "to": "marketing/2027/clip/assets/finale.webp", "width": 1188, "quality": 90 },
+  { "from": "clip_clip_depth_0001.png", "to": "marketing/2027/clip/assets/finale-depth.webp", "width": 1188, "quality": 96 }
+]

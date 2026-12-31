@@ -39,8 +39,9 @@ async function takeSlot() {
  * Open a path in a fresh browser.
  * Returns { page, shot, problems, sent, close }. `problems` collects console errors and failed requests.
  * Statistics are answered here and collected in `sent`; only `{ live: true }` reaches the real database.
+ * `before(page)` runs just before the page is opened.
  */
-export async function open(path = '2027/', device = 'phone', { live = false, ...context } = {}) {
+export async function open(path = '2027/', device = 'phone', { live = false, before, ...context } = {}) {
   const freeSlot = await takeSlot();
   const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
   const session = await browser.newContext({ ...devices[device], ...context });
@@ -58,6 +59,7 @@ export async function open(path = '2027/', device = 'phone', { live = false, ...
   page.on('pageerror', (error) => problems.push(`crash: ${error.message}`));
   page.on('requestfailed', (request) => problems.push(`request: ${request.url()} ${request.failure()?.errorText}`));
   const close = () => browser.close().finally(freeSlot);
+  await before?.(page);
   await page.goto(new URL(path, BASE).href, { waitUntil: 'load' }).catch((error) => close().then(() => { throw error; }));
   return {
     page,
@@ -68,4 +70,4 @@ export async function open(path = '2027/', device = 'phone', { live = false, ...
   };
 }
 
-export { press, startGame } from './journey.mjs';
+export { openLetter, press, startGame } from './journey.mjs';
