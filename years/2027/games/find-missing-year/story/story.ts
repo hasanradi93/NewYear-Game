@@ -74,6 +74,14 @@ export function createStory(options: StoryOptions): Story {
     if (!camera.sees(tower.x, -110)) lookAtTower(1.3);
   };
 
+  /** The view follows the last thief around the corner and comes back: there is more village than the screen shows. */
+  const peekAside = (): void => {
+    const free = (): boolean => phase === 'play' && home === 0 && camera.turned < 8;
+    if (calm) return;
+    timeline.after(1.15, () => free() && camera.glide(tower.x + camera.width * 0.55, 0.95));
+    timeline.after(2.35, () => free() && lookAtTower(0.95));
+  };
+
   const midnight = async (): Promise<void> => {
     phase = 'finale';
     controls.enabled = false;
@@ -111,8 +119,9 @@ export function createStory(options: StoryOptions): Story {
       sounds.start();
       weather.begin();
       hud.setProgress(0, total);
-      hud.hint('Look around. Where are 2, 0, 2 and 7?', 6);
+      hud.hint('Slide to look around. Find 2, 0, 2 and 7.', 6, 'look');
       thieves.stealLast(() => hooks.empty(total - 1));
+      peekAside();
       timeline.after(1.1, () => sign.show());
       help.restart();
     },

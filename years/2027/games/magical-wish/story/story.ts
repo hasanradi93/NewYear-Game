@@ -96,7 +96,7 @@ export function createStory(context: GameContext, timeline: Timeline, conductor:
 
   const run = async (): Promise<void> => {
     hud.setProgress(0, pictures.length);
-    hud.hint('Touch the bright star, then draw to the next one', 5);
+    hud.hint('Draw from star to star', 5);
     void timeline.play(1.5, (v) => { sky[0]!.shown = v; }, linear);
     for (let next = 0; next < pictures.length; next += 1) {
       if (next > 0) await turnTo(next);

@@ -16,6 +16,8 @@ export const preload = async (): Promise<void> => {
 };
 
 const LAMPS = 8;
+/** The film with the car ends here and the player takes over, in seconds. */
+const HANDS_ON = 1.9;
 /** Metres per second in the forest, in the village and on the last hill. */
 const cruise = (d: number): number => 12.6 + 2.6 * smoothstep(20, 330, d) + 1.4 * smoothstep(420, 660, d) - 1.6 * smoothstep(STOPS.hill, STOPS.yard, d);
 
@@ -35,6 +37,7 @@ const createGame: CreateGame = async (context) => {
   /** Seconds since the player pressed "Play". */
   let played = 0;
   let lamps = 0;
+  let told = false;
 
   const drive = (dt: number): void => {
     const wanted = Math.min(cruise(car.d) * car.pace + set.boost * 2.2, arrival.limit(car.d));
@@ -45,6 +48,10 @@ const createGame: CreateGame = async (context) => {
     behind = damp(behind, 16, 1.4, dt);
     if (phase === 'driving') guide.update(dt, time);
     voices.update(car.d);
+    if (!told && played > HANDS_ON) {
+      told = true;
+      hud.hint('Slide left and right to steer', 5);
+    }
     arrival.update(dt, time);
     if (arrival.begun && phase === 'driving') phase = 'arriving';
     if (arrival.over) phase = 'home';
@@ -80,7 +87,6 @@ const createGame: CreateGame = async (context) => {
     start() {
       phase = 'driving';
       hud.setProgress(0, LAMPS);
-      hud.hint('Slide left and right to steer', 4);
       engine.start();
       audio.play('honk', { volume: 0.7 });
       chase.show('drive', 2.4);

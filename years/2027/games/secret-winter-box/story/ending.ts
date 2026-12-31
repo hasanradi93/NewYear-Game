@@ -14,6 +14,8 @@ export interface Ending {
 
 /** The middle of the year stays this far below the top, in CSS pixels: under the lights of the platform. */
 const HEADROOM = 130;
+/** The same on a phone on its side, where only the lower part of the lid is on the screen. */
+const LOW_HEADROOM = 80;
 
 export function createEnding(set: Diorama, timeline: Timeline, sounds: Sounds, audio: GameAudio, onEnd: () => void): Ending {
   const { fox, gift, dust, eye, world } = set;
@@ -40,6 +42,11 @@ export function createEnding(set: Diorama, timeline: Timeline, sounds: Sounds, a
   /** In front of the picture in the lid, or above the garden where the lid does not fit on the screen. */
   const yearPlace = (deep: number): { place: Vector3; size: number } => {
     const place = new Vector3(0, 1.6, -deep / 2);
+    const { width, height } = set.stage.view;
+    if (width > height && height <= 560) {
+      while (place.y > 0.8 && eye.toScreen(place).y < LOW_HEADROOM) place.y -= 0.05;
+      return { place, size: 2.7 };
+    }
     if (eye.toScreen(place).y >= HEADROOM) return { place, size: 3.5 };
     place.set(0, 1.7, 0.2);
     while (place.y > 0.5 && eye.toScreen(place).y < HEADROOM + 25) place.y -= 0.05;

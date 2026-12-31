@@ -15,8 +15,8 @@ export const magicalWishWishes: readonly Wish[] = [
     text: 'Somewhere tonight, someone is thankful that you exist. May the new year remind you of that every single day.',
   },
   {
-    id: 'star-4',
-    text: 'You played the song one note at a time. That is how a beautiful life is made. May 2027 be your favorite melody.',
+    id: 'star-6',
+    text: 'A song is played one note at a time, and so is a beautiful life. May 2027 be your favorite melody.',
   },
   {
     id: 'star-5',

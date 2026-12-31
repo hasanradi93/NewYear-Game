@@ -57,7 +57,7 @@ const createGame: CreateGame = async ({ host, hud, audio, random, reducedMotion:
   const things: Thing[] = [...tower.things, ...windows.things, lights, ...createToys(world, lights, ordinaryThings(chosen)), ...hidden, ...thieves.all];
   const touch = createTouch({ world, things, moon, sign, scenery });
   const controls = createControls({ host, view, camera, onTap: touch.tap, isSpecial: touch.isSpecial });
-  const help = createHelp({ world, thieves, trail, nearest, hint: (text) => hud.hint(text, 5) });
+  const help = createHelp({ world, thieves, trail, nearest, hint: (text, seconds = 5, gesture) => hud.hint(text, seconds, gesture) });
   const story = createStory({ world, hud, hooks, tower, sign, thieves, trail, help, lights, windows, rockets, moon, weather, controls, complete });
 
   const update = (dt: number, time: number): void => {

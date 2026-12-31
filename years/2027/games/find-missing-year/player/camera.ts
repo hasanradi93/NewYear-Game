@@ -24,6 +24,8 @@ export interface LookCamera {
   readonly height: number;
   /** CSS pixels per second. */
   readonly speed: number;
+  /** How far the player has turned the view so far, in CSS pixels. */
+  readonly turned: number;
   /** The smallest radius a finger hits, in village units. */
   readonly reach: number;
   resize(view: Viewport): void;
@@ -66,11 +68,13 @@ export function createCamera(): LookCamera {
   const trail: { time: number; x: number; y: number }[] = [];
   let scale = 1;
   let held = false;
+  let turned = 0;
   let ride: { fromX: number; fromY: number; toX: number; toY: number; time: number; seconds: number } | null = null;
   let still = { x: 0, y: 0, rate: 0 };
 
   const seenX = (): number => stretch(want.x, low.x, high.x);
-  const seenY = (): number => stretch(want.y, low.y, high.y);
+  /** The picture ends at the sky and at the snow, so there is no rubber band up and down. */
+  const seenY = (): number => clamp(want.y, low.y, Math.max(low.y, high.y));
   /** Far layers barely follow up and down, or the hills would slide out of place on wide screens. */
   const deepY = (depth: number): number => 1 - (1 - depth) * 0.35;
 
@@ -81,6 +85,7 @@ export function createCamera(): LookCamera {
     get width() { return view.width / scale; },
     get height() { return view.height / scale; },
     get speed() { return still.rate; },
+    get turned() { return turned; },
     get reach() { return 27 / scale; },
     resize({ width, height, scale: pixels }) {
       const first = view.width === 1;
@@ -104,6 +109,7 @@ export function createCamera(): LookCamera {
       trail.length = 0;
     },
     drag(dx, dy) {
+      turned += Math.abs(dx);
       want.x -= dx / scale;
       want.y -= dy / scale;
       trail.push({ time: performance.now(), x: want.x, y: want.y });
@@ -125,6 +131,7 @@ export function createCamera(): LookCamera {
       }
     },
     push(dx, dy) {
+      turned += Math.abs(dx);
       ride = null;
       want.x = clamp(want.x + dx / scale, low.x, high.x);
       want.y = clamp(want.y + dy / scale, low.y, Math.max(low.y, high.y));

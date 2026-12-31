@@ -5,6 +5,7 @@ export const manifest = {
   year: 2027,
   name: 'The Winter Post',
   headline: 'A New Year surprise is waiting for you',
+  shortHeadline: 'A surprise is waiting for you',
   description: 'A little game. A little magic. A special wish for you. Open your letter and welcome 2027 with a smile.',
   games: [
     {
@@ -29,6 +30,7 @@ export const manifest = {
       teaser: 'It is almost midnight and the numbers 2, 0, 2 and 7 are missing. Someone hid them in the village.',
       howTo: 'Drag to look around the village. Tap the hidden numbers 2, 0, 2 and 7.',
       gesture: 'look',
+      ownFireworks: true,
     },
     {
       slug: 'secret-winter-box',

@@ -11,7 +11,10 @@ interface Print {
 
 const STAYS = 5.5;
 
-/** Tiny footprints in the snow that end in an arrow. They show the way to a number outside the picture. */
+/** Drawn larger than real mice would leave them, so that nobody on a phone misses them. */
+const SIZE = 1.9;
+
+/** Footprints in the snow that end in an arrow. They show the way to a number outside the picture. */
 export interface Trail {
   point(towards: number): void;
   clear(): void;
@@ -27,12 +30,12 @@ export function createTrail(world: World): Trail {
     point(towards) {
       const { camera, sounds } = world;
       const way = towards > camera.x ? 1 : -1;
-      const y = Math.min(668, camera.y + camera.height / 2 - 100);
+      const y = Math.min(668, camera.y + camera.height / 2 - 125);
       const start = camera.x - way * camera.width * 0.12;
-      const gap = 17;
-      const steps = Math.min(12, Math.floor((camera.width * 0.44) / gap));
+      const gap = 30;
+      const steps = Math.min(8, Math.floor((camera.width * 0.44) / gap));
       prints = [];
-      for (let i = 0; i < steps; i += 1) prints.push({ x: start + way * i * gap, y: y + (i % 2 ? 7 : -7), turn: way > 0 ? 0 : Math.PI, delay: i * 0.1 });
+      for (let i = 0; i < steps; i += 1) prints.push({ x: start + way * i * gap, y: y + (i % 2 ? 12 : -12), turn: way > 0 ? 0 : Math.PI, delay: i * 0.1 });
       const tip = start + way * (steps + 0.4) * gap;
       const late = steps * 0.1;
       for (const [back, side] of [[0, 0], [0.95, -0.85], [0.95, 0.85], [1.9, -1.7], [1.9, 1.7]] as const) {
@@ -56,10 +59,10 @@ export function createTrail(world: World): Trail {
         if (here <= 0) continue;
         ctx.save();
         ctx.translate(print.x, print.y);
-        ctx.scale(1, 0.72);
+        ctx.scale(SIZE, SIZE * 0.72);
         ctx.rotate(print.turn);
         ctx.globalAlpha = fade * here;
-        for (const [colour, shift] of [['#ffe9ae', 1.6], ['#3c4c9c', 0]] as const) {
+        for (const [colour, shift] of [['#ffe9ae', 1.6], ['#22306c', 0]] as const) {
           ctx.fillStyle = colour;
           ctx.beginPath();
           ctx.ellipse(-1, shift, 4.6, 4, 0, 0, TAU);

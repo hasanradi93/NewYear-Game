@@ -3,8 +3,8 @@ import type { Wish } from '@shared/experience/edition';
 /** About patience, success and opening new doors. */
 export const secretWinterBoxWishes: readonly Wish[] = [
   {
-    id: 'box-1',
-    text: 'You kept turning until the road appeared. Do the same in 2027. Inshallah, every closed path will open for you.',
+    id: 'box-6',
+    text: 'Some roads only appear when you keep going. So keep going in 2027. Inshallah, every closed door will open for you.',
   },
   {
     id: 'box-2',

@@ -1,3 +1,4 @@
+import type { Gesture } from '../experience/edition';
 import type { GameAudio } from '../audio/game-audio';
 import type { QualityTier } from '../utilities/device';
 import type { RandomSource } from '../utilities/random';
@@ -6,8 +7,8 @@ import type { RandomSource } from '../utilities/random';
 export interface GameHud {
   /** Light `done` of `total` progress lights. */
   setProgress(done: number, total: number): void;
-  /** Show one short line of help. Pass null to hide it. */
-  hint(text: string | null, seconds?: number): void;
+  /** Show one short line of help, and above it the moving hand from the ticket when a gesture is given. Pass null to hide it. */
+  hint(text: string | null, seconds?: number, gesture?: Gesture): void;
 }
 
 /** Everything a game may use from the platform. Games do not reach outside this object. */

@@ -1,5 +1,8 @@
 // The steps every visitor takes. Shared by quick scripts and by the browser tests.
 
+/** An old ticket fades away while the next one arrives. Only the new one counts. */
+const PLAY = '.view:not(.view--leaving) .ticket__play';
+
 /** Press something that keeps moving, such as the floating envelope. */
 export async function press(page, selector) {
   await page.waitForSelector(selector);
@@ -11,13 +14,13 @@ export async function openLetter(page) {
   await page.waitForSelector('.seal');
   await page.waitForTimeout(1300);
   await press(page, '.seal');
-  await page.waitForSelector('.ticket__play');
+  await page.waitForSelector(PLAY);
   await page.waitForTimeout(600);
 }
 
 /** Press Play. The ticket first flies in, which takes long on a slow computer, so press again until this ticket has noticed. */
 export async function pressPlay(page) {
-  const button = await page.waitForSelector('.ticket__play');
+  const button = await page.waitForSelector(PLAY);
   await button.evaluate((play) => play.addEventListener('click', () => { play.dataset.pressed = 'yes'; }));
   for (let tries = 0; tries < 30; tries += 1) {
     await button.click({ force: true, timeout: 2000 }).catch(() => undefined);

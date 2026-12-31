@@ -1,3 +1,4 @@
+import type { Gesture } from '@shared/experience/edition';
 import type { HiddenNumber } from '../hiding/hidden-number';
 import { hideouts } from '../mice/hideouts';
 import type { Thieves } from '../mice/thieves';
@@ -5,9 +6,11 @@ import type { Trail } from './trail';
 import type { World } from '../village/world';
 
 /** Seconds without a find until the first and the second kind of help, and between later ones. */
-const FIRST = 10;
-const SECOND = 20;
+const FIRST = 6;
+const SECOND = 14;
 const AGAIN = 7;
+/** Seconds until the sliding hand comes again for someone who has not turned the view yet. */
+const HAND = 9;
 
 export interface Help {
   /** A number was found or the game has just begun. */
@@ -21,7 +24,7 @@ export interface HelpOptions {
   trail: Trail;
   /** The nearest number that is still hidden. */
   nearest(x: number): HiddenNumber | null;
-  hint(text: string): void;
+  hint(text: string, seconds?: number, gesture?: Gesture): void;
 }
 
 /** Friendly help that never gives the answer away at once: first a mouse, then a shine and footprints. */
@@ -30,6 +33,7 @@ export function createHelp({ world, thieves, trail, nearest, hint }: HelpOptions
   let quiet = 0;
   let next = FIRST;
   let turn = 0;
+  let reminded = false;
 
   const visible = (goal: HiddenNumber): boolean => camera.sees(goal.x, -20, goal.y);
 
@@ -61,6 +65,10 @@ export function createHelp({ world, thieves, trail, nearest, hint }: HelpOptions
     },
     update(dt) {
       quiet += dt;
+      if (!reminded && quiet > HAND && camera.turned < 8) {
+        reminded = true;
+        hint('Slide to look around', 4.5, 'look');
+      }
       if (quiet < next) return;
       const goal = nearest(camera.x);
       if (!goal) return;

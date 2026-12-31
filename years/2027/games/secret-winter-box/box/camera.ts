@@ -3,8 +3,8 @@ import type { Viewport } from '@shared/game-engine/viewport';
 import { clamp, damp, lerp } from '@shared/utilities/math';
 import { Vector3 } from 'three';
 
-/** Space for the buttons above and the hint below the garden, in CSS pixels. Low screens cannot spare that much. */
-const SPACE = { tall: { top: 66, bottom: 92 }, low: { top: 50, bottom: 74 } } as const;
+/** Space for the buttons above and the hint below the garden, in CSS pixels. On a phone on its side the hint stands beside the box. */
+const SPACE = { tall: { top: 66, bottom: 92 }, low: { top: 50, bottom: 74 }, side: { top: 50, bottom: 14 } } as const;
 /** Tiles never get narrower than this, even if the lid then leaves the screen. */
 const TILE = 66;
 /** Longer than wide open: the picture in the lid stays readable from above. */
@@ -66,7 +66,7 @@ export function createEye(stage: ThreeStage, calm: boolean): Eye {
     const { wide, deep } = size;
     const pitch = height >= width ? 0.95 : 0.9;
     const [front, back, side] = [deep / 2 + 0.1, -deep / 2 - 0.1, wide / 2 + 0.43];
-    const space = height < 500 ? SPACE.low : SPACE.tall;
+    const space = height > 560 ? SPACE.tall : width > height ? SPACE.side : SPACE.low;
     const [top, bottom] = [space.top + view.safeTop, height - space.bottom - view.safeBottom];
     const span = (distance: number, low: readonly [number, number], high: readonly [number, number], tilt = pitch): number =>
       drop(...low, tilt, distance, focal) - drop(...high, tilt, distance, focal);

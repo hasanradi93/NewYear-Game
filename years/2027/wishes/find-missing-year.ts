@@ -3,8 +3,8 @@ import type { Wish } from '@shared/experience/edition';
 /** About time, second chances and new beginnings. */
 export const findMissingYearWishes: readonly Wish[] = [
   {
-    id: 'year-1',
-    text: 'You found the new year. Now may it find you: healthy, loved, and ready for wonderful things. Inshallah.',
+    id: 'year-6',
+    text: 'The new year has found its way to us. Now may it find you: healthy, loved, and ready for wonderful things. Inshallah.',
   },
   {
     id: 'year-2',
