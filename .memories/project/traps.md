@@ -1,5 +1,14 @@
 # Traps
 
+## The years
+
+- Tests, tools and pictures look at `currentYear`. Working on another year? Say it every time: `NYG_YEAR=2028`. In PowerShell: `$env:NYG_YEAR = '2028'`,
+  and it stays until the window is closed.
+- Never set `published: true` only to see a year. `npm run dev` shows hidden years too, and one push later everybody would see it.
+- A game with a new `slug` needs its name in the database: run `backend/provision/provision.mjs` again. Otherwise its plays are refused, silently.
+- A new gesture needs its movement in `shared/styles/gesture.css`. The type check does not notice when it is missing: the hand simply stands still.
+- An own look (`styles/look.css`) must be loaded **after** the common style sheet in `index.html`.
+
 ## Building and testing
 
 - `NYG_STEADY=1 npm run dev` stops automatic reloads. Without it, saving a file reloads the page in the middle of a browser test.
@@ -12,6 +21,14 @@
 - Big downloads in the background (reports from GitHub, for example) make every speed measurement of the published website useless.
 - Windows keeps child processes of `npx` and `firebase` alive. `backend/tests/stop-local-database.mjs` stops the local database.
 - `npm run test:rules` and `npm run office:local` use the same ports (8085, 9099). Run one at a time.
+- When the computer is at 100 %, even starting Chrome can take three minutes, and tests fail that are fine. Read the error, then repeat the test alone. With
+  a lower priority it starves completely.
+- Changing `vite.config.ts` or a file that it reads (such as `shared/configuration/editions.ts`) restarts `npm run dev`. Not while the clip is filmed or
+  songs are recorded.
+- Search with `git grep` and `git ls-files`, never through all folders: `tools/vendor` holds Blender with thousands of files.
+- A second copy of the project for an experiment: `git worktree add --detach ../trial main`. If you linked `node_modules` into it, remove **the link** first
+  (`cmd /c rmdir trial\node_modules`), otherwise deleting the copy deletes the real packages too.
+- `npm run check:secrets` also complains about addresses such as the one for `git` over SSH. Write the `https://` address.
 
 ## Publishing
 
@@ -42,7 +59,6 @@
 ## Database
 
 - The rules refuse two changes of one play within 0.4 seconds. The website waits 0.45 seconds between two saves.
-- A new game needs its name in the database: run `backend/provision/provision.mjs` again. Otherwise its plays are refused.
 - Quotas start again at midnight in California, 10:00 in Beirut.
 - `?qa=1` marks test visits. The dashboard hides them.
 
@@ -53,4 +69,6 @@
 - Moving a flat picture by its depth map (`years/2027/marketing/clip/painting/backdrop.ts`): the depth map must be saved without loss and read
   without smoothing, otherwise all outlines fray. Zoom into hats and ears before you publish a clip.
 - `ffmpeg` in a script needs `-nostdin`, or it waits for the keyboard forever.
+- After changes in `tools/modeling/kit` or `models`: `bash tools/modeling/render.sh 2027/checks/load_all` loads all scenes in ten seconds and names the
+  broken ones. Do it for every year.
 - Rendering runs one scene at a time (`tools/modeling/render.sh` queues them). A stuck queue: delete `tools/modeling/out/.render-lock`.

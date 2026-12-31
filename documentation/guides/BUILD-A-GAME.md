@@ -3,6 +3,8 @@
 One game is one folder: `years/<year>/games/<slug>/`. It knows nothing about other games, the letter, the wish or the
 database. The platform gives it a [GameContext](../../shared/game-engine/contract.ts) and waits for `complete()`.
 
+Never made one before? Look at [the smallest game that works](SMALLEST-GAME.md) first, 88 lines.
+
 ```
 years/<year>/games/<slug>/
   index.ts        creates the game, connects the pieces, exports default CreateGame
@@ -14,7 +16,8 @@ Only `index.ts` lies loose in the folder of a game. Everything else has a subfol
 
 ## The rules every game follows
 
-1. **Understandable in three seconds** without reading. One gesture. Forgiving targets (at least 48 px).
+1. **Understandable in three seconds** without reading. One gesture ([a new one](COMMON-OR-YEAR.md#a-new-gesture)). Forgiving targets (at least
+   48 px).
 2. **No way to lose.** Mistakes are funny and cost a moment, never progress.
 3. **45 to 90 seconds** for a new player, and a clear end: `hud.setProgress(done, total)` lights the bulbs.
 4. **Help arrives by itself**: nothing happens for 6 to 10 seconds → something in the world wiggles or glows. When there is more to see
@@ -79,7 +82,7 @@ Every game also needs:
 
 ## Trying it
 
-`npm run dev`, then open `http://127.0.0.1:5270/NewYear-Game/2027/<slug>/?qa=1`
+`npm run dev`, then open `http://127.0.0.1:5270/NewYear-Game/<year>/<slug>/?qa=1`. This works for years that are not published yet, too.
 
 - `?qa=1` adds `window.__game.inspect()` and marks the visit as a test in the statistics.
 - `?seed=5` repeats the same random choices. `?quality=low` tries the light version.
@@ -88,7 +91,7 @@ Every game also needs:
 
 ```js
 import { open, startGame } from '../tools/browser.mjs';
-const { page, shot, problems, close } = await open('2027/<slug>/?qa=1&seed=5', 'phone');
+const { page, shot, problems, close } = await open('2028/<slug>/?qa=1&seed=5', 'phone');
 await startGame(page);
 const state = await page.evaluate(() => window.__game.inspect());
 await shot('my-picture');   // testing/tmp/my-picture.jpg
@@ -101,6 +104,9 @@ Each game has a **test player** in `years/<year>/tests/players/<slug>.mjs` that 
 /** Plays the game to the end with real input. Resolves when the wish appears. */
 export async function play(page) { ... }
 ```
+
+**Pictures of the whole game on five screens**, played by its test player: `node testing/looks/games.mjs <slug>` (another year: `NYG_YEAR=2028`). With
+`--idle` nobody touches the screen for 20 seconds: does the game show by itself what to do? Look at the pictures with a critical eye.
 
 ## Before it is finished
 

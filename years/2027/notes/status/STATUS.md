@@ -9,23 +9,24 @@
 | Website | <https://hasanradi93.github.io/NewYear-Game/> and `/2027/`, one address per game |
 | Dashboard | <https://hasanradi93.github.io/NewYear-Game/admin/> |
 | Code | <https://github.com/hasanradi93/NewYear-Game>, every push to `main` checks and publishes by itself |
+| Stories | [Three clips](../../marketing/README.md) for 8:00, 9:30 and 11:00 pm, as files to share |
 | Database | Firebase project `newyear-game-razov`, free plan, Firestore in Belgium (`europe-west1`) |
 
 ## Open
 
 - [ ] The owner checks once that the user list in the Firebase console shows nobody else
+- [ ] The owner tests once, then the test visits of 31 December are deleted: `node backend/provision/clear-visits.mjs 2027 2026-12-31T20:00`
+      counts them, `--delete` deletes them. Real visits from after 8:00 pm stay
 - [ ] A try with a real iPhone and a real Android phone, opened inside WhatsApp and Instagram, with sound
 
-Done: the owner played the game and opened the dashboard (31 December). Five games, music, clip, three independent reviews with all fixes, speed measured on the published website ([reports](../reviews/README.md)).
+Done: the owner played the game and opened the dashboard (31 December). Five games, music, three stories, three independent reviews with all fixes, speed measured on the published website ([reports](../reviews/README.md)).
 
 ## Continue on another computer
 
-1. `git clone`, `npm ci`, `npm run dev`.
-2. The web key of Firebase is not in the repository. Copy it from the Firebase console (project settings, web app) into `.env.local` as
-   `VITE_FIREBASE_WEB_KEY=...`. Without it everything works, only the statistics stay silent. GitHub has it as the secret
-   `FIREBASE_WEB_KEY`.
-3. `node tools/downloads/fetch-vendor.mjs` gets Blender again, only needed for new pictures and models.
-4. Database rules: `npx firebase-tools deploy --only firestore:rules --project newyear-game-razov`, after `npm run test:rules`.
+Everything is in [the handover](../../../../.memories/handover/README.md): new computer, new Claude account, accounts, emergency. In short:
+`git clone`, `npm ci`, `npm run setup`, `npm run dev`. The setup brings back the web key and says what is missing.
+
+The next year: [calendar](../../../../.planning/next-year/calendar.md) and [texts for a new Claude](../../../../.planning/next-year/prompts.md).
 
 Before you change something: [wishes of the owner](../../../../.memories/owner/wishes.md), [decisions](../../../../.memories/project/decisions.md),
 [traps](../../../../.memories/project/traps.md).

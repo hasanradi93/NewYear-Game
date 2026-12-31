@@ -23,9 +23,10 @@ Add names and the letter opens just for them: `/2027/#to=Sara&from=Ali`. Names s
 ## Run it
 
 ```bash
-npm install
+npm ci             # the packages
+npm run setup      # is this computer ready? Says what is missing
 npm run dev        # http://127.0.0.1:5270/NewYear-Game/
-npm run check      # file length, secrets, types and unit tests
+npm run check      # file length, right folder, secrets, links, types and unit tests
 npm run build      # the finished website in dist/
 ```
 
@@ -33,6 +34,8 @@ No framework and no server of our own: TypeScript, Canvas, WebGL and Web Audio o
 the statistics. All music and sounds are written in code.
 
 ## Find your way
+
+New here, new computer, or a new Claude? [CLAUDE.md](CLAUDE.md) is the short version, [the handover](.memories/handover/README.md) the complete one.
 
 | Folder | What is inside |
 | --- | --- |
@@ -42,6 +45,8 @@ the statistics. All music and sounds are written in code.
 | `backend/` | Database rules, their tests and the setup script |
 | `tools/` | Page builder, 3D building kit, picture tools, quality checks |
 | `testing/` | Browser tests for every year |
-| `documentation/` | [How it is built](ARCHITECTURE.md), [how to add a year](documentation/guides/ADD-A-NEW-YEAR.md) and more |
+| `documentation/` | [How it is built](ARCHITECTURE.md), [how to add a year](documentation/guides/ADD-A-NEW-YEAR.md), [what is common and what belongs to a year](documentation/guides/COMMON-OR-YEAR.md) and more |
+| `.planning/` | [How it was made, step by step, and the plan for the next year](.planning/README.md) |
+| `.memories/` | [What we know](.memories/README.md): wishes, decisions, traps, accounts, emergency |
 
 Made with love by Hassan Radi · RAZOV.tech Solutions · [Licence](LICENSE.md)

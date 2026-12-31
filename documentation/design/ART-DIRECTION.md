@@ -1,10 +1,16 @@
-# Art direction: The Winter Post
+# Art direction
+
+**What is common:** every edition is a letter from the new year, with seal, ticket, card and warm words. Movement, words and the list "Never" below are the
+same every year. **What belongs to a year:** its world, its friends, its picture on the letter, and, if it wants, its own colours
+([how](../guides/COMMON-OR-YEAR.md#its-own-colours-or-another-style-of-the-letter)). The idea of a year is written down in
+`years/<year>/notes/plans/README.md`. "The Winter Post", the toy village below, is the world of 2027, and the kit in `tools/modeling/` can build it
+again. New worlds: [ideas](../../.planning/next-year/ideas.md).
 
 Every edition is a letter from the new year. The player breaks a wax seal, plays inside a tiny handmade
 winter world, and receives a postcard with a wish. Everything should feel like it was made by hand by
 someone who loves the player.
 
-## The world
+## The world of the first year
 
 - A miniature toy village: painted clay and wood, rounded edges, **thick soft snow** on everything that looks up.
 - Light tells the story: cool blue shadows, warm windows and lamps. Never grey, never pure black, never flat.

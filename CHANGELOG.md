@@ -16,6 +16,11 @@ The first edition.
 - **Privacy:** no accounts, no cookies, no addresses, a switch to stop counting, a privacy page.
 - **When something goes wrong:** a lost connection keeps the ticket with "Try again", a missing picture never holds back the wish, and a new
   version leaves the files of the old one online for three days.
-- **Clip** for stories as video, animated picture and still picture.
+- **Three stories** for the evening, 15 seconds each, as video, animated picture and still picture: the letter (8:00 pm), the thieves
+  (9:30 pm), the names (11:00 pm).
+- **Clean numbers:** browsers that are driven by a program count as tests, and a script deletes test visits without touching real ones.
 - **For the next years:** every edition with everything that belongs to it in its own folder `years/<year>/`, with a guide. The front door
-  adds the year to its address, so a copied link opens the same letter years later.
+  adds the year to its address, so a copied link opens the same letter years later. The guide was tried out with a small 2028: a hidden year can
+  be opened and tested before it is published, old years are played by GitHub after every push, and a test says what is missing in a year.
+- **For a new computer and a new helper:** `CLAUDE.md`, the handover in `.memories/handover/`, the whole story and the calendar for next year in
+  `.planning/`, and `npm run setup`, which says what is missing on a computer.

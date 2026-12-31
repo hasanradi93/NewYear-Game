@@ -46,12 +46,15 @@ Last change: 31 December 2026. Details of the current state: [STATUS.md](years/2
 
 - [x] Public repository, automatic checks and publishing with every push
 - [x] <https://hasanradi93.github.io/NewYear-Game/>
-- [x] Clip as video, animated picture and still picture
+- [x] Three stories for the evening as video, animated picture and still picture ([guide](years/2027/marketing/README.md))
 - [x] A new version never takes files away from people who are playing
 - [x] The front door adds the year to its address, so copied links last
-- [ ] Address `razov.tech` (only after the owner has it)
+- [ ] Address `razov.tech` (only when the owner says so)
+- [x] Everything for a new computer and a new Claude is in the repository: `CLAUDE.md`, `.planning/`, `.memories/handover/`, `npm run setup`
 
 ## 6. After New Year's Eve
+
+What happens in which month, with lists: [calendar](.planning/next-year/calendar.md).
 
 - [ ] January: look at the numbers together, store the year summary, note what people liked
 - [ ] January: delete single visits of 2027 when they are no longer needed (dashboard, Data and safety)
@@ -59,10 +62,11 @@ Last change: 31 December 2026. Details of the current state: [STATUS.md](years/2
 
 ## 7. Edition 2028
 
+- [x] Tried out with a small 2028, one year early: [nothing in the common folders has to move](.planning/history/trial-of-2028.md)
 - [ ] October: ideas, new look
 - [ ] November: games, following [the guide](documentation/guides/ADD-A-NEW-YEAR.md)
 - [ ] December, second week: tests with real phones
 - [ ] 27 December: clip
 - [ ] 30 December: `/` opens 2028
 
-Ideas for later: Arabic and French words, a wish wall that the owner approves, one new game added to an old year.
+Ideas for later: [ideas](.planning/next-year/ideas.md).

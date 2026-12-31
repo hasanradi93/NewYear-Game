@@ -31,6 +31,8 @@ anonymous statistics go straight to a free Firebase database, which checks every
 | `tools/` | Page builder, 3D building kit, picture tools, quality checks | the list of years |
 | `testing/` | Browser tests, speed measurements | the list of years |
 
+Why each of these folders is common for all years, and what a new year changes: [COMMON-OR-YEAR.md](documentation/guides/COMMON-OR-YEAR.md).
+
 A game never talks to the letter, the card or the database. It receives a `GameContext` and calls `complete()`. That is why
 a game can be added, changed or removed without touching anything else.
 
@@ -39,7 +41,8 @@ a game can be added, changed or removed without touching anything else.
 `npm run build` makes one real page for every link: `/`, `/2027/`, each game, `/admin/`, `/privacy/` and `404.html`. So links
 open directly, a refresh works, and every game has its own preview in WhatsApp.
 [edition-pages.ts](tools/vite/edition-pages.ts) builds them from the single page of an edition and its `manifest.ts`. The folder
-`years/2027/` becomes the short address `/2027/`.
+`years/2027/` becomes the short address `/2027/`. A year with `published: false` is left out, except in `npm run dev` and in its own tests
+(`NYG_YEAR=2028`).
 Each page also receives its own security policy ([content-policy.ts](tools/vite/content-policy.ts)), because GitHub Pages
 cannot send security headers.
 
@@ -73,6 +76,7 @@ music are prepared in the background. Each game is a separate file; three.js is 
 | Pictures are rendered from Python scenes in Blender | One consistent toy world, no stock pictures, every picture can be made again |
 | Firebase (Spark plan) | Free, managed, Google sign-in included, and the rules run on the server. The plan has no card behind it, so it can never cost money |
 | Players write with plain web requests, without the Firebase library | Saves about 100 KB for every visitor |
+| Automatic players for every game | A program that can win a game proves that a person can. It also tests old years, takes pictures and films the clip |
 | No cloud functions | They need a paid plan. Everything that must be protected is in the database rules |
 | The administrator is a record in the database | No personal address in the public source, and changing it needs no new release |
 | Names on cards live after `#` in the link | Browsers never send that part to a server |

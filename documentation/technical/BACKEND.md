@@ -18,6 +18,7 @@ archives/<year>                the stored totals of a year
 
 - `visitor` is a random number made by the browser. Automatic tests start with `qa`, people who asked not to be counted never
   appear, and their messages come from a new `guest…` number.
+- `visit` counts the visits of one browser over **all** years. So "Came back" in the dashboard of 2028 also counts people who played in 2027.
 - `state` moves only forward: `chosen`, `started`, then `completed` or `skipped`.
 - `log` lists what happened and after how many milliseconds: `chosen:0 started:3415 completed:58020 share-whatsapp:63110`.
 
@@ -67,6 +68,7 @@ and to five Google services, and stores the editions and the owner. It uses the 
 | Change the rules | Edit, `npm run test:rules` (needs Java), then `firebase deploy --only firestore` |
 | Another owner account | `node backend/provision/provision.mjs --admin new@example.com --skip-sign-in`, then delete the old record in `admins` in the [console](https://console.firebase.google.com/project/newyear-game-razov/firestore) |
 | Someone floods the statistics | Dashboard → Data and safety → **Pause counting** |
+| Delete the test visits before a year starts (only with the owner's yes, it cannot be undone) | `node backend/provision/clear-visits.mjs 2028 2027-12-30T18:00` counts, with `--delete` it deletes |
 | Work on the dashboard without real data | `npm run office:local`, then open the printed address |
 | Is counting still working? | `node testing/live/visit.mjs magical-wish`, then `node testing/live/records.mjs` |
 

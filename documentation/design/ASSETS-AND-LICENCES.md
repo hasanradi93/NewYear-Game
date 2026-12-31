@@ -10,9 +10,9 @@ no foreign sounds, no downloaded models are part of the website.
 | All pictures: villages, characters, cards, previews | Built and rendered from Python scenes in Blender 4.5 | `years/<year>/modeling/`, with shared parts from `tools/modeling/` |
 | 3D models in the games (`.glb`) | The same Python models, exported and packed | `tools/modeling/pack-models.mjs` |
 | Wax seal, icons | Blender scene, hand-written SVG | `shared/assets/`, `shared/components/icons.ts` |
-| Music of the games, the letter and the clip | Written as notes in code, played by instruments made in code, saved as `.mp3` by `npm run songs` | `years/2027/music/`, `shared/audio/` |
+| Music of the games, the letter and the clip | Written as notes in code, played by instruments made in code, saved as `.mp3` by `npm run songs` | `years/<year>/music/`, `shared/audio/` |
 | All sound effects | Calculated in the browser | `shared/audio/effects/` |
-| Words and wishes | Written for this edition | `years/2027/wishes/`, `years/2027/configuration/manifest.ts` |
+| Words and wishes | Written for each edition | `years/<year>/wishes/`, `years/<year>/configuration/manifest.ts` |
 
 One melody is old: **Auld Lang Syne**, a traditional Scottish song printed in the 18th century. It is in the public domain. The
 arrangement is ours.
@@ -21,7 +21,7 @@ arrangement is ours.
 
 | What | Version | Licence | Where from | Used for |
 | --- | --- | --- | --- | --- |
-| Sansita Swashed, by Omnibus-Type | Fontsource 6.0.2 | SIL Open Font License 1.1 | [Fontsource](https://fontsource.org/fonts/sansita-swashed) | Titles, the golden 2027 |
+| Sansita Swashed, by Omnibus-Type | Fontsource 6.0.2 | SIL Open Font License 1.1 | [Fontsource](https://fontsource.org/fonts/sansita-swashed) | Titles, the golden year |
 | Alegreya, by Juan Pablo del Peral, Huerta Tipográfica | Fontsource 6.0.2 | SIL Open Font License 1.1 | [Fontsource](https://fontsource.org/fonts/alegreya) | Letters and wishes |
 | Alegreya Sans, by Juan Pablo del Peral, Huerta Tipográfica | Fontsource 6.0.2 | SIL Open Font License 1.1 | [Fontsource](https://fontsource.org/fonts/alegreya-sans) | Buttons and small text |
 | three.js | 0.188.0 | MIT | [threejs.org](https://threejs.org) | Drawing the 3D games |
