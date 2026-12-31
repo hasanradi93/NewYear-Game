@@ -48,7 +48,7 @@ Last change: 31 December 2026. Details of the current state: [STATUS.md](years/2
 - [x] <https://hasanradi93.github.io/NewYear-Game/>
 - [x] Clip as video, animated picture and still picture
 - [x] A new version never takes files away from people who are playing
-- [~] The front door adds the year to its address, so copied links last (on the branch `years-own-everything`, online after New Year)
+- [x] The front door adds the year to its address, so copied links last
 - [ ] Address `razov.tech` (only after the owner has it)
 
 ## 6. After New Year's Eve
