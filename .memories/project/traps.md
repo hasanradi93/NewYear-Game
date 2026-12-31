@@ -15,6 +15,10 @@
 
 - A `ConvolverNode` (echo) stops a small phone for about a tenth of a second when it is created. There is one for all effects and notes
   and one per song. Never create one per sound.
+- **Never let a player's device record a whole song while the player waits.** It took 3 to 17 seconds on a fast computer, so the music came
+  half a minute late. Songs are sound files now (`npm run songs`); recording on the device is only the backup.
+- An `OfflineAudioContext` carries every note along from its first moment, also those that sound much later. `suspend()` and writing the
+  notes in portions made it 3 to 5 times faster. Firefox has no `suspend()` there.
 - Setting up a song creates thousands of small audio parts. `createBreather` in `shared/utilities/timing.ts` cuts such work into
   portions of 6 ms. `node testing/performance/blame.mjs <game>` shows which code blocks the page.
 

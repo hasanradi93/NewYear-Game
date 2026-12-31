@@ -1,10 +1,12 @@
 import type { Song } from '@shared/audio/score';
+import recording from '../recordings/waiting-sky.mp3';
 
 /**
  * A quiet sky for The Song of the Stars. Only open notes of F, so every note
  * the player adds from Auld Lang Syne sounds right at any moment.
  */
 export const waitingSky: Song = {
+  recording,
   title: 'Waiting Sky',
   credit: 'Original, written for The Winter Post 2027',
   bpm: 60,

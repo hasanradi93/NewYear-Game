@@ -19,7 +19,8 @@ export interface Track {
   readonly room?: number;
 }
 
-export interface Song {
+/** A song as it is written down. */
+export interface Score {
   readonly title: string;
   readonly credit: string;
   readonly bpm: number;
@@ -27,6 +28,14 @@ export interface Song {
   readonly beats: number;
   readonly tracks: readonly Track[];
 }
+
+/** A song of the website: the notes and the finished recording of them. */
+export interface Song extends Score {
+  /** Address of the sound file. `npm run songs` makes it from the notes. */
+  readonly recording: string;
+}
+
+export const loopSeconds = (song: Pick<Score, 'beats' | 'bpm'>): number => (song.beats * 60) / song.bpm;
 
 export interface ScoreEvent {
   beat: number;

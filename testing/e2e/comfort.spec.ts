@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { openLetter, press, skipToCard, startGame } from '../tools/journey.mjs';
+import { openLetter, pressPlay, skipToCard, startGame } from '../tools/journey.mjs';
 import { expect, latest, test } from './support';
 
 /** WCAG 2.1 A and AA rules, checked by axe. */
@@ -16,7 +16,7 @@ test('every step is accessible', async ({ page }) => {
   await openLetter(page);
   await page.waitForTimeout(700);
   await expectComfortable(page, 'ticket');
-  await press(page, '.ticket__play');
+  await pressPlay(page);
   await page.waitForSelector('.app[data-stage="playing"]');
   await page.getByRole('button', { name: 'Help' }).click();
   await page.waitForTimeout(700);
@@ -55,7 +55,7 @@ test('the letter opens with the keyboard alone', async ({ page }) => {
 
 test('people who prefer less motion get the same journey', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('2027/hidden-under-snow/?qa=1&quality=low');
+  await page.goto('2027/find-missing-year/?qa=1&quality=low');
   await skipToCard(page);
   await expect(page.locator('.wish__card')).toBeVisible();
 });
@@ -88,7 +88,7 @@ for (const [name, viewport] of [['small phone', { width: 320, height: 568 }], ['
     await openLetter(page);
     await page.waitForTimeout(500);
     await expect(page.locator('.ticket__play')).toBeInViewport({ ratio: 1 });
-    await press(page, '.ticket__play');
+    await pressPlay(page);
     await page.waitForSelector('.app[data-stage="playing"]');
     await expect(page.getByRole('button', { name: 'Help' })).toBeInViewport({ ratio: 1 });
     await page.getByRole('button', { name: 'Help' }).click();

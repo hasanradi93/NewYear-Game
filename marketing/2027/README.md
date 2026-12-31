@@ -38,7 +38,7 @@ To watch it without building: open <http://127.0.0.1:5270/NewYear-Game/marketing
 | `painting/` | Pieces that several scenes use. `backdrop.ts` moves the last picture like a camera, with the help of its depth map |
 | `sound/` | The music and the sounds, on the same beats as the pictures |
 
-The last picture is a Blender scene: `tools/modeling/scenes/clip_finale.py`.
+The last picture is a Blender scene: `tools/modeling/scenes/clip/finale.py`.
 
 ## Next year
 

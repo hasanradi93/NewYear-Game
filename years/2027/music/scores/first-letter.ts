@@ -1,7 +1,9 @@
 import type { Song } from '@shared/audio/score';
+import recording from '../recordings/first-letter.mp3';
 
 /** The welcome waltz: a music box in a quiet village. */
 export const firstLetter: Song = {
+  recording,
   title: 'First Letter',
   credit: 'Original, written for The Winter Post 2027',
   bpm: 92,

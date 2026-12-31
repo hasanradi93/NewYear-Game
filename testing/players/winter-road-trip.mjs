@@ -1,6 +1,9 @@
 // Drives "Home Before Midnight" the way a person does: one finger stays on the picture and slides to the next star.
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** The drive takes 75 seconds. Without a graphics card, as on GitHub, the same drive is a slow-motion film. */
+const PATIENCE_MS = process.env.CI ? 480_000 : 150_000;
+
 /** A finger on touch screens, a mouse everywhere else. Both send real input events. */
 async function takeHand(page) {
   if (!(await page.evaluate(() => navigator.maxTouchPoints > 0))) {
@@ -21,7 +24,7 @@ export async function play(page, { watch = async () => undefined } = {}) {
   const hand = await takeHand(page);
   const { width, height } = page.viewportSize();
   await hand.down({ x: width / 2, y: height * 0.7 });
-  const deadline = Date.now() + 150_000;
+  const deadline = Date.now() + PATIENCE_MS;
   let last = null;
   while (Date.now() < deadline) {
     if (await page.locator('.wish').count()) {

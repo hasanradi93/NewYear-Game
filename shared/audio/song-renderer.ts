@@ -1,26 +1,63 @@
 import { createBreather } from '../utilities/timing';
 import { instruments } from './instruments';
-import { parseNotes, type Song } from './score';
+import { loopSeconds, parseNotes, type Score } from './score';
 import { createRoom } from './voices';
 
-const SAMPLE_RATE = 32000;
+export const SAMPLE_RATE = 32000;
 /** Extra time so the last notes can ring; it is folded back onto the start of the loop. */
 const TAIL_SECONDS = 3.2;
 /** Loudest moment of a finished song, where 1 is the limit. */
 const LEVEL = 0.82;
 
+/** Notes are written into the recording in portions of this many seconds, shortly before they sound. */
+const PORTION_SECONDS = 1.5;
+
+/** One note of the song that is ready to be written into the recording. */
+interface Note {
+  at: number;
+  write(): void;
+}
+
 /**
- * Turn a written song into a ready-to-loop recording on the player's device, once.
+ * Turn a written song into a ready-to-loop recording. `npm run songs` does this for the files of the website,
+ * and the device of a player does it when such a file cannot be loaded.
  * The browser renders it beside the page. Only setting up the notes happens in the page, in small portions,
  * so a game that is already running never stops for music.
  */
-export async function renderSong(song: Song): Promise<AudioBuffer> {
-  const secondsPerBeat = 60 / song.bpm;
-  const loopSeconds = song.beats * secondsPerBeat;
-  const frames = Math.ceil((loopSeconds + TAIL_SECONDS) * SAMPLE_RATE);
-  const ctx = new OfflineAudioContext(2, frames, SAMPLE_RATE);
-
+export async function renderSong(song: Score): Promise<AudioBuffer> {
+  const seconds = loopSeconds(song);
+  const ctx = new OfflineAudioContext(2, Math.ceil((seconds + TAIL_SECONDS) * SAMPLE_RATE), SAMPLE_RATE);
   const breathe = createBreather();
+  const notes = collectNotes(ctx, song);
+  await breathe();
+
+  let next = 0;
+  const writeUntil = async (end: number): Promise<void> => {
+    for (; next < notes.length && notes[next]!.at < end; next += 1) {
+      notes[next]!.write();
+      await breathe();
+    }
+  };
+  /**
+   * Every note that waits for its turn costs time in every moment of the recording. So the recording rests
+   * now and then until the next few notes are written. Firefox cannot rest and gets all notes at once.
+   */
+  const restAt = (moment: number): void => {
+    void ctx.suspend(moment).then(async () => {
+      await writeUntil(moment + PORTION_SECONDS * 1.1);
+      if (next < notes.length) restAt(moment + PORTION_SECONDS);
+      await ctx.resume();
+    });
+  };
+  const canRest = 'suspend' in ctx;
+  await writeUntil(canRest ? PORTION_SECONDS * 1.1 : Infinity);
+  if (canRest) restAt(PORTION_SECONDS);
+  return foldTail(await ctx.startRendering(), Math.round(seconds * SAMPLE_RATE));
+}
+
+/** Build the mixing desk of the song and list its notes in the order in which they sound. */
+function collectNotes(ctx: BaseAudioContext, song: Score): Note[] {
+  const secondsPerBeat = 60 / song.bpm;
   const mix = ctx.createGain();
   mix.gain.value = 0.85;
   mix.connect(ctx.destination);
@@ -28,8 +65,8 @@ export async function renderSong(song: Song): Promise<AudioBuffer> {
   const wet = ctx.createGain();
   wet.gain.value = 0.9;
   room.connect(wet).connect(mix);
-  await breathe();
 
+  const notes: Note[] = [];
   for (const track of song.tracks) {
     const channel = ctx.createGain();
     channel.gain.value = track.gain ?? 1;
@@ -41,18 +78,16 @@ export async function renderSong(song: Song): Promise<AudioBuffer> {
     pan.connect(send).connect(room);
 
     const play = instruments[track.instrument];
-    for (const event of parseNotes(track.notes)) {
-      const at = event.beat * secondsPerBeat + 0.005;
-      const spread = event.frequencies.length > 1 ? 0.8 : 1;
-      for (const freq of event.frequencies) {
-        play(ctx, channel, at, freq, event.length * secondsPerBeat, event.strength * spread);
-      }
-      await breathe();
+    for (const { beat, length, frequencies, strength } of parseNotes(track.notes)) {
+      const at = beat * secondsPerBeat + 0.005;
+      const spread = frequencies.length > 1 ? 0.8 : 1;
+      const write = (): void => {
+        for (const freq of frequencies) play(ctx, channel, at, freq, length * secondsPerBeat, strength * spread);
+      };
+      notes.push({ at, write });
     }
   }
-
-  const recording = await ctx.startRendering();
-  return foldTail(recording, Math.round(loopSeconds * SAMPLE_RATE));
+  return notes.sort((a, b) => a.at - b.at);
 }
 
 /** Lay the ringing end over the beginning, so the loop has no gap, and give every song the same loudness. */

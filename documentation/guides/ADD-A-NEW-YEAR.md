@@ -11,12 +11,16 @@ Example: 2028. The 2027 edition stays online at `/2027/` and its statistics stay
 3. Write `years/2028/configuration/edition.ts`: connect each game with its picture, song, wishes and code.
 4. Write 5 wishes per game in `years/2028/wishes/`. At most about 130 characters each, so they look good on the card.
 
+5. Write the songs in `years/2028/music/scores/`, notes as text, and run `npm run songs` (with `npm run dev` open in another
+   window). It plays every new or changed song once and saves it in `years/2028/music/recordings/`. A test complains when notes and
+   recording do not fit together.
+
 ## 2. Build the games
 
 Follow [BUILD-A-GAME.md](BUILD-A-GAME.md). New games should feel new: another gesture, another mood. To bring back a favourite
 of an earlier year, link to its folder instead of copying it.
 
-New look for the year? Render a new welcome picture (`tools/modeling/scenes/welcome.py` is the 2027 one) and add an idea to
+New look for the year? Render a new welcome picture (`tools/modeling/scenes/letter/welcome.py` is the 2027 one) and add an idea to
 [ART-DIRECTION.md](../design/ART-DIRECTION.md).
 
 ## 3. Tell the platform

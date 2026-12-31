@@ -1,8 +1,8 @@
-import type { Song } from '@shared/audio/score';
+import type { Score } from '@shared/audio/score';
 import { BEATS, BPM } from '../timeline';
 
 /** Fifteen seconds: a quiet music box, a cheerful ride through the games, and the first line of Auld Lang Syne. */
-export const clipSong: Song = {
+export const clipSong: Score = {
   title: 'The Letter Arrives',
   credit: 'Original, with the first line of Auld Lang Syne (public domain)',
   bpm: BPM,

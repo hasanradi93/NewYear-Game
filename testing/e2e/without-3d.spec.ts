@@ -1,4 +1,4 @@
-import { press, startGame, waitForCard } from '../tools/journey.mjs';
+import { openLetter, pressPlay, startGame, waitForCard } from '../tools/journey.mjs';
 import { expect, games, latest, test } from './support';
 
 /** The same as a very old phone or a locked-down office computer. */
@@ -18,12 +18,12 @@ test.beforeEach(({ page }) => page.addInitScript(forget3d));
 test('without 3D graphics a link to a 3D game brings another surprise', async ({ page, visit }) => {
   const wanted = in3d[0]!;
   await page.goto(`2027/${wanted.slug}/?qa=1&quality=low`);
-  await press(page, '.seal');
+  await openLetter(page);
   await expect(page.locator('.ticket')).toContainText(wanted.title);
-  await press(page, '.ticket__play');
+  await pressPlay(page);
   await expect(page.getByText('this is another surprise')).toBeVisible();
   await expect(page.locator('.ticket')).not.toContainText(wanted.title);
-  await press(page, '.ticket__play');
+  await pressPlay(page);
   await expect(page.locator('.app')).toHaveAttribute('data-stage', 'playing');
   await page.getByRole('button', { name: 'Help' }).click();
   await page.getByRole('button', { name: 'Just show me my wish' }).click();

@@ -4,14 +4,14 @@ import { effectBuffer, effectNames, playEffect, type EffectName } from './effect
 import type { GameAudio } from './game-audio';
 import { instruments } from './instruments';
 import { silentLoop, startLoop } from './loops';
+import { getRecording, type Recording } from './recording';
 import { noteToFrequency, type Song } from './score';
-import { renderSong } from './song-renderer';
 import { createRoom } from './voices';
 
 export interface AudioEngine extends GameAudio {
   /** Browsers only allow sound after a tap. Call this inside the tap handler. */
   unlock(): void;
-  /** Record a song and the effects ahead of time. Allowed before the first tap. */
+  /** Load a song and record the effects ahead of time. Allowed before the first tap. */
   prepare(song: Song, effects?: readonly EffectName[]): void;
   readonly muted: boolean;
   setMuted(muted: boolean): void;
@@ -35,13 +35,13 @@ export function createAudioEngine(): AudioEngine {
   let wanted: Song | null = null;
   let wantedVolume = 1;
   let playing: { song: Song; source: AudioBufferSourceNode; gain: GainNode } | null = null;
-  const songs = new Map<Song, Promise<AudioBuffer>>();
+  const songs = new Map<Song, Promise<Recording>>();
   let preparing: Promise<void> = Promise.resolve();
 
-  const recording = (song: Song): Promise<AudioBuffer> => {
+  const recording = (song: Song): Promise<Recording> => {
     const known = songs.get(song);
     if (known) return known;
-    const next = renderSong(song);
+    const next = getRecording(song);
     songs.set(song, next);
     return next;
   };
@@ -65,17 +65,19 @@ export function createAudioEngine(): AudioEngine {
       return;
     }
     if (!song) return fadeOut();
-    const buffer = await recording(song);
+    const { buffer, from, to } = await recording(song);
     if (wanted !== song || playing?.song === song || !ctx || !musicBus) return;
     fadeOut();
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
+    source.loopStart = from;
+    source.loopEnd = to;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
     gain.gain.setTargetAtTime(wantedVolume, ctx.currentTime, 0.5);
     source.connect(gain).connect(musicBus);
-    source.start();
+    source.start(0, from);
     playing = { song, source, gain };
   };
 

@@ -1,4 +1,5 @@
 import type { Song } from '../score';
+import recording from '../recordings/auld-lang-syne.mp3';
 
 /** Traditional Scottish melody (public domain), arranged here for music box. Plays with every wish. */
 const VERSE = `
@@ -16,6 +17,7 @@ const ARPEGGIO =
   '-:1 A4:1 C5:1 A4:1 -:1 G4:1 Bb4:1 G4:1 -:1 F4:1 -:1 E4:1 -:1 A4:1 C5:1 F5:1';
 
 export const auldLangSyne: Song = {
+  recording,
   title: 'Auld Lang Syne',
   credit: 'Traditional (public domain), arranged for this project',
   bpm: 88,

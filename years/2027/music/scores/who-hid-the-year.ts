@@ -1,7 +1,9 @@
 import type { Song } from '@shared/audio/score';
+import recording from '../recordings/who-hid-the-year.mp3';
 
 /** Tiptoes and mischief for Who Hid the New Year? */
 export const whoHidTheYear: Song = {
+  recording,
   title: 'Who Hid the Year?',
   credit: 'Original, written for The Winter Post 2027',
   bpm: 100,

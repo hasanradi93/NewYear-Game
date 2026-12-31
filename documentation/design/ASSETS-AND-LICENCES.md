@@ -1,7 +1,7 @@
 # Assets and licences
 
-Everything a player sees and hears was made for this project, except the three fonts and two libraries below. No stock pictures, no
-sound files, no downloaded models are part of the website.
+Everything a player sees and hears was made for this project, except the three fonts and two libraries below. No stock pictures,
+no foreign sounds, no downloaded models are part of the website.
 
 ## Made for this project
 
@@ -10,7 +10,7 @@ sound files, no downloaded models are part of the website.
 | All pictures: villages, characters, cards, previews | Built and rendered from Python scenes in Blender 4.5 | `tools/modeling/scenes/`, `tools/modeling/models/` |
 | 3D models in the games (`.glb`) | The same Python models, exported and packed | `tools/modeling/pack-models.mjs` |
 | Wax seal, icons | Blender scene, hand-written SVG | `shared/assets/`, `shared/components/icons.ts` |
-| Music of the games, the letter and the clip | Written as notes in code, played by instruments made in code | `years/2027/music/`, `shared/audio/` |
+| Music of the games, the letter and the clip | Written as notes in code, played by instruments made in code, saved as `.mp3` by `npm run songs` | `years/2027/music/`, `shared/audio/` |
 | All sound effects | Calculated in the browser | `shared/audio/effects/` |
 | Words and wishes | Written for this edition | `years/2027/wishes/`, `years/2027/configuration/manifest.ts` |
 

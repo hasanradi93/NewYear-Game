@@ -21,6 +21,7 @@
     "office:local": "node testing/office/start-local-office.mjs",
     "emergency:close": "node backend/provision/emergency.mjs close",
     "emergency:open": "node backend/provision/emergency.mjs open",
+    "songs": "node tools/audio/record-songs.mjs",
     "check:lines": "node tools/quality/check-file-length.mjs",
     "check:secrets": "node tools/quality/check-secrets.mjs",
     "check:links": "node tools/quality/check-links.mjs",

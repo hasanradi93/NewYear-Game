@@ -1,4 +1,5 @@
 import type { Song } from '@shared/audio/score';
+import recording from '../recordings/snowman-polka.mp3';
 
 /** A clumsy little dance for Wake the Snowman. */
 const oomPah = (low: string, chord: string, fifth: string): string => `${low}:1 ${chord}:1? ${fifth}:1 ${chord}:1?`;
@@ -7,6 +8,7 @@ const F_BAR = ['F2', 'F4+A4', 'C3'] as const;
 const G_BAR = ['G2', 'F4+B4', 'D3'] as const;
 
 export const snowmanPolka: Song = {
+  recording,
   title: 'Snowman Polka',
   credit: 'Original, written for The Winter Post 2027',
   bpm: 116,

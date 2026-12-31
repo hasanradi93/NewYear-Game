@@ -1,4 +1,5 @@
 import type { Song } from '@shared/audio/score';
+import recording from '../recordings/little-red-car.mp3';
 
 /** Whistled on the way home, for Home Before Midnight. */
 const OFFBEATS = (chords: string[]): string => chords.map((chord) => `-:1 ${chord}:1 -:1 ${chord}:1`).join(' ');
@@ -8,6 +9,7 @@ const C = 'C4+E4+G4';
 const D = 'A3+D4+F#4';
 
 export const littleRedCar: Song = {
+  recording,
   title: 'Little Red Car',
   credit: 'Original, written for The Winter Post 2027',
   bpm: 126,

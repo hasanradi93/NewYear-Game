@@ -15,10 +15,21 @@ export async function openLetter(page) {
   await page.waitForTimeout(600);
 }
 
+/** Press Play. The ticket first flies in, which takes long on a slow computer, so press again until this ticket has noticed. */
+export async function pressPlay(page) {
+  const button = await page.waitForSelector('.ticket__play');
+  await button.evaluate((play) => play.addEventListener('click', () => { play.dataset.pressed = 'yes'; }));
+  for (let tries = 0; tries < 30; tries += 1) {
+    await button.click({ force: true, timeout: 2000 }).catch(() => undefined);
+    if (await button.evaluate((play) => play.dataset.pressed === 'yes' || !play.isConnected)) return;
+    await page.waitForTimeout(300);
+  }
+}
+
 /** Break the seal and press Play. Resolves when the game is running. */
 export async function startGame(page) {
   await openLetter(page);
-  await press(page, '.ticket__play');
+  await pressPlay(page);
   await page.waitForSelector('.app[data-stage="playing"]', { timeout: 30000 });
 }
 

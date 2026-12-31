@@ -5,6 +5,7 @@
 | `vite/` | Builds one real page per link, with preview picture and security policy |
 | `modeling/` | Blender scenes written in Python: the welcome picture, key art, sprites and 3D models |
 | `art/` | Turns big renders into light web pictures and packs sprites |
+| `audio/` | Records the written songs: `npm run songs` |
 | `data/` | Builds the list that connects time zones with countries |
 | `quality/` | `check-file-length` and `check-secrets`, used by `npm run check` |
 | `vendor/` | Blender and free model packs. Not in the repository: `node tools/downloads/fetch-vendor.mjs --packs` |
@@ -13,7 +14,7 @@
 
 ```bash
 node tools/downloads/fetch-vendor.mjs                                               # once
-bash tools/modeling/render.sh welcome width=1000 height=1500 samples=64   # -> tools/modeling/out/
+bash tools/modeling/render.sh letter/welcome width=1000 height=1500 samples=64   # -> tools/modeling/out/
 node tools/art/publish.mjs years/2027/assets/art-recipe.json                    # -> .webp in the right folder
 ```
 
@@ -24,7 +25,7 @@ function `run(out, **options)`. Shapes, materials, snow, light and camera come f
 ## Make a 3D model again
 
 ```bash
-bash tools/modeling/render.sh road_models only=car                        # -> tools/modeling/out/*.glb
+bash tools/modeling/render.sh road/models only=car                        # -> tools/modeling/out/*.glb
 node tools/modeling/pack-models.mjs years/2027/games/winter-road-trip/assets road_car.glb
 node testing/tools/look-models.mjs car years/2027/games/winter-road-trip/assets/road_car.glb
 ```

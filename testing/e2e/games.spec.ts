@@ -1,16 +1,16 @@
 import type { Page } from '@playwright/test';
-import { startGame, waitForCard } from '../tools/journey.mjs';
+import { pressPlay, startGame, waitForCard } from '../tools/journey.mjs';
 import { expect, games, latest, test } from './support';
 
 interface Player {
   play(page: Page): Promise<void>;
 }
 
+const has3d = (page: Page): Promise<boolean> => page.evaluate(() => document.createElement('canvas').getContext('webgl2') !== null);
+
 /** The Firefox of the test computers has no 3D graphics. What happens then is tested in without-3d.spec.ts. */
 const needs = async (page: Page, game: (typeof games)[number]): Promise<void> => {
-  if (!('needs3d' in game)) return;
-  const able = await page.evaluate(() => document.createElement('canvas').getContext('webgl2') !== null);
-  test.skip(!able, 'this browser has no 3D graphics');
+  if ('needs3d' in game) test.skip(!(await has3d(page)), 'this browser has no 3D graphics');
 };
 
 const steps = (page: Page) => page.evaluate(() => (window as unknown as { __game?: { inspect(): object } }).__game?.inspect());
@@ -18,7 +18,14 @@ const steps = (page: Page) => page.evaluate(() => (window as unknown as { __game
 for (const [index, game] of games.entries()) {
   test(`${game.title} can be played to the end and gives a wish`, async ({ page, visit }) => {
     await needs(page, game);
-    await page.goto(`2027/${game.slug}/?qa=1&seed=${index + 11}`);
+    let quality = '';
+    if (process.env.CI && 'needs3d' in game) {
+      // The computers of GitHub have no graphics card and draw 3D very slowly: a small window, simple graphics, more time.
+      test.setTimeout(540_000);
+      await page.setViewportSize({ width: 320, height: 520 });
+      quality = '&quality=low';
+    }
+    await page.goto(`2027/${game.slug}/?qa=1&seed=${index + 11}${quality}`);
     await startGame(page);
     const player = (await import(`../players/${game.slug}.mjs`)) as Player;
     await player.play(page);
@@ -49,13 +56,15 @@ for (const [index, game] of games.entries()) {
 }
 
 test('the surprise link brings a different game after each letter', async ({ page, visit }) => {
+  // Two of the five games work without 3D graphics.
+  const different = (await has3d(page)) ? 3 : 2;
   await page.goto('2027/?qa=1&quality=low');
   const seen: (string | undefined)[] = [];
   for (let round = 0; round < 3; round += 1) {
     if (round === 0) await startGame(page);
     else {
       await page.getByRole('button', { name: 'Open another letter' }).click();
-      await page.locator('.ticket__play').click({ force: true });
+      await pressPlay(page);
       await expect(page.locator('.app')).toHaveAttribute('data-stage', 'playing');
     }
     // Every letter is counted as a play of its own, a moment after the game has started.
@@ -65,6 +74,6 @@ test('the surprise link brings a different game after each letter', async ({ pag
     await page.getByRole('button', { name: 'Just show me my wish' }).click();
     await waitForCard(page);
   }
-  expect(new Set(seen).size).toBe(3);
-  await expect(page.locator('.stamp--found')).toHaveCount(3);
+  expect(new Set(seen).size).toBe(different);
+  await expect(page.locator('.stamp--found')).toHaveCount(different);
 });
