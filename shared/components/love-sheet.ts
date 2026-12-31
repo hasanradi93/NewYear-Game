@@ -50,8 +50,9 @@ export function createLoveSheet(tracker: Tracker): Sheet {
       send.disabled = false;
       if (!ok) return toast('Your message was not sent. Please try again.');
       message.value = '';
-      toast(`Sent. ${author} says thank you!`);
+      // The thank-you note lives inside an open sheet and would vanish with it, so the sheet closes first.
       sheet.close();
+      toast(`Sent. ${author} says thank you!`);
     },
   });
 

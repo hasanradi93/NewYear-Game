@@ -48,7 +48,7 @@ console.log('Sign-in allowed from:', wanted.join(', '));
 const webKey = await database.lockWebKey(wanted);
 writeFileSync('.env.local', `VITE_FIREBASE_WEB_KEY=${webKey}\n`);
 console.log('The web key works only on these websites. It was saved in .env.local, which is never committed.');
-console.log('For the published site: gh variable set FIREBASE_WEB_KEY --body "$(cut -d= -f2 .env.local)"');
+console.log('For the published site: cut -d= -f2 .env.local | gh secret set FIREBASE_WEB_KEY');
 
 for (const year of readdirSync('.').filter((name) => /^20\d\d$/.test(name))) {
   const { manifest } = await import(pathToFileURL(`${year}/configuration/manifest.ts`).href);

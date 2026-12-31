@@ -1,0 +1,82 @@
+# How it is built
+
+NewYear-Game is a website of plain files. There is no server of our own. Players get their pages from GitHub Pages, and
+anonymous statistics go straight to a free Firebase database, which checks every record itself.
+
+```
+ WhatsApp, Instagram, a friend
+        │  link
+        ▼
+ GitHub Pages ── letter ─► ticket ─► mini-game ─► fireworks ─► wish card ─► share, save, another letter
+        │                                                          │
+        │ /admin/                                                  │ anonymous records, only new ones
+        ▼                                                          ▼
+ Post office (dashboard) ── Google sign-in ──► Firestore database, guarded by firestore.rules
+```
+
+## The parts
+
+| Folder | Job | Knows about |
+| --- | --- | --- |
+| `shared/experience/` | The journey from letter to card, for every year | everything below, never a special year |
+| `shared/game-engine/` | What games need: loop, canvas, 3D stage, touch, keyboard, pictures. `contract.ts` is the agreement between a game and the platform | nothing else |
+| `shared/audio/` | Plays songs and sounds that are written as code | nothing else |
+| `shared/analytics/` | Anonymous visits and plays | the database address |
+| `shared/sharing/` | Paints the card, builds links, opens WhatsApp and others | the website address |
+| `shared/components/`, `styles/` | Letter, ticket, buttons, notes | design colours in `tokens.css` |
+| `shared/configuration/` | `brand.ts` (names, address), `editions.ts` (years), `backend.ts` (database) | – |
+| `2027/` | One edition: words, wishes, songs, pictures and one folder per game | only `shared/` |
+| `admin/` | Dashboard. It never loads for players | `shared/configuration`, the names of games |
+| `backend/` | Rules, their tests, set-up script | – |
+| `tools/` | Page builder, Blender scenes, picture tools, quality checks | – |
+
+A game never talks to the letter, the card or the database. It receives a `GameContext` and calls `complete()`. That is why
+a game can be added, changed or removed without touching anything else.
+
+## From source to website
+
+`npm run build` makes one real page for every link: `/`, `/2027/`, each game, `/admin/`, `/privacy/` and `404.html`. So links
+open directly, a refresh works, and every game has its own preview in WhatsApp.
+[edition-pages.ts](tools/vite/edition-pages.ts) builds them from the single page of an edition and its `manifest.ts`.
+Each page also receives its own security policy ([content-policy.ts](tools/vite/content-policy.ts)), because GitHub Pages
+cannot send security headers.
+
+Every push to `main` runs [publish.yml](.github/workflows/publish.yml): checks, database tests, build, publish.
+
+## Loading
+
+The letter needs about 25 KB of code and one picture. While the player looks at it, the chosen game, its pictures and its
+music are prepared in the background. Each game is a separate file; three.js is loaded only by the 3D games.
+
+## Decisions
+
+| Decision | Why |
+| --- | --- |
+| No framework | The letter opens fast from a chat, and there is less to update every year |
+| Real pages instead of one page with routes | Direct links, refreshes and link previews work on GitHub Pages without tricks |
+| All music and sounds are code | Nothing to license, a few KB instead of several MB, and songs can follow the game |
+| Pictures are rendered from Python scenes in Blender | One consistent toy world, no stock pictures, every picture can be made again |
+| Firebase (Spark plan) | Free, managed, Google sign-in included, and the rules run on the server. The plan has no card behind it, so it can never cost money |
+| Players write with plain web requests, without the Firebase library | Saves about 100 KB for every visitor |
+| No cloud functions | They need a paid plan. Everything that must be protected is in the database rules |
+| The administrator is a record in the database | No personal address in the public source, and changing it needs no new release |
+| Names on cards live after `#` in the link | Browsers never send that part to a server |
+| Wishes are short texts in the edition | Easy to read, translate and check before New Year's Eve |
+
+## Limits to know
+
+- Free database: 20 000 writes and 50 000 reads per day, about 3 000 to 4 000 visits. Above that, counting stops until the next
+  day (10:00 in Beirut). **The games always keep working.** See [BACKEND.md](documentation/BACKEND.md).
+- GitHub Pages: 100 GB of traffic per month, about 60 000 visits with every game played.
+- The country is guessed from the time zone of the device. A website cannot see screenshots, or whether a shared card was
+  really sent. The dashboard counts presses on buttons and says so.
+
+## Rules for the code
+
+- At most 200 lines per source file (`npm run check:lines`), one job per file, clear names.
+- Strict TypeScript, no copied blocks, no secrets (`npm run check:secrets`).
+- Words, addresses and colours live in one place each.
+
+More: [build a game](documentation/BUILD-A-GAME.md) · [art direction](documentation/ART-DIRECTION.md) ·
+[add a year](documentation/ADD-A-NEW-YEAR.md) · [backend](documentation/BACKEND.md) · [security](documentation/SECURITY.md) ·
+[assets and licences](documentation/ASSETS-AND-LICENCES.md) · [testing](testing/README.md)

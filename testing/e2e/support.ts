@@ -1,0 +1,67 @@
+import { expect, test as base, type Page } from '@playwright/test';
+import { manifest } from '../../2027/configuration/manifest';
+
+export { expect };
+export const games = manifest.games;
+
+/** One change that the website sent to the database, in a readable form. */
+export interface SentWrite {
+  kind: string;
+  fields: Record<string, string>;
+}
+
+export interface Visit {
+  /** Everything the website sent to the database. It is answered here, so tests never fill the real one. */
+  readonly sent: SentWrite[];
+  /** Errors and warnings of the page. A test fails when there are any at the end. */
+  readonly problems: string[];
+}
+
+/** Messages of the browser itself on computers without a graphics card, and Google's note about the local address. */
+const HARMLESS = /software WebGL|SwiftShader|GPU stall|GL Driver Message|WebGL warning|AudioContext|was preloaded using link preload|current domain is not authorized for OAuth/i;
+
+interface RestWrite {
+  update: { name: string; fields: Record<string, Record<string, string>> };
+}
+
+const readable = (write: RestWrite): SentWrite => ({
+  kind: write.update.name.split('/').at(-2) ?? '',
+  fields: Object.fromEntries(Object.entries(write.update.fields).map(([name, value]) => [name, String(Object.values(value)[0])])),
+});
+
+export const test = base.extend<{ visit: Visit }>({
+  visit: [
+    async ({ context, page }, use) => {
+      const visit: Visit = { sent: [], problems: [] };
+      const report = (text: string): void => {
+        if (!HARMLESS.test(text)) visit.problems.push(text);
+      };
+      await context.route('https://firestore.googleapis.com/**', (route) => {
+        const body = route.request().postDataJSON() as { writes?: RestWrite[] } | null;
+        visit.sent.push(...(body?.writes ?? []).map(readable));
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' });
+      });
+      page.on('console', (message) => ['error', 'warning'].includes(message.type()) && report(`${message.type()}: ${message.text()}`));
+      page.on('pageerror', (error) => report(`crash: ${error.message}`));
+      await use(visit);
+      expect(visit.problems, 'messages in the browser console').toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+/** The newest value of a field in the statistics of a game. */
+export const latest = (visit: Visit, kind: string, field: string): string | undefined =>
+  visit.sent.filter((write) => write.kind === kind && field in write.fields).at(-1)?.fields[field];
+
+/** Buttons that open a new window, such as WhatsApp. Returns the address instead of opening it. */
+export async function addressOf(page: Page, press: () => Promise<void>): Promise<string> {
+  await page.evaluate(() => {
+    window.open = (url) => {
+      document.documentElement.dataset.opened = String(url);
+      return null;
+    };
+  });
+  await press();
+  return (await page.evaluate(() => document.documentElement.dataset.opened)) ?? '';
+}

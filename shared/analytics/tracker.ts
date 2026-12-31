@@ -1,5 +1,6 @@
 import { backendReady } from '../configuration/backend';
 import { cleanMessage, cleanName } from '../security/sanitize';
+import { wait } from '../utilities/timing';
 import { estimateCountry } from './country';
 import { describeEnvironment } from './environment';
 import { commit, type Fields, type Write } from './firestore-rest';
@@ -37,6 +38,8 @@ const MAX_COMMENTS = 5;
 const MAX_LOG = 900;
 const FIRST_SEND = 3500;
 const LATER_SEND = 2500;
+/** The database refuses two changes of one play within 0.4 seconds. */
+const BREATH = 450;
 
 export function createTracker(year: number): Tracker {
   const active = backendReady && countingAllowed();
@@ -49,6 +52,7 @@ export function createTracker(year: number): Tracker {
   let comments = 0;
   let timer = 0;
   let failures = 0;
+  let lastAnswer = -BREATH;
   let queue: Promise<unknown> = Promise.resolve();
 
   const current = (): Play | undefined => plays[plays.length - 1];
@@ -64,11 +68,13 @@ export function createTracker(year: number): Tracker {
   };
 
   const send = async (leaving: boolean): Promise<void> => {
+    if (!leaving) await wait(Math.max(0, lastAnswer + BREATH - performance.now()));
     const changed = plays.filter((play) => play.dirty);
     const writes = [...sessionWrite(), ...changed.map(playWrite)];
     if (writes.length === 0 || failures > 3) return;
     for (const play of changed) play.dirty = false;
     const status = await commit(writes, leaving);
+    lastAnswer = performance.now();
     if (status === 200) {
       sessionSent = true;
       for (const play of changed) play.created = true;

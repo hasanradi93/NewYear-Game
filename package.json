@@ -17,6 +17,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:rules": "node backend/tests/run-rules-tests.mjs",
+    "test:office": "node testing/office/run-office-tests.mjs",
+    "office:local": "node testing/office/start-local-office.mjs",
     "check:lines": "node tools/quality/check-file-length.mjs",
     "check:secrets": "node tools/quality/check-secrets.mjs",
     "check": "npm run check:lines && npm run check:secrets && npm run typecheck && npm run test"

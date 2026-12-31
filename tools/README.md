@@ -1,0 +1,30 @@
+# Tools
+
+| Folder | What it does |
+| --- | --- |
+| `vite/` | Builds one real page per link, with preview picture and security policy |
+| `modeling/` | Blender scenes written in Python: the welcome picture, key art, sprites and 3D models |
+| `art/` | Turns big renders into light web pictures and packs sprites |
+| `data/` | Builds the list that connects time zones with countries |
+| `quality/` | `check-file-length` and `check-secrets`, used by `npm run check` |
+| `vendor/` | Blender and free model packs. Not in the repository: `node tools/fetch-vendor.mjs --packs` |
+
+## Make a picture again
+
+```bash
+node tools/fetch-vendor.mjs                                               # once
+bash tools/modeling/render.sh welcome width=1000 height=1500 samples=64   # -> tools/modeling/out/
+node tools/art/publish.mjs 2027/assets/art-recipe.json                    # -> .webp in the right folder
+```
+
+Only one render runs at a time; others wait. A graphics card with 4 GB is enough. Every scene is a file in `modeling/scenes/` with a
+function `run(out, **options)`. Shapes, materials, snow, light and camera come from `modeling/kit/`, finished things from
+`modeling/models/`. The colours are the ones in [ART-DIRECTION.md](../documentation/ART-DIRECTION.md).
+
+## Make a 3D model again
+
+```bash
+bash tools/modeling/render.sh road_models only=car                        # -> tools/modeling/out/*.glb
+node tools/modeling/pack-models.mjs 2027/games/winter-road-trip/assets road_car.glb
+node testing/tools/look-models.mjs car 2027/games/winter-road-trip/assets/road_car.glb
+```

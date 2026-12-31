@@ -68,17 +68,4 @@ export async function open(path = '2027/', device = 'phone', { live = false, ...
   };
 }
 
-/** Press something that keeps moving, such as the floating envelope. */
-export async function press(page, selector) {
-  await page.waitForSelector(selector);
-  await page.locator(selector).first().click({ force: true });
-}
-
-/** Break the seal and press Play. Resolves when the game is running. */
-export async function startGame(page) {
-  await press(page, '.seal');
-  await page.waitForSelector('.ticket__play');
-  await page.waitForTimeout(500);
-  await press(page, '.ticket__play');
-  await page.waitForSelector('.app[data-stage="playing"]', { timeout: 20000 });
-}
+export { press, startGame } from './journey.mjs';

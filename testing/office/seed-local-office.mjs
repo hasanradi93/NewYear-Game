@@ -1,5 +1,5 @@
 // Fills the database emulator with invented visits, to develop and test the dashboard.
-// Runs only against the emulator on this computer: node testing/tools/seed-local-office.mjs [visits]
+// Runs only against the emulator on this computer: node testing/office/seed-local-office.mjs [visits]
 const ROOT = 'projects/demo-newyear-game/databases/(default)/documents';
 const visits = Number(process.argv[2] ?? 700);
 
