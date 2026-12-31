@@ -7,7 +7,7 @@ no foreign sounds, no downloaded models are part of the website.
 
 | What | How it was made | Source in this repository |
 | --- | --- | --- |
-| All pictures: villages, characters, cards, previews | Built and rendered from Python scenes in Blender 4.5 | `tools/modeling/scenes/`, `tools/modeling/models/` |
+| All pictures: villages, characters, cards, previews | Built and rendered from Python scenes in Blender 4.5 | `years/<year>/modeling/`, with shared parts from `tools/modeling/` |
 | 3D models in the games (`.glb`) | The same Python models, exported and packed | `tools/modeling/pack-models.mjs` |
 | Wax seal, icons | Blender scene, hand-written SVG | `shared/assets/`, `shared/components/icons.ts` |
 | Music of the games, the letter and the clip | Written as notes in code, played by instruments made in code, saved as `.mp3` by `npm run songs` | `years/2027/music/`, `shared/audio/` |

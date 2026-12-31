@@ -1,12 +1,10 @@
 import { siteUrl } from '../../shared/configuration/brand';
 import { skipToCard } from '../tools/journey.mjs';
-import { addressOf, expect, latest, test } from './support';
-
-const CARD = '2027/magical-wish/?qa=1&quality=low';
+import { addressOf, expect, latest, LIGHT, lightGame, test, year } from './support';
 
 test('the wish can be copied', async ({ page, context, browserName, visit }) => {
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(CARD);
+  await page.goto(LIGHT);
   await skipToCard(page);
   const wish = await page.locator('.wish [role="status"]').first().textContent();
   await page.getByRole('button', { name: 'Copy wish' }).click();
@@ -14,23 +12,23 @@ test('the wish can be copied', async ({ page, context, browserName, visit }) => 
   if (browserName === 'chromium') {
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).toContain(wish);
-    expect(text).toContain(`${siteUrl}2027/`);
+    expect(text).toContain(`${siteUrl}${year}/`);
   }
   await expect.poll(() => latest(visit, 'plays', 'log')).toContain('copy-wish');
 });
 
 test('the card can be saved as a picture', async ({ page, isMobile, browserName }) => {
   test.skip(isMobile && browserName === 'webkit', 'iPhones open their own share window instead');
-  await page.goto(CARD);
+  await page.goto(LIGHT);
   await skipToCard(page);
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save picture' }).click()]);
-  expect(download.suggestedFilename()).toBe('new-year-2027-wish.jpg');
+  expect(download.suggestedFilename()).toBe(`new-year-${year}-wish.jpg`);
   const size = await page.locator('.wish__picture').evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]);
   expect(size).toEqual([1080, 1350]);
 });
 
 test('names change the card and the links', async ({ page }) => {
-  await page.goto(CARD);
+  await page.goto(LIGHT);
   await skipToCard(page);
   const first = await page.locator('.wish__picture').getAttribute('src');
   await page.getByRole('button', { name: 'Send it to someone' }).click();
@@ -40,23 +38,23 @@ test('names change the card and the links', async ({ page }) => {
   const whatsapp = await addressOf(page, () => page.getByRole('button', { name: 'Send on WhatsApp' }).click());
   const message = new URL(whatsapp).searchParams.get('text') ?? '';
   expect(message).toContain('Mama');
-  expect(message).toContain(`${siteUrl}2027/#to=Mama&from=Karim`);
+  expect(message).toContain(`${siteUrl}${year}/#to=Mama&from=Karim`);
 });
 
 test('one link opens a surprise and another opens the same game', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'only Chrome lets a test read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(CARD);
+  await page.goto(LIGHT);
   await skipToCard(page);
   await page.getByRole('button', { name: 'Send it to someone' }).click();
   await page.getByRole('button', { name: 'Copy link to a surprise game' }).click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`${siteUrl}2027/`);
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`${siteUrl}${year}/`);
   await page.getByRole('button', { name: 'Copy link to this game' }).click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`${siteUrl}2027/magical-wish/`);
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`${siteUrl}${year}/${lightGame.slug}/`);
 });
 
 test('a reaction and a message reach the author', async ({ page, visit }) => {
-  await page.goto(CARD);
+  await page.goto(LIGHT);
   await skipToCard(page);
   await page.getByRole('button', { name: /some love/ }).click();
   await page.getByRole('button', { name: 'It touched me' }).click();
@@ -71,7 +69,7 @@ test('a reaction and a message reach the author', async ({ page, visit }) => {
 });
 
 test('a simple robot that fills in every field is ignored', async ({ page, visit }) => {
-  await page.goto(CARD);
+  await page.goto(LIGHT);
   await skipToCard(page);
   await page.getByRole('button', { name: /some love/ }).click();
   await page.locator('input[name="website"]').evaluate((field: HTMLInputElement) => { field.value = 'https://spam.example'; });

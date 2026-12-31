@@ -14,7 +14,7 @@ export interface ToyOptions {
   awake?: number;
 }
 
-/** The order of KINDS in tools/modeling/models/box_paint.py. The model stores it in the alpha of its colours. */
+/** The order of KINDS in modeling/models/box/paint.py. The model stores it in the alpha of its colours. */
 const VERTEX = /* glsl */ `
 #ifdef WAY
 attribute vec2 aWay; // side of the tile, distance from its middle

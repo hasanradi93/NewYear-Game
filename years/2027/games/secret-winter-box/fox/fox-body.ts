@@ -4,7 +4,7 @@ import type { FoxPart, Parts } from '../drawing/models';
 import { toyMaterial } from '../drawing/toy-material';
 import type { World } from '../drawing/world';
 
-/** Joints of the toy, the same numbers as SPOTS in tools/modeling/models/box_fox.py. */
+/** Joints of the toy, the same numbers as SPOTS in modeling/models/box/fox.py. */
 const SPOT = {
   body: [0, 0.245, 0], head: [0, 0.365, 0.15], ear: [0.118, 0.235, 0.045], eyes: [0, 0.142, 0.184],
   front: [0.074, 0.17, 0.115], back: [0.08, 0.17, -0.125], tail: [0, 0.275, -0.165], lamp: [0.33, 0.735, 0.06],

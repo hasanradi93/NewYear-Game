@@ -2,8 +2,8 @@
 //   node testing/performance/measure.mjs [slug ...] [--slow=4] [--net] [--seconds=10]
 // --net also slows the connection to a weak 4G (4 Mbit/s, 120 ms). Measure a finished build, and only on a quiet computer.
 import { open, openLetter, press } from '../tools/browser.mjs';
+import { slugs, year } from '../tools/edition.ts';
 
-const GAMES = ['winter-road-trip', 'hidden-under-snow', 'find-missing-year', 'secret-winter-box', 'magical-wish'];
 const options = Object.fromEntries(process.argv.slice(2).filter((word) => word.startsWith('--')).map((word) => word.slice(2).split('=')));
 const wanted = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 const slow = Number(options.slow ?? 4);
@@ -31,7 +31,7 @@ const at = (sorted, share) => Math.round(sorted[Math.min(sorted.length - 1, Math
 
 async function measure(slug) {
   let bytes = 0;
-  const { page, problems, close } = await open(`2027/${slug}/?qa=1&seed=2027`, 'phone', {
+  const { page, problems, close } = await open(`${year}/${slug}/?qa=1&seed=2027`, 'phone', {
     before: async (page) => {
       page.setDefaultTimeout(60_000);
       await page.addInitScript(watch);
@@ -67,4 +67,4 @@ async function measure(slug) {
   }
 }
 
-for (const slug of wanted.length > 0 ? wanted : GAMES) await measure(slug);
+for (const slug of wanted.length > 0 ? wanted : slugs) await measure(slug);

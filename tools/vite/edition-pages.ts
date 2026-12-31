@@ -11,7 +11,7 @@ import { renderMeta } from './page-meta.ts';
 const META = '<!-- page:meta -->';
 const POLICY = '<!-- page:policy -->';
 
-/** The source of an edition lives in years/2027/. Its address on the website is only /2027/. */
+/** The source of an edition lives in years/<year>/. Its address on the website is only /<year>/. */
 export const editionFolder = (year: number): string => `years/${year}`;
 const sourcePage = (year: number): string => `${editionFolder(year)}/index.html`;
 
@@ -76,7 +76,7 @@ export function editionPages(editions: readonly EditionFacts[]): Plugin {
           if (built?.type !== 'asset') throw new Error(`Missing page for ${edition.year}`);
           this.emitFile({ type: 'asset', fileName: `${path}index.html`, source: personalise(String(built.source), edition, slug, path) });
         }
-        // Only the copies are published. The source page would answer at /years/2027/, an address nobody should share.
+        // Only the copies are published. The source page would answer at /years/<year>/, an address nobody should share.
         for (const { year } of editions) delete bundle[sourcePage(year)];
       },
     },

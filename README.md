@@ -36,13 +36,12 @@ the statistics. All music and sounds are written in code.
 
 | Folder | What is inside |
 | --- | --- |
-| `years/2027/` | Everything that belongs to one year: games, wishes, music, pictures. Next year: `years/2028/` |
+| `years/2027/` | **Everything** that belongs to one year: games, wishes, music, pictures, clip, tests, notes. Next year: `years/2028/` |
 | `shared/` | What every year reuses: the letter, the card, sound, animation, sharing, statistics |
 | `admin/` | The owner's dashboard |
 | `backend/` | Database rules, their tests and the setup script |
-| `tools/` | Blender scenes, picture tools, page builder, quality checks |
-| `testing/` | Automatic players, browser tests and review reports |
-| `marketing/` | The clip and pictures for stories and WhatsApp |
+| `tools/` | Page builder, 3D building kit, picture tools, quality checks |
+| `testing/` | Browser tests for every year |
 | `documentation/` | [How it is built](ARCHITECTURE.md), [how to add a year](documentation/guides/ADD-A-NEW-YEAR.md) and more |
 
 Made with love by Hassan Radi · RAZOV.tech Solutions · [Licence](LICENSE.md)

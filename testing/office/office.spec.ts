@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { year } from '../tools/edition';
 
 const DATABASE = 'http://127.0.0.1:8085/v1/projects/demo-newyear-game/databases/(default)/documents';
 
@@ -26,7 +27,7 @@ test('other Google accounts see nothing and are signed out', async ({ page }) =>
 });
 
 test('the database refuses a stranger who asks directly', async ({ request }) => {
-  for (const place of ['editions/2027/sessions', 'editions/2027/comments', 'admins', 'audit', 'archives']) {
+  for (const place of [`editions/${year}/sessions`, `editions/${year}/comments`, 'admins', 'audit', 'archives']) {
     expect((await request.get(`${DATABASE}/${place}`)).status(), place).toBe(403);
   }
 });
@@ -89,7 +90,7 @@ test('counting can be paused and started again', async ({ page }) => {
   await expect(page.getByText(/are being counted/)).toBeVisible();
   await page.reload();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Data and safety' }).click();
-  await expect(page.locator('#content')).toContainText('Collecting statistics for 2027');
+  await expect(page.locator('#content')).toContainText(`Collecting statistics for ${year}`);
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

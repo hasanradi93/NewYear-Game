@@ -4,8 +4,18 @@ Example: 2028. The 2027 edition stays online at `/2027/` and its statistics stay
 
 ## 1. Create the edition
 
-1. Make a folder `years/2028/` with the same parts as `years/2027/`: `index.html`, `main.ts`, `configuration/`, `games/`,
-   `wishes/`, `music/`, `assets/`, `tests/`. Copy `index.html` and `main.ts` as they are; they contain nothing about a special year.
+1. Make a folder `years/2028/`. **Everything of 2028 goes in there, and nothing else in the project gets a 2028 folder** (`npm run check:years`
+   watches this). Copy `index.html` and `main.ts` from 2027 as they are; they contain nothing about a special year.
+
+   | Folder | What goes in |
+   | --- | --- |
+   | `configuration/`, `games/`, `wishes/`, `music/`, `assets/` | The website itself |
+   | `previews/` | `edition.jpg` and one `<slug>.jpg` per game, 1200 × 630, shown when somebody shares the link |
+   | `tests/players/` | One automatic player per game |
+   | `modeling/` | Blender scenes and models of this year |
+   | `marketing/` | The clip and pictures for stories |
+   | `notes/` | Plans of the games, reviews, state of the work |
+
 2. Write `years/2028/configuration/manifest.ts`: name of the edition, headline (long and short), description and 3 to 5 games. For each game a
    `slug` (used in the link, never change it later), title, teaser, one-sentence explanation and gesture.
 3. Write `years/2028/configuration/edition.ts`: connect each game with its picture, song, wishes and code.
@@ -21,18 +31,14 @@ Example: 2028. The 2027 edition stays online at `/2027/` and its statistics stay
 Follow [BUILD-A-GAME.md](BUILD-A-GAME.md). New games should feel new: another gesture, another mood. To bring back a favourite
 of an earlier year, link to its folder instead of copying it.
 
-New look for the year? Render a new welcome picture (`tools/modeling/scenes/letter/welcome.py` is the 2027 one) and add an idea to
+New look for the year? Render a new welcome picture (`years/2027/modeling/scenes/letter/welcome.py` is the 2027 one) and add an idea to
 [ART-DIRECTION.md](../design/ART-DIRECTION.md).
 
 ## 3. Tell the platform
 
-| File | Change |
-| --- | --- |
-| `shared/configuration/editions.ts` | Add `{ year: 2028, name: '…', published: false }` |
-| `public/previews/2028/` | `edition.jpg` and one `<slug>.jpg` per game, 1200 × 630 |
-| `shared/styles/paper-page.css` | The picture behind the privacy page and the "lost letter" page, if it should be the new one |
+One line in `shared/configuration/editions.ts`: `{ year: 2028, name: '…', published: false }`.
 
-The page builder and the dashboard find the folder by themselves. The address stays short: `years/2028/` opens at `/2028/`.
+The page builder, the dashboard, the previews and the tests find the folder by themselves. The address stays short: `years/2028/` opens at `/2028/`.
 
 `published: false` keeps the edition out of the website. It can live on `main` for months without anyone seeing it.
 In `npm run dev` set it to `true` to work on it.
@@ -54,6 +60,7 @@ totals then stay available for comparisons, also after single visits are deleted
 npm run check          # length, secrets, types, unit tests
 npm run test:rules     # database rules
 npm run test:e2e       # browser tests against the finished build
+NYG_YEAR=2027 npm run test:e2e -- games   # last year can still be played (PowerShell: $env:NYG_YEAR = '2027' first)
 ```
 
 Then try it with your own thumb on an old Android phone and an iPhone, opened from WhatsApp and Instagram, with sound.
@@ -63,7 +70,7 @@ Then try it with your own thumb on an old Android phone and an iPhone, opened fr
 1. Set `published: true` and `currentYear = 2028` in `shared/configuration/editions.ts`.
 2. Push to `main`. Now `/` opens 2028, `/2027/` still works, and the small year links at the bottom show both.
 3. Open the links in [PUBLISHED-LINKS](../../testing/README.md#published-website) once, and look at the preview in WhatsApp.
-4. Make the clip: copy `marketing/2027` to `marketing/2028` (see [its guide](../../marketing/2027/README.md)).
-5. Write it down in `CHANGELOG.md`, `ROADMAP.md` and `.handoff/2028/STATUS.md`.
+4. Make the clip: copy `years/2027/marketing/` to `years/2028/marketing/` (see [its guide](../../years/2027/marketing/README.md)).
+5. Write it down in `CHANGELOG.md`, `ROADMAP.md` and `years/2028/notes/status/STATUS.md`.
 
 A good calendar: ideas in October, games in November, testing in the second week of December, clip on 27 December.

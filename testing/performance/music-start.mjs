@@ -1,10 +1,11 @@
 // How long after "Play" does a player hear the song of the game?
 //   node testing/performance/music-start.mjs [slug ...] [--slow=4]
 import { open, startGame } from '../tools/browser.mjs';
+import { slugs as all, year } from '../tools/edition.ts';
 
 const slow = Number(process.argv.find((word) => word.startsWith('--slow='))?.slice(7) ?? 1);
 const wanted = process.argv.slice(2).filter((word) => !word.startsWith('--'));
-const slugs = wanted.length ? wanted : ['winter-road-trip', 'hidden-under-snow', 'find-missing-year', 'secret-winter-box', 'magical-wish'];
+const slugs = wanted.length ? wanted : all;
 
 /** Runs inside the page: note when the game begins and when long sounds begin. */
 const listen = () => {
@@ -21,7 +22,7 @@ const listen = () => {
 };
 
 for (const slug of slugs) {
-  const { page, problems, close } = await open(`2027/${slug}/?qa=1&seed=4`, 'phone', { before: (tab) => tab.addInitScript(listen) });
+  const { page, problems, close } = await open(`${year}/${slug}/?qa=1&seed=4`, 'phone', { before: (tab) => tab.addInitScript(listen) });
   page.setDefaultTimeout(30_000);
   if (slow > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });
   await startGame(page);

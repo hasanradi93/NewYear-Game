@@ -1,8 +1,9 @@
 // Shows the newest automatic test visits in the real database, to prove that statistics arrive.
 // Needs the owner's signed-in Firebase CLI. Usage: node testing/live/records.mjs [year]
 import { connect } from '../../backend/provision/firebase-cli.mjs';
+import { currentYear } from '../../shared/configuration/editions.ts';
 
-const [year = '2027'] = process.argv.slice(2);
+const [year = currentYear] = process.argv.slice(2);
 const database = await connect('newyear-game-razov');
 const value = (field) => Object.values(field ?? {})[0];
 for (const kind of ['sessions', 'plays', 'comments']) {

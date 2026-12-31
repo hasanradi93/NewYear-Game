@@ -1,9 +1,10 @@
 // Which code blocks the page? Prints what the longest tasks of a game spent their time on.
 //   node testing/performance/blame.mjs <slug> [seconds of play] [slowdown]
 import { open, openLetter, press } from '../tools/browser.mjs';
+import { lightGame, year } from '../tools/edition.ts';
 
-const [slug = 'magical-wish', seconds = '6', slow = '4'] = process.argv.slice(2);
-const { page, close } = await open(`2027/${slug}/?qa=1&seed=2027`, 'phone', { before: (tab) => tab.setDefaultTimeout(60_000) });
+const [slug = lightGame.slug, seconds = '6', slow = '4'] = process.argv.slice(2);
+const { page, close } = await open(`${year}/${slug}/?qa=1&seed=2027`, 'phone', { before: (tab) => tab.setDefaultTimeout(60_000) });
 const devtools = await page.context().newCDPSession(page);
 await devtools.send('Emulation.setCPUThrottlingRate', { rate: Number(slow) });
 await openLetter(page);

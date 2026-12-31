@@ -12,9 +12,14 @@
 Every push runs all of them on GitHub, in Chrome (phone and computer), Firefox, and WebKit, the engine of Safari and of every browser
 on an iPhone. At home the tests use the Chrome that is already installed.
 
+## Which year?
+
+Tests and scripts look at the current edition ([edition.ts](tools/edition.ts) reads its games). They contain no names of games, so nothing
+has to change for a new year. An older edition: `NYG_YEAR=2027 npm run test:e2e`. The links of all published years are always tested.
+
 ## Automatic players
 
-Each game has a player in `testing/players/<game>.mjs`. It looks at `window.__game.inspect()` (only there with `?qa=1`) to know where
+Each game has a player in `years/<year>/tests/players/<game>.mjs`. It looks at `window.__game.inspect()` (only there with `?qa=1`) to know where
 the next useful spot is, and then plays with real touches or a real mouse. So a test proves that a person can finish the game.
 
 ## Test visits and the statistics
@@ -38,4 +43,4 @@ visits**.
 
 ## Reports
 
-The reviews of the 2027 edition are in [reports/2027](reports/2027/).
+Every year keeps its own reviews, for example [2027](../years/2027/notes/reviews/README.md).

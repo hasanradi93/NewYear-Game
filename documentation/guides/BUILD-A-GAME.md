@@ -58,11 +58,12 @@ Import only from `@shared/...` and your own folder. The song and the wishes of t
 
 Blender is in `tools/vendor` (see [tools/README.md](../../tools/README.md)). Scenes are Python files, so every picture can be made again.
 
-- **Render a scene**: add `tools/modeling/scenes/<game>/<name>.py` with `run(out, **options)`, then
-  `bash tools/modeling/render.sh <game>/<name> width=1200 height=900 samples=48`. Pictures land in `tools/modeling/out/`.
+- **Render a scene**: add `years/<year>/modeling/scenes/<game>/<name>.py` with `run(out, **options)`, then
+  `bash tools/modeling/render.sh <year>/<game>/<name> width=1200 height=900 samples=48`. Pictures land in `tools/modeling/out/`.
   The script queues itself: only one render runs at a time.
-- **Building blocks**: `kit/shapes.py`, `kit/materials.py`, `kit/snow.py`, `kit/stage.py`, and finished things in `models/`.
-  The things of one game have a folder there, like `models/road/`; what every game can use is in `models/village/`.
+- **Building blocks**: `kit/shapes.py`, `kit/materials.py`, `kit/snow.py`, `kit/stage.py`, all in `tools/modeling/`.
+  Finished things that every year can use (houses, trees, lamps, gifts) are in `tools/modeling/models/village/`. The things of one game
+  have a folder in the year, like `years/2027/modeling/models/road/`. Both are imported the same way: `from models.road import car`.
 - **2D pictures with transparent background**: `kit/sprites.py` renders each object alone with the same light and scale,
   then `node tools/art/pack-sprites.mjs <recipe.json>` packs them into one `.webp` and a `.json` for `loadAtlas`.
 - **3D models**: `kit/export.py` joins, simplifies, paints soft shadows into the points and saves a `.glb`,
@@ -74,7 +75,7 @@ Blender is in `tools/vendor` (see [tools/README.md](../../tools/README.md)). Sce
 Every game also needs:
 
 - `assets/art.webp`, 1080 × 810: the picture on the ticket and on the wish card. The most beautiful picture of the game.
-- `public/previews/<year>/<slug>.jpg`, 1200 × 630, about 90 KB: shown when the link is shared.
+- `years/<year>/previews/<slug>.jpg`, 1200 × 630, about 90 KB: shown when the link is shared.
 
 ## Trying it
 
@@ -94,7 +95,7 @@ await shot('my-picture');   // testing/tmp/my-picture.jpg
 await close();
 ```
 
-Each game has a **test player** in `testing/players/<slug>.mjs` that wins with real taps and drags:
+Each game has a **test player** in `years/<year>/tests/players/<slug>.mjs` that wins with real taps and drags:
 
 ```js
 /** Plays the game to the end with real input. Resolves when the wish appears. */

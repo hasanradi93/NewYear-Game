@@ -1,5 +1,5 @@
 import { openLetter, pressPlay, startGame, waitForCard } from '../tools/journey.mjs';
-import { expect, games, latest, test } from './support';
+import { expect, games, latest, test, year } from './support';
 
 /** The same as a very old phone or a locked-down office computer. */
 const forget3d = (): void => {
@@ -14,13 +14,13 @@ const forget3d = (): void => {
 /** The old ticket fades away while the new one arrives. */
 const TICKET = '.view:not(.view--leaving) .ticket';
 
-const in3d = games.filter((game) => 'needs3d' in game);
+const in3d = games.filter((game) => game.needs3d);
 
 test.beforeEach(({ page }) => page.addInitScript(forget3d));
 
 test('without 3D graphics a link to a 3D game brings another surprise', async ({ page, visit }) => {
   const wanted = in3d[0]!;
-  await page.goto(`2027/${wanted.slug}/?qa=1&quality=low`);
+  await page.goto(`${year}/${wanted.slug}/?qa=1&quality=low`);
   await openLetter(page);
   await expect(page.locator(TICKET)).toContainText(wanted.title);
   await pressPlay(page);
@@ -38,10 +38,10 @@ test('without 3D graphics a link to a 3D game brings another surprise', async ({
 
 test('without 3D graphics the surprise is always a game that works', async ({ page, visit }) => {
   for (let visitor = 0; visitor < 4; visitor += 1) {
-    await page.goto(`2027/?qa=1&quality=low&visitor=${visitor}`);
+    await page.goto(`${year}/?qa=1&quality=low&visitor=${visitor}`);
     await startGame(page);
     await expect.poll(() => latest(visit, 'plays', 'game')).toBeTruthy();
-    expect(in3d.map((game) => game.slug as string)).not.toContain(latest(visit, 'plays', 'game'));
+    expect(in3d.map((game) => game.slug)).not.toContain(latest(visit, 'plays', 'game'));
     visit.sent.length = 0;
   }
 });

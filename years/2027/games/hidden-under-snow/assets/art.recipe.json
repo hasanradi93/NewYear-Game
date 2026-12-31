@@ -1,4 +1,4 @@
 [
   { "from": "snowman_art.png", "to": "years/2027/games/hidden-under-snow/assets/art.webp", "width": 1080, "height": 810, "quality": 84 },
-  { "from": "snowman_wide.png", "to": "public/previews/2027/hidden-under-snow.jpg", "width": 1200, "height": 630, "quality": 82 }
+  { "from": "snowman_wide.png", "to": "years/2027/previews/hidden-under-snow.jpg", "width": 1200, "height": 630, "quality": 82 }
 ]

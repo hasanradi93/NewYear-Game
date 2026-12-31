@@ -12,7 +12,7 @@ export interface Mark {
   size: number;
 }
 
-/** Named places, written by the Blender scene that painted the village (tools/modeling/scenes/mice_village.py). */
+/** Named places, written by the Blender scene that painted the village (modeling/scenes/mice/village.py of this year). */
 export function mark(name: MarkName): Mark {
   const [x = 0, y = 0, size = 1] = data.marks[name];
   return { x, y, size };

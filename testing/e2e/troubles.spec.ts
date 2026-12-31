@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 import { openLetter, pressPlay, skipToCard, startGame, waitForCard } from '../tools/journey.mjs';
-import { expect, latest, test, type Visit } from './support';
+import { expect, latest, LIGHT, lightGame, test, year, type Visit } from './support';
 
-const GAME = '2027/magical-wish/';
+const { slug, title } = lightGame;
 
 /** The browser itself reports every file that does not arrive. Everything else is still a problem. */
 const forgive = (visit: Visit): void => {
@@ -13,18 +13,18 @@ const share = (page: Page) => page.getByRole('button', { name: 'Send it to someo
 
 test('a lost connection keeps the ticket, and the game begins when it is back', async ({ page, visit }) => {
   let online = false;
-  await page.route(/magical-wish-[\w-]+\.js/, async (route) => {
+  await page.route(new RegExp(`${slug}-[\\w-]+\\.js`), async (route) => {
     // Two files carry this name: the wishes, which the letter needs, and the game itself, which is much larger.
     const response = await route.fetch();
     const isGame = (await response.body()).length > 10_000;
     return isGame && !online ? route.abort() : route.fulfill({ response });
   });
-  await page.route((url) => url.pathname.endsWith('/magical-wish/'), (route) => (online || route.request().method() !== 'HEAD' ? route.continue() : route.abort()));
-  await page.goto(`${GAME}?qa=1&quality=low`);
+  await page.route((url) => url.pathname.endsWith(`/${slug}/`), (route) => (online || route.request().method() !== 'HEAD' ? route.continue() : route.abort()));
+  await page.goto(LIGHT);
   await openLetter(page);
   await pressPlay(page);
   await expect(page.locator('.ticket__note')).toContainText('no connection');
-  await expect(page.locator('.ticket')).toContainText('The Song of the Stars');
+  await expect(page.locator('.ticket')).toContainText(title);
   online = true;
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('.app')).toHaveAttribute('data-stage', /ticket|playing|welcome/);
@@ -43,7 +43,7 @@ test('on a slow line the seal comes first, and the music waits for it', async ({
   const songs: string[] = [];
   page.on('request', (request) => { if (request.url().includes('.mp3')) songs.push(request.url()); });
   await page.route(/seal-[\w-]+\.webp/, async (route) => { await held; await route.continue(); });
-  await page.goto(`${GAME}?qa=1&quality=low`, { waitUntil: 'commit' });
+  await page.goto(LIGHT, { waitUntil: 'commit' });
   await page.waitForSelector('.seal');
   await page.waitForTimeout(2500);
   expect(songs, 'music that was requested before the seal').toEqual([]);
@@ -53,14 +53,14 @@ test('on a slow line the seal comes first, and the music waits for it', async ({
 
 test('the wish arrives even when the picture of the game does not', async ({ page, visit }) => {
   await page.route(/art[\w-]*\.webp/, (route) => route.abort());
-  await page.goto(`${GAME}?qa=1&quality=low`);
+  await page.goto(LIGHT);
   await skipToCard(page);
   await expect(page.locator('.wish [role="status"]').first()).not.toBeEmpty();
   forgive(visit);
 });
 
 test('whoever got a letter sends the next one in their own name', async ({ page }) => {
-  await page.goto(`${GAME}?qa=1&quality=low#to=Mama&from=Karim`);
+  await page.goto(`${LIGHT}#to=Mama&from=Karim`);
   await skipToCard(page);
   await share(page);
   await expect(page.getByLabel('To')).toHaveValue('');
@@ -72,14 +72,14 @@ test('whoever got a letter sends the next one in their own name', async ({ page 
 });
 
 test('a second personal letter in the same tab carries the new names', async ({ page }) => {
-  await page.goto('2027/#to=Mama&from=Karim');
+  await page.goto(`${year}/#to=Mama&from=Karim`);
   await expect(page.locator('.welcome')).toContainText('Mama');
-  await page.goto('2027/#to=Sara&from=Ali');
+  await page.goto(`${year}/#to=Sara&from=Ali`);
   await expect(page.locator('.welcome')).toContainText('Sara');
 });
 
 test('the sound button stays from the letter to the card and remembers', async ({ page }) => {
-  await page.goto(`${GAME}?qa=1&quality=low`);
+  await page.goto(LIGHT);
   const sound = page.getByRole('button', { name: 'Sound' });
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
   await sound.click();
@@ -96,9 +96,9 @@ test('the sound button stays from the letter to the card and remembers', async (
 });
 
 test('another letter from the help note is another game', async ({ page, visit }) => {
-  await page.goto(`${GAME}?qa=1&quality=low`);
+  await page.goto(LIGHT);
   await startGame(page);
-  let before = 'magical-wish';
+  let before = slug;
   for (let round = 0; round < 3; round += 1) {
     await page.getByRole('button', { name: 'Help' }).click();
     await page.getByRole('button', { name: 'Open another letter' }).click();
@@ -110,7 +110,7 @@ test('another letter from the help note is another game', async ({ page, visit }
 });
 
 test('after five messages the author says thank you instead of "try again"', async ({ page }) => {
-  await page.goto(`${GAME}?qa=1&quality=low`);
+  await page.goto(LIGHT);
   await skipToCard(page);
   for (let count = 0; count < 6; count += 1) {
     await page.getByRole('button', { name: /some love/ }).click();

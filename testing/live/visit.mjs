@@ -2,20 +2,21 @@
 // Usage: node testing/live/visit.mjs [game] [website]
 import { existsSync } from 'node:fs';
 
-const [slug = 'magical-wish', site = 'https://hasanradi93.github.io/NewYear-Game/'] = process.argv.slice(2);
+const { lightGame, playerFile, year } = await import('../tools/edition.ts');
+const [slug = lightGame.slug, site = 'https://hasanradi93.github.io/NewYear-Game/'] = process.argv.slice(2);
 process.env.NYG_BASE = site;
 const { open, press, startGame } = await import('../tools/browser.mjs');
 
-const view = await open(`2027/${slug}/?qa=1&seed=5#to=Sara&from=Ali`, 'phone', { live: true, permissions: ['clipboard-read', 'clipboard-write'] });
+const view = await open(`${year}/${slug}/?qa=1&seed=5#to=Sara&from=Ali`, 'phone', { live: true, permissions: ['clipboard-read', 'clipboard-write'] });
 const { page } = view;
 const answers = [];
 page.on('response', (response) => new URL(response.url()).hostname === 'firestore.googleapis.com' && answers.push(response.status()));
 
 try {
   await startGame(page);
-  const player = `../players/${slug}.mjs`;
-  const finished = existsSync(new URL(player, import.meta.url)) && !process.argv.includes('--taps');
-  if (finished) await (await import(player)).play(page);
+  const player = playerFile(slug);
+  const finished = existsSync(player) && !process.argv.includes('--taps');
+  if (finished) await (await import(player.href)).play(page);
   else for (let tap = 0; tap < 3; tap += 1) await page.mouse.click(195, 400);
 
   await page.waitForSelector('.wish__title', { timeout: 60000 });

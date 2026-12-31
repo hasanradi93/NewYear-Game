@@ -1,13 +1,19 @@
 import { siteUrl } from '../../shared/configuration/brand';
-import { expect, games, test } from './support';
+import { currentYear, publishedEditions } from '../../shared/configuration/editions';
+import { readManifest } from '../tools/edition';
+import { expect, games, LIGHT, test, year } from './support';
 
-const editionPages = [
-  { path: '', title: 'Happy New Year 2027', preview: 'edition' },
-  { path: '2027/', title: 'Happy New Year 2027', preview: 'edition' },
-  ...games.map((game) => ({ path: `2027/${game.slug}/`, title: game.title, preview: game.slug })),
+/** Every link that was ever shared: the front door, all published years and all their games. */
+const editions = await Promise.all(publishedEditions.map((edition) => readManifest(edition.year)));
+const links = [
+  { path: '', title: `Happy New Year ${currentYear}`, preview: `${currentYear}/edition` },
+  ...editions.flatMap((edition) => [
+    { path: `${edition.year}/`, title: `Happy New Year ${edition.year}`, preview: `${edition.year}/edition` },
+    ...edition.games.map((game) => ({ path: `${edition.year}/${game.slug}/`, title: game.title, preview: `${edition.year}/${game.slug}` })),
+  ]),
 ];
 
-for (const { path, title, preview } of editionPages) {
+for (const { path, title, preview } of links) {
   test(`the link /${path} opens the letter and shows a preview in chats`, async ({ page, request }) => {
     await page.goto(path);
     await expect(page.locator('.app')).toHaveAttribute('data-stage', 'welcome');
@@ -17,7 +23,7 @@ for (const { path, title, preview } of editionPages) {
     const meta = (name: string) => page.locator(`meta[property="${name}"]`).getAttribute('content');
     expect(await meta('og:url')).toBe(siteUrl + path);
     const picture = (await meta('og:image')) ?? '';
-    expect(picture).toBe(`${siteUrl}previews/2027/${preview}.jpg`);
+    expect(picture).toBe(`${siteUrl}previews/${preview}.jpg`);
     const file = await request.get(picture.replace(siteUrl, ''));
     expect(file.ok()).toBe(true);
     expect((await file.body()).length).toBeLessThan(300_000);
@@ -25,14 +31,14 @@ for (const { path, title, preview } of editionPages) {
 }
 
 test('a direct link still works after a refresh', async ({ page }) => {
-  await page.goto('2027/secret-winter-box/');
+  await page.goto(`${year}/${games[0]?.slug}/`);
   await page.reload();
-  await expect(page.locator('.app')).toHaveAttribute('data-game', 'secret-winter-box');
+  await expect(page.locator('.app')).toHaveAttribute('data-game', games[0]?.slug ?? '');
   await expect(page.locator('.seal')).toBeVisible();
 });
 
 test('every page carries its own security policy', async ({ page }) => {
-  for (const path of ['', '2027/magical-wish/', 'admin/', 'privacy/', '404.html']) {
+  for (const path of ['', LIGHT, 'admin/', 'privacy/', '404.html']) {
     await page.goto(path);
     const policy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     expect(policy, path).toContain("default-src 'none'");
@@ -48,7 +54,7 @@ test('an address that does not exist leads back to the letter', async ({ page })
 });
 
 test('names in the link make the letter personal and stay on the device', async ({ page, visit }) => {
-  await page.goto('2027/#to=Sara&from=Ali');
+  await page.goto(`${year}/#to=Sara&from=Ali`);
   await expect(page.locator('.welcome')).toContainText('Sara');
   await expect(page.locator('.welcome')).toContainText('Ali');
   await page.waitForTimeout(4500);
@@ -57,7 +63,7 @@ test('names in the link make the letter personal and stay on the device', async 
 });
 
 test('code in a name is shown as plain text', async ({ page }) => {
-  await page.goto(`2027/#to=${encodeURIComponent('<img src=x onerror=alert(1)>')}`);
+  await page.goto(`${year}/#to=${encodeURIComponent('<img src=x onerror=alert(1)>')}`);
   await expect(page.locator('.seal')).toBeVisible();
   expect(await page.locator('.welcome img[src="x"]').count()).toBe(0);
 });

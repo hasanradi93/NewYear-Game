@@ -4,7 +4,7 @@ name: Browser tests
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'marketing/**', '.planning/**', '.handoff/**', '.memories/**']
+    paths-ignore: ['**.md', 'years/*/marketing/**', 'years/*/modeling/**', 'tools/modeling/**']
   pull_request:
   workflow_dispatch:
     inputs:

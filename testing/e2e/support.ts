@@ -1,8 +1,9 @@
 import { expect, test as base, type Page } from '@playwright/test';
-import { manifest } from '../../years/2027/configuration/manifest';
+import { games, lightGame, year } from '../tools/edition';
 
-export { expect };
-export const games = manifest.games;
+export { expect, games, lightGame, year };
+/** The link of the game that most tests of the journey use, as a test visit. */
+export const LIGHT = `${year}/${lightGame.slug}/?qa=1&quality=low`;
 
 /** One change that the website sent to the database, in a readable form. */
 export interface SentWrite {

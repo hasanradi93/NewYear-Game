@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { openLetter, pressPlay, skipToCard, startGame } from '../tools/journey.mjs';
-import { expect, latest, test } from './support';
+import { expect, games, latest, LIGHT, lightGame, test, year } from './support';
 
 /** WCAG 2.1 A and AA rules, checked by axe. */
 async function expectComfortable(page: Page, where: string): Promise<void> {
@@ -10,7 +10,7 @@ async function expectComfortable(page: Page, where: string): Promise<void> {
 }
 
 test('every step is accessible', async ({ page }) => {
-  await page.goto('2027/magical-wish/?qa=1&quality=low');
+  await page.goto(LIGHT);
   await page.waitForTimeout(1500);
   await expectComfortable(page, 'letter');
   await openLetter(page);
@@ -43,7 +43,7 @@ for (const path of ['privacy/', '404.html', 'admin/']) {
 }
 
 test('the letter opens with the keyboard alone', async ({ page }) => {
-  await page.goto('2027/magical-wish/?qa=1');
+  await page.goto(`${year}/${lightGame.slug}/?qa=1`);
   await page.locator('.seal').focus();
   await page.keyboard.press('Enter');
   await page.waitForSelector('.ticket__play');
@@ -55,7 +55,7 @@ test('the letter opens with the keyboard alone', async ({ page }) => {
 
 test('people who prefer less motion get the same journey', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('2027/find-missing-year/?qa=1&quality=low');
+  await page.goto(`${year}/${(games.find((game) => !game.needs3d) ?? lightGame).slug}/?qa=1&quality=low`);
   await skipToCard(page);
   await expect(page.locator('.wish__card')).toBeVisible();
 });
@@ -64,14 +64,14 @@ test('nothing is counted after a player says no', async ({ page, visit }) => {
   await page.goto('privacy/');
   await page.getByLabel('Count my visits').uncheck();
   await expect(page.locator('#answer')).toContainText('no longer counted');
-  await page.goto('2027/magical-wish/?quality=low');
+  await page.goto(`${year}/${lightGame.slug}/?quality=low`);
   await startGame(page);
   await page.waitForTimeout(4500);
   expect(visit.sent).toEqual([]);
 });
 
 test('the statistics hold no names, addresses or exact places', async ({ page, visit }) => {
-  await page.goto('2027/magical-wish/?qa=1&quality=low#to=Sara&from=Ali');
+  await page.goto(`${LIGHT}#to=Sara&from=Ali`);
   await skipToCard(page);
   await expect.poll(() => latest(visit, 'sessions', 'country')).toMatch(/^[A-Z]{2}$/);
   const fields = visit.sent.filter((write) => write.kind === 'sessions').flatMap((write) => Object.keys(write.fields));
@@ -81,7 +81,7 @@ test('the statistics hold no names, addresses or exact places', async ({ page, v
 for (const [name, viewport] of [['small phone', { width: 320, height: 568 }], ['phone on its side', { width: 740, height: 360 }], ['tablet', { width: 820, height: 1180 }], ['wide screen', { width: 1920, height: 1080 }]] as const) {
   test(`everything fits on a ${name}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto('2027/magical-wish/?qa=1&quality=low');
+    await page.goto(LIGHT);
     const wide = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     await expect(page.locator('.seal')).toBeInViewport({ ratio: 1 });
     expect(await wide()).toBeLessThanOrEqual(0);

@@ -25,10 +25,11 @@ anonymous statistics go straight to a free Firebase database, which checks every
 | `shared/sharing/` | Paints the card, builds links, opens WhatsApp and others | the website address |
 | `shared/components/`, `styles/` | Letter, ticket, buttons, notes | design colours in `tokens.css` |
 | `shared/configuration/` | `brand.ts` (names, address), `editions.ts` (years), `backend.ts` (database) | – |
-| `years/2027/` | One edition: words, wishes, songs, pictures and one folder per game. The next years live beside it | only `shared/` |
+| `years/2027/` | One edition with everything that belongs to it: words, wishes, songs, pictures, one folder per game, previews, 3D scenes, clip, test players, notes. The next years live beside it | only `shared/` |
 | `admin/` | Dashboard. It never loads for players | `shared/configuration`, the names of games |
 | `backend/` | Rules, their tests, set-up script | – |
-| `tools/` | Page builder, Blender scenes, picture tools, quality checks | – |
+| `tools/` | Page builder, 3D building kit, picture tools, quality checks | the list of years |
+| `testing/` | Browser tests, speed measurements | the list of years |
 
 A game never talks to the letter, the card or the database. It receives a `GameContext` and calls `complete()`. That is why
 a game can be added, changed or removed without touching anything else.
@@ -65,7 +66,7 @@ music are prepared in the background. Each game is a separate file; three.js is 
 
 | Decision | Why |
 | --- | --- |
-| One folder `years/<year>/` per edition | The project root stays small, also after ten years, and nothing of an old year is touched when a new one is added |
+| One folder `years/<year>/` per edition, for everything | The project root stays small, also after ten years, and nothing of an old year is touched when a new one is added. `npm run check:years` finds what is in the wrong place |
 | No framework | The letter opens fast from a chat, and there is less to update every year |
 | Real pages instead of one page with routes | Direct links, refreshes and link previews work on GitHub Pages without tricks |
 | All music and sounds are written as code | Nothing to license, and easy to change. `npm run songs` saves the songs as small MP3 files, because a phone needs too long to make them itself |

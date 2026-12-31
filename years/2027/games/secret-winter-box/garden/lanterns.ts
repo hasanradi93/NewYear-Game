@@ -1,6 +1,6 @@
 import type { CellKind } from '../puzzle/puzzle';
 
-/** Lamps of every tile: right, up, towards the player, size of the glow. See tools/modeling/models/box_tiles.py and box_garden.py. */
+/** Lamps of every tile: right, up, towards the player, size of the glow. See modeling/models/box/tiles.py and garden.py. */
 export const LANTERNS: Record<CellKind, readonly (readonly [number, number, number, number])[]> = {
   end: [],
   straight: [[0.3, 0.235, -0.02, 0.62]],

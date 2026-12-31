@@ -2,7 +2,7 @@
 
 [x] done and checked · [~] works, something is still open · [ ] not started
 
-Last change: 31 December 2026. Details of the current state: [.handoff/2027/STATUS.md](.handoff/2027/STATUS.md)
+Last change: 31 December 2026. Details of the current state: [STATUS.md](years/2027/notes/status/STATUS.md)
 
 ## 1. Foundation
 

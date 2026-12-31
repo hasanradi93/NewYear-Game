@@ -1,4 +1,4 @@
 [
   { "from": "box_art.png", "to": "years/2027/games/secret-winter-box/assets/art.webp", "width": 1080, "height": 810, "quality": 82 },
-  { "from": "box_wide.png", "to": "public/previews/2027/secret-winter-box.jpg", "width": 1200, "height": 630, "quality": 84 }
+  { "from": "box_wide.png", "to": "years/2027/previews/secret-winter-box.jpg", "width": 1200, "height": 630, "quality": 84 }
 ]

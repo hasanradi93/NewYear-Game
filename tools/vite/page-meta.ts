@@ -3,7 +3,7 @@ import { brand, siteUrl } from '../../shared/configuration/brand.ts';
 export interface PageMeta {
   title: string;
   description: string;
-  /** Path after the site address, such as "2027/winter-road-trip/". */
+  /** Path after the site address, such as "2027/" or "2027/<game>/". */
   path: string;
   /** Path of the preview picture after the site address. */
   image: string;

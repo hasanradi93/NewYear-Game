@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Render one scene at a time so the graphics card is never overloaded.
-# Usage: tools/modeling/render.sh <folder/scene> [key=value ...]
+# Usage: tools/modeling/render.sh <year/folder/scene> [key=value ...]     a scene of one year: 2027/road/art
+#        tools/modeling/render.sh <folder/scene> [key=value ...]          a scene for all years: letter/seal
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 lock="tools/modeling/out/.render-lock"

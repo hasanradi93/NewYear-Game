@@ -2,6 +2,7 @@
 // It drives the Chrome that is already installed, with real graphics.
 import { mkdir, rmdir, stat } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
+import { year } from './edition.ts';
 
 export const BASE = process.env.NYG_BASE ?? 'http://127.0.0.1:5270/NewYear-Game/';
 
@@ -41,7 +42,7 @@ async function takeSlot() {
  * Statistics are answered here and collected in `sent`; only `{ live: true }` reaches the real database.
  * `before(page)` runs just before the page is opened.
  */
-export async function open(path = '2027/', device = 'phone', { live = false, before, ...context } = {}) {
+export async function open(path = `${year}/`, device = 'phone', { live = false, before, ...context } = {}) {
   const freeSlot = await takeSlot();
   const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
   const session = await browser.newContext({ ...devices[device], ...context });
