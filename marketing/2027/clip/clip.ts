@@ -45,7 +45,7 @@ async function create(canvas: HTMLCanvasElement): Promise<(t: number) => void> {
   await Promise.all(["700 90px 'Sansita Swashed'", "800 30px 'Alegreya Sans'"].map((font) => document.fonts.load(font)));
   const [wax, welcome, picture, depth, art, strips] = await Promise.all([loadImage(seal), loadImage(welcomePicture), loadImage(finalePicture), loadImage(closeness), loadImage(game.art), loadStrips()]);
   const card = await paintCard({ art, seal: wax, wish: game.wishes[0]!.text, names: { to: '', from: '' }, year: edition.year, accent: game.accent });
-  const finale = createFinale(createBackdrop(picture, depth, WIDTH, HEIGHT));
+  const finale = createFinale(await createBackdrop(picture, depth, WIDTH, HEIGHT));
   const village = soften(welcome);
 
   return (t) => {

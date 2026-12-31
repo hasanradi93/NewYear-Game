@@ -1,4 +1,4 @@
-import { createShaderProgram } from '@shared/game-engine/webgl';
+import { createShaderProgram, whenBuilt } from '@shared/game-engine/webgl';
 
 /**
  * Moves a still picture the way a camera would: near things move more than far things.
@@ -74,13 +74,14 @@ void main() {
   gl_FragColor = vec4(colour / 9.0, 1.0);
 }`.replaceAll('LAYERS', '120').replaceAll('EDGE', '0.03');
 
-export function createBackdrop(picture: HTMLImageElement, closeness: HTMLImageElement, width: number, height: number): Backdrop {
+export async function createBackdrop(picture: HTMLImageElement, closeness: HTMLImageElement, width: number, height: number): Promise<Backdrop> {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
   if (!gl) throw new Error('This browser cannot draw the clip');
   const shader = createShaderProgram(gl, VERTEX, FRAGMENT, ['corner']);
+  await whenBuilt(gl, [shader]);
   shader.use();
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

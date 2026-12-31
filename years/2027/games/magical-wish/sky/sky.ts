@@ -1,9 +1,9 @@
 import type { Viewport } from '@shared/game-engine/viewport';
+import { createShaderProgram, whenBuilt, type ShaderProgram } from '@shared/game-engine/webgl';
 import type { QualityTier } from '@shared/utilities/device';
 import type { RandomSource } from '@shared/utilities/random';
 import type { Layout } from '../story/layout';
 import type { Mood } from '../story/mood';
-import { createProgram, whenBuilt, type Program } from './program';
 import { coverVertex, skyFragment, starFragment, starVertex, veilFragment } from './sky-shaders';
 import { createStarfield, STAR_NUMBERS } from './starfield';
 
@@ -40,9 +40,9 @@ export async function createSky(host: HTMLElement, quality: QualityTier, random:
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (!gl) throw new Error('WebGL is not available');
   const settings = { ...SETTINGS[quality] };
-  const veil = createProgram(gl, coverVertex, veilFragment, ['corner']);
-  const cover = createProgram(gl, coverVertex, skyFragment, ['corner']);
-  const stars = createProgram(gl, starVertex, starFragment, ['star', 'tint']);
+  const veil = createShaderProgram(gl, coverVertex, veilFragment, ['corner']);
+  const cover = createShaderProgram(gl, coverVertex, skyFragment, ['corner']);
+  const stars = createShaderProgram(gl, starVertex, starFragment, ['star', 'tint']);
   await whenBuilt(gl, [veil, cover, stars]);
 
   const corners = gl.createBuffer();
@@ -85,7 +85,7 @@ export async function createSky(host: HTMLElement, quality: QualityTier, random:
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
-  const place = (program: Program, { width, height, x, y, radius, ground }: Layout, turn: number, mood: Mood): void => {
+  const place = (program: ShaderProgram, { width, height, x, y, radius, ground }: Layout, turn: number, mood: Mood): void => {
     program.use();
     program.set('view', width, height);
     program.set('ground', ground);

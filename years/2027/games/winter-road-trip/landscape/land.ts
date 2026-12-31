@@ -1,4 +1,5 @@
 import { clamp, lerp, smoothstep } from '@shared/utilities/math';
+import { createNoise } from '@shared/utilities/noise';
 import type { RandomSource } from '@shared/utilities/random';
 import { STOPS, beyondRoad } from './route';
 
@@ -15,20 +16,10 @@ export interface Land {
   height(x: number, d: number): number;
 }
 
-/** Smooth random hills between -1 and 1. */
-function createNoise(random: RandomSource): (x: number, y: number) => number {
-  const table = Array.from({ length: 512 }, () => random.next() * 2 - 1);
-  const pick = (x: number, y: number): number => table[(((x & 255) * 37 + (y & 255) * 101) & 511)] ?? 0;
-  const ease = (t: number): number => t * t * (3 - 2 * t);
-  return (x, y) => {
-    const [left, low] = [Math.floor(x), Math.floor(y)];
-    const [u, v] = [ease(x - left), ease(y - low)];
-    return lerp(lerp(pick(left, low), pick(left + 1, low), u), lerp(pick(left, low + 1), pick(left + 1, low + 1), u), v);
-  };
-}
-
 export function createLand(random: RandomSource, flats: readonly FlatSpot[]): Land {
-  const noise = createNoise(random);
+  const waves = createNoise(Math.floor(random.next() * 1e9));
+  /** Between -1 and 1. */
+  const noise = (x: number, y: number): number => waves(x, y) * 2 - 1;
 
   /** 1 in the wild forest, small between the houses. */
   const wild = (d: number): number => {

@@ -1,6 +1,6 @@
+import { createNoise } from '@shared/utilities/noise';
 import { smoothstep } from '@shared/utilities/math';
 import type { Layout } from '../world/layout';
-import { createNoise } from './noise';
 
 /** The snow as it fell in the night, before anybody touched it. */
 export interface Terrain {

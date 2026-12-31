@@ -17,7 +17,8 @@ export interface PointerHandlers {
 }
 
 const TAP_DISTANCE = 12;
-const TAP_TIME = 450;
+/** Children and older people often press slowly, in ms. */
+const TAP_TIME = 1200;
 
 /** One-finger, mouse and pen input as a single simple stream. Returns a function that stops it. */
 export function trackPointer(target: HTMLElement, handlers: PointerHandlers): () => void {

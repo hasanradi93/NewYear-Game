@@ -17,6 +17,8 @@ export interface ThreeStage {
 const MAX_SCALE: Record<QualityTier, number> = { high: 2, medium: 1.5, low: 1 };
 /** Lower the resolution when frames take longer than this on average (seconds). */
 const SLOW_FRAME = 1 / 42;
+/** Every device stutters while a game begins (new pictures, first sounds). That says nothing about its speed. */
+const WARM_UP = 3;
 
 /** A full-size WebGL scene that lowers its own resolution on slow phones. */
 export function createThreeStage(host: HTMLElement, quality: QualityTier): ThreeStage {
@@ -31,6 +33,7 @@ export function createThreeStage(host: HTMLElement, quality: QualityTier): Three
   let reduction = 1;
   let average = 1 / 60;
   let settle = 0;
+  let age = 0;
 
   const resize = (): void => {
     Object.assign(view, measure(host, MAX_SCALE[quality]));
@@ -44,6 +47,8 @@ export function createThreeStage(host: HTMLElement, quality: QualityTier): Three
   const unwatch = watchSize(host, resize);
 
   const adapt = (dt: number): void => {
+    age += dt;
+    if (age < WARM_UP) return;
     average += (dt - average) * 0.04;
     settle += dt;
     if (settle < 2 || average < SLOW_FRAME || reduction <= 0.55) return;

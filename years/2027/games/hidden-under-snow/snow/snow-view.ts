@@ -1,3 +1,4 @@
+import { createShaderProgram, whenBuilt, type ShaderProgram } from '@shared/game-engine/webgl';
 import { wait } from '@shared/utilities/timing';
 import type { Layout } from '../world/layout';
 import { createGrain } from './grain';
@@ -20,17 +21,6 @@ export interface SnowView {
 /** How far a change is visible around itself: long shadows to the right, thickness above. */
 const REACH = { left: 12, right: 54, up: 44, down: 34 };
 
-/** Number of the question "is the program finished?" in KHR_parallel_shader_compile. */
-const COMPLETION_STATUS = 0x91b1;
-
-function addShader(gl: WebGLRenderingContext, program: WebGLProgram, type: number, code: string): void {
-  const shader = gl.createShader(type);
-  if (!shader) return;
-  gl.shaderSource(shader, code);
-  gl.compileShader(shader);
-  gl.attachShader(program, shader);
-}
-
 /** `onReturn` runs when the browser gives the graphics back after it took them away. */
 export function createSnowView(host: HTMLElement, onReturn: () => void): SnowView {
   const canvas = document.createElement('canvas');
@@ -43,7 +33,6 @@ export function createSnowView(host: HTMLElement, onReturn: () => void): SnowVie
   if (!gl) throw new Error('This device cannot draw the snow');
 
   let grain: ReturnType<typeof createGrain> | null = null;
-  let places: Record<string, WebGLUniformLocation | null> = {};
   let textures: WebGLTexture[] = [];
   let field: Snowfield | null = null;
   let layout: Layout | null = null;
@@ -51,7 +40,7 @@ export function createSnowView(host: HTMLElement, onReturn: () => void): SnowVie
   let scale = 1;
   let at = { x: 0, y: 0 };
   let bytes = new Uint8Array(0);
-  let program: WebGLProgram | null = null;
+  let program: ShaderProgram | null = null;
 
   const texture = (unit: number, wrap: number): void => {
     const made = gl.createTexture();
@@ -66,34 +55,27 @@ export function createSnowView(host: HTMLElement, onReturn: () => void): SnowVie
 
   /** Hand the program to the graphics card, which needs a moment to build it. */
   const build = (): void => {
-    program = gl.createProgram();
-    if (!program) return;
-    addShader(gl, program, gl.VERTEX_SHADER, vertexCode);
-    addShader(gl, program, gl.FRAGMENT_SHADER, fragmentCode);
-    gl.linkProgram(program);
+    program = createShaderProgram(gl, vertexCode, fragmentCode, ['corner']);
   };
 
   /** Everything else that lives on the graphics card. Runs again when the browser took the card away for a while. */
   const setUp = (): void => {
     if (!program || !grain || gl.isContextLost()) return;
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('This device cannot draw the snow');
-    gl.useProgram(program);
+    if (!gl.getProgramParameter(program.handle, gl.LINK_STATUS)) throw new Error('This device cannot draw the snow');
+    program.use();
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const corner = gl.getAttribLocation(program, 'corner');
-    gl.enableVertexAttribArray(corner);
-    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.enable(gl.SCISSOR_TEST);
-    places = {};
-    for (const name of ['heights', 'crest', 'grain', 'shades', 'size', 'ratio', 'unit', 'cell']) places[name] = gl.getUniformLocation(program, name);
     textures = [];
     texture(0, gl.CLAMP_TO_EDGE);
     texture(1, gl.CLAMP_TO_EDGE);
     texture(2, gl.REPEAT);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, grain.size, grain.size, 0, gl.RGBA, gl.UNSIGNED_BYTE, grain.data);
     texture(3, gl.CLAMP_TO_EDGE);
-    ['heights', 'crest', 'grain', 'shades'].forEach((name, unit) => gl.uniform1i(places[name]!, unit));
+    ['heights', 'crest', 'grain', 'shades'].forEach((name, unit) => gl.uniform1i(program!.at(name), unit));
   };
 
   /** Heights travel as two bytes, because eight bits would show steps in the soft slopes. */
@@ -104,7 +86,7 @@ export function createSnowView(host: HTMLElement, onReturn: () => void): SnowVie
   };
 
   const sendSizes = (): void => {
-    if (!field || !layout || !shadows) return;
+    if (!program || !field || !layout || !shadows) return;
     const { width, height, top } = layout.field;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -112,10 +94,10 @@ export function createSnowView(host: HTMLElement, onReturn: () => void): SnowVie
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(places['size']!, field.cols * field.cell, field.rows * field.cell);
-    gl.uniform1f(places['ratio']!, scale);
-    gl.uniform1f(places['unit']!, layout.size);
-    gl.uniform1f(places['cell']!, field.cell);
+    program.set('size', field.cols * field.cell, field.rows * field.cell);
+    program.set('ratio', scale);
+    program.set('unit', layout.size);
+    program.set('cell', field.cell);
     const line = new Uint8Array(512);
     for (let i = 0; i < 256; i += 1) encode((layout.crest(((i + 0.5) / 256) * width) - top) / (field.rows * field.cell), line, i * 2);
     gl.activeTexture(gl.TEXTURE1);
@@ -139,12 +121,11 @@ export function createSnowView(host: HTMLElement, onReturn: () => void): SnowVie
   canvas.addEventListener('webglcontextrestored', onRestored);
 
   const prepare = async (): Promise<void> => {
-    const quiet = gl.getExtension('KHR_parallel_shader_compile');
     build();
     await wait(0);
     grain = createGrain();
-    // Asking for a result too early would stop the whole page until the program is built.
-    for (let i = 0; quiet && program && i < 200 && !gl.getProgramParameter(program, COMPLETION_STATUS); i += 1) await wait(20);
+    // A graphics chip that gave up may come back: then `onRestored` goes on from here.
+    if (program) await whenBuilt(gl, [program]).catch((problem: unknown) => { if (!gl.isContextLost()) throw problem; });
     setUp();
   };
 
